@@ -1339,6 +1339,7 @@ function desenharMensalidades() {
         '<button type="button" class="btn btn-ok" onclick="cobrarPorMensagem(\'' + m.id + '\')"><i class="fas fa-comment-dollar"></i> Mensagem</button>' +
         (tel ? '<button type="button" class="btn btn-sec" onclick="cobrarPorWhatsApp(\'' + m.id + '\')"><i class="fab fa-whatsapp"></i> WhatsApp</button>' +
                '<a class="btn btn-sec" href="tel:' + esc(tel.replace(/[^\d+]/g, '')) + '"><i class="fas fa-phone"></i> Ligar</a>' : '') +
+        '<button type="button" class="btn btn-ok" onclick="registarPagamentoRecebido(\'' + m.id + '\')"><i class="fas fa-circle-check"></i> Registar pagamento</button>' +
         '<button type="button" class="btn btn-sec" onclick="registarCobranca(\'' + m.id + '\')"><i class="fas fa-pen"></i> Registar contacto</button>' +
         '<button type="button" class="btn btn-sec" onclick="historicoCobranca(\'' + m.id + '\')"><i class="fas fa-clock-rotate-left"></i> Histórico</button>' +
         (membrosEquipa ? '<select onchange="atribuirCobranca(\'' + m.id + '\', this.value)" style="padding:9px 10px;border-radius:10px;border:1px solid var(--linha);background:rgba(255,255,255,.04);color:inherit;font:inherit"><option value="">Atribuir a…</option>' + membros + (m.responsavel ? '<option value="-">— Tirar responsável</option>' : '') + '</select>' : '') +
@@ -1347,22 +1348,45 @@ function desenharMensalidades() {
     '</article>';
   }).join('');
 }
-async function textoCobranca(id) {
-  const { data, error } = await supabaseClient.rpc('admin_texto_lembrete', { p_empresa: id });
+// canal 'whatsapp': dados para pagar, SEM links (proteção contra burlas); canal 'app': chat da app, sem link nem dados (regras das lojas)
+async function textoCobranca(id, canal) {
+  const { data, error } = await supabaseClient.rpc('admin_texto_lembrete', { p_empresa: id, p_canal: canal || 'whatsapp' });
   if (error) { toast('Erro: ' + esc(FC.traduzirErro(error))); return null; }
   return data;
 }
 async function cobrarPorMensagem(id) {
   const m = mensalidades.find(x => x.id === id); if (!m) return;
-  const t = await textoCobranca(id); if (t == null) return;
+  const t = await textoCobranca(id, 'app'); if (t == null) return;
   irParaCaixa(m.id, m.nome, avatar({ avatar_url: m.avatar_url, full_name: m.nome }), t);
 }
 async function cobrarPorWhatsApp(id) {
   const m = mensalidades.find(x => x.id === id); if (!m) return;
-  const t = await textoCobranca(id); if (t == null) return;
+  const t = await textoCobranca(id, 'whatsapp'); if (t == null) return;
   let n = String(m.whatsapp || m.telefone || '').replace(/\D/g, '');
   if (/^8[2-7]\d{7}$/.test(n)) n = '258' + n;
   window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(t), '_blank', 'noopener');
+}
+// A empresa respondeu no WhatsApp com o código da transação: registar e confirmar de uma vez
+async function registarPagamentoRecebido(id) {
+  const m = mensalidades.find(x => x.id === id); if (!m) return;
+  const nome = m.nome || 'esta empresa';
+  const escolha = prompt('Pagamento de ' + nome + '\n\nComo pagou? Escreva 1, 2 ou 3:\n1 = M-Pesa\n2 = e-Mola\n3 = Transferência bancária', '1');
+  if (escolha === null) return;
+  const metodo = { '1': 'mpesa', '2': 'emola', '3': 'banco' }[escolha.trim()];
+  if (!metodo) { toast('Escolha 1, 2 ou 3.'); return; }
+  const codigo = prompt('Código da transação (da SMS) ou número da operação que a empresa enviou:', '');
+  if (!codigo || codigo.trim().length < 4) { if (codigo !== null) toast('O código tem de ter pelo menos 4 caracteres.'); return; }
+  const meses = parseInt(prompt('Quantos meses pagou?', '1'), 10);
+  if (!(meses >= 1 && meses <= 12)) { toast('Meses: de 1 a 12.'); return; }
+  if (!confirm('Confirma que VIU o dinheiro a entrar na conta (extrato do banco, M-Pesa ou e-Mola)?\n\n' + nome + ' · ' + meses + (meses === 1 ? ' mês' : ' meses') + ' · código ' + codigo.trim() +
+      '\n\nA mensalidade é estendida por ' + meses * 30 + ' dias e o recibo é emitido.')) return;
+  const { error } = await supabaseClient.rpc('admin_registar_pagamento', { p_empresa: id, p_metodo: metodo, p_meses: meses, p_codigo: codigo.trim() });
+  if (error) {
+    toast(/duplicate|unique|codigo/i.test(error.message || '') ? 'Este código já foi registado antes.' : 'Erro: ' + esc(FC.traduzirErro(error)));
+    return;
+  }
+  toast('✅ Pagamento registado. Mensalidade de ' + esc(nome) + ' renovada e recibo emitido.');
+  carregarMensalidades(); if (typeof carregarPagamentos === 'function') carregarPagamentos(); if (typeof carregarAtivas === 'function') carregarAtivas();
 }
 async function registarCobranca(id) {
   const m = mensalidades.find(x => x.id === id); if (!m) return;
@@ -1389,7 +1413,7 @@ async function atribuirCobranca(id, quem) {
 }
 async function lembrarTodas(estado, n) {
   const txt = estado === 'em_atraso' ? 'em atraso' : 'cuja mensalidade termina nos próximos 5 dias';
-  if (!confirm('Enviar um lembrete da Equipa Feira Comercial ' + (n === 1 ? 'à empresa ' : 'às ' + n + ' empresas ') + txt + '?\n\nA mensagem diz quanto pagar e tem o link da página de pagamento. Empresas lembradas nos últimos 3 dias ou com um pagamento à espera de confirmação não recebem outra vez.')) return;
+  if (!confirm('Enviar um lembrete da Equipa Feira Comercial ' + (n === 1 ? 'à empresa ' : 'às ' + n + ' empresas ') + txt + '?\n\nA mensagem (no chat da Feira) lembra que a mensalidade termina e que se renova no site, sem links. Empresas lembradas nos últimos 3 dias ou com um pagamento à espera de confirmação não recebem outra vez.')) return;
   const { data, error } = await supabaseClient.rpc('admin_lembrar_mensalidades', { p_estado: estado });
   if (error) { toast('Erro: ' + esc(FC.traduzirErro(error))); return; }
   toast('📣 ' + data + (data === 1 ? ' empresa lembrada.' : ' empresas lembradas.')); carregarMensalidades();

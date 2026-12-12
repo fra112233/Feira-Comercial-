@@ -8,7 +8,8 @@ As apps das lojas não vendem nada. Para respeitar as regras:
 | Site no navegador | Tudo (avisos, botão "Pagar", página Mensalidade, link pessoal) |
 | App Android (Google Play) | Só **texto** ("pode renová-la no nosso site, feira-comercial.com"), **sem links nem botões** |
 | App iPhone (App Store) | **Nada** sobre pagamentos dentro da app |
-| WhatsApp, e-mail, SMS (fora da app) | Tudo, incluindo o link pessoal `pagar.html?c=…` |
+| E-mail (fora da app) | Tudo, incluindo o botão com o link pessoal `pagar.html?c=…` |
+| WhatsApp (fora da app) | Dados para pagar (valor, número/NIB, referência), **sem links** — a empresa responde com o código |
 
 ## Como a app se identifica (obrigatório)
 
@@ -38,7 +39,8 @@ Esses links têm de abrir no navegador. (Dentro da app, estas páginas mostram s
 
 ## Lembretes fora da app (já prontos)
 
-- **WhatsApp:** painel → Mensalidades → botão WhatsApp de cada empresa (texto com link pessoal).
+- **WhatsApp (sem links, contra burlas):** painel → Mensalidades → botão WhatsApp de cada empresa. A empresa responde com o código
+  da transação e a Equipa carrega em "Registar pagamento" (confirma e emite o recibo).
 - **E-mail automático:** função `lembrete-mensalidade` + tarefa diária às 07:23 de Maputo.
   Fica ativa quando se puser o segredo `RESEND_API_KEY` no Supabase (e o domínio verificado no Resend).
 - **Chat da app ("Lembrar todas" no painel):** mensagem sem link, marcada `aviso = 'mensalidade'`;
