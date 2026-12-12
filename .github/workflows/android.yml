@@ -73,7 +73,7 @@ jobs:
           if [ -n "$FP" ]; then echo "::notice::App assinada. SHA-256: $FP"; else echo "::warning::App SEM assinatura."; fi
 
       - name: Guardar os ficheiros
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: feira-comercial-android-${{ github.run_number }}
           path: |
