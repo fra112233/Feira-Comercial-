@@ -1430,11 +1430,13 @@ function cmCaminho(u) {
     const m = String(u || '').match(/\/chat-media\/([^?#]+)/);
     return m ? decodeURIComponent(m[1]) : null;
 }
+// só links https ou ficheiros locais (blob:) — nunca "javascript:" ou outros esquemas vindos de uma mensagem
+function cmSeguro(u) { return /^(https:\/\/|blob:)/i.test(String(u || '').trim()) ? u : ''; }
 function cmUrl(u) {
     const c = cmCaminho(u);
-    if (!c) return u || '';
+    if (!c) return cmSeguro(u);
     const e = cmCache[c];
-    return e && e.exp > Date.now() ? (e.url || u) : '';
+    return e && e.exp > Date.now() ? cmSeguro(e.url || u) : '';
 }
 let _cmA = false;
 async function cmResolver() {
@@ -1451,7 +1453,8 @@ async function cmResolver() {
         els.forEach(el => {
             const c = cmCaminho(el.dataset.cm);
             const e = c && cmCache[c];
-            el.setAttribute(el.dataset.cmAttr || 'src', (e && e.url) || el.dataset.cm);
+            const u = cmSeguro((e && e.url) || el.dataset.cm);
+            if (u) el.setAttribute(el.dataset.cmAttr || 'src', u);
         });
     } finally { _cmA = false; }
 }
@@ -2100,10 +2103,10 @@ async function urlDaVoz(m) {
     const u = cmUrl(m.file_url);
     if (u) return u;
     const c = cmCaminho(m.file_url);
-    if (!c) return m.file_url;
+    if (!c) return cmSeguro(m.file_url);
     const { data } = await supabaseClient.storage.from('chat-media').createSignedUrl(c, 3600);
     if (data && data.signedUrl) { cmCache[c] = { url: data.signedUrl, exp: Date.now() + 50 * 60 * 1000 }; return data.signedUrl; }
-    return m.file_url;
+    return cmSeguro(m.file_url);
 }
 
 async function tocarVoz(id) {

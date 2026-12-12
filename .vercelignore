@@ -1,0 +1,4 @@
+# Ficheiros internos que não devem ficar públicos no site
+# (código da base de dados, testes e ferramentas de tradução)
+supabase/
+ferramentas/

@@ -397,7 +397,7 @@ function desenharPagamentos() {
       (p.nota_admin ? '<div class="nota"><i class="fas fa-comment"></i> ' + esc(p.nota_admin) + '</div>' : '') +
       '<div class="acoes">' +
         (p.estado === 'confirmado' ? '<a class="btn btn-sec" href="recibo.html?id=' + p.id + '" target="_blank"><i class="fas fa-receipt"></i> Recibo</a>' : '') +
-        (p.comprovativo ? '<button type="button" class="btn btn-sec" onclick="verComprovativo(\'' + esc(p.comprovativo) + '\')"><i class="fas fa-file-invoice"></i> Ver comprovativo</button>' : '') +
+        (p.comprovativo ? '<button type="button" class="btn btn-sec" data-caminho="' + esc(p.comprovativo) + '" onclick="verComprovativo(this.dataset.caminho)"><i class="fas fa-file-invoice"></i> Ver comprovativo</button>' : '') +
         (p.estado === 'pendente' ?
           '<button type="button" class="btn btn-ok" onclick="decidir(' + p.id + ', \'confirmado\')"><i class="fas fa-check"></i> Confirmar</button>' +
           '<button type="button" class="btn btn-nao" onclick="decidir(' + p.id + ', \'rejeitado\')"><i class="fas fa-xmark"></i> Recusar</button>' : '') +

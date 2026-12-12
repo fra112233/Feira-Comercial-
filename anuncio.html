@@ -496,7 +496,7 @@ async function carregarMinhaCandidatura(a) {
   if (btn) btn.style.display = 'none';
   box.innerHTML = `<div class="minha-cand">✅ <b>${FC.t('Candidatou-se a esta vaga')}</b> ${FC.t('em')} ${dataCurta(data.criado)}.
     ${FC.t('Estado')}: <span class="cand-estado ${data.estado}">${FC.t(ESTADOS_CAND[data.estado])}</span>
-    <div class="cand-acoes"><button class="btn btn-claro" onclick="retirarCandidatura(${data.id}, '${esc(data.cv || '')}')"><i class="fas fa-rotate-left"></i> ${FC.t('Retirar candidatura')}</button></div></div>`;
+    <div class="cand-acoes"><button class="btn btn-claro" data-cv="${esc(data.cv || '')}" onclick="retirarCandidatura(${Number(data.id)}, this.dataset.cv)"><i class="fas fa-rotate-left"></i> ${FC.t('Retirar candidatura')}</button></div></div>`;
 }
 
 function abrirCandidatura() {
@@ -563,7 +563,7 @@ async function carregarCandidaturas(a) {
         <span class="cand-estado ${c.estado}">${FC.t(ESTADOS_CAND[c.estado])}</span></div>
       ${c.mensagem ? `<p data-no-i18n>${esc(c.mensagem)}</p>` : ''}
       <div class="cand-acoes">
-        ${c.cv ? `<button class="btn btn-claro" onclick="verCV('${esc(c.cv)}')"><i class="fas fa-file-lines"></i> ${FC.t('Ver CV')}</button>` : `<small style="align-self:center">${FC.t('Sem CV')}</small>`}
+        ${c.cv ? `<button class="btn btn-claro" data-cv="${esc(c.cv)}" onclick="verCV(this.dataset.cv)"><i class="fas fa-file-lines"></i> ${FC.t('Ver CV')}</button>` : `<small style="align-self:center">${FC.t('Sem CV')}</small>`}
         ${wa ? `<a class="btn btn-whats" href="https://wa.me/${wa}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a>` : ''}
         ${c.estado !== 'selecionada' ? `<button class="btn btn-view" onclick="mudarEstadoCand(${c.id}, 'selecionada')"><i class="fas fa-check"></i> ${FC.t('Selecionar')}</button>` : ''}
         ${c.estado !== 'rejeitada' ? `<button class="btn btn-del" onclick="mudarEstadoCand(${c.id}, 'rejeitada')"><i class="fas fa-xmark"></i> ${FC.t('Não selecionar')}</button>` : ''}

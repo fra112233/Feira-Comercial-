@@ -175,7 +175,7 @@
   voltar.addEventListener('click', function (e) {
     if (document.referrer && document.referrer.indexOf(location.host) > -1 && history.length > 1) { e.preventDefault(); history.back(); }
   });
-  FCAjuda.pronto.then(function (s) { if (s) voltar.href = 'index.html'; });
+  (window.FCAjuda ? FCAjuda.pronto : Promise.resolve(null)).then(function (s) { if (s) voltar.href = 'index.html'; });
 
   // índice: realça a secção visível
   var links = [].slice.call(document.querySelectorAll('.indice a'));

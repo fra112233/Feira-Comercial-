@@ -160,7 +160,7 @@
 <script src="ajuda.js"></script>
 <script>
 // com sessão iniciada não faz sentido pedir para criar conta
-FCAjuda.pronto.then(s => {
+(window.FCAjuda ? FCAjuda.pronto : Promise.resolve(null)).then(s => {
   if (!s) return;
   document.getElementById('botoesHeroi').innerHTML =
     '<a class="btn" href="index.html"><i class="fas fa-house"></i> Ir para o início</a>' +

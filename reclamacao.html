@@ -248,7 +248,7 @@ async function carregarPedidos() {
 }
 
 // com sessão: preencher nome e e-mail e mostrar os pedidos anteriores
-FCAjuda.pronto.then(async s => {
+(window.FCAjuda ? FCAjuda.pronto : Promise.resolve(null)).then(async s => {
   sessao = s;
   if (!s) return;
   const p = await FC.loadMyProfile().catch(() => null);

@@ -285,7 +285,7 @@ async function carregarMinhas() {
   if (q) { $('numVer').value = q.slice(0, 20); verificar(q); }
 })();
 
-FCAjuda.pronto.then(s => {
+(window.FCAjuda ? FCAjuda.pronto : Promise.resolve(null)).then(s => {
   sessao = s;
   desenharDenuncia();
   if (s) carregarMinhas();
