@@ -37,6 +37,8 @@
 .prod .acoes { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; }
 .prod .acoes a { flex: 1; text-align: center; padding: 8px 6px; border-radius: 10px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
 .prod .acoes .msg { background: linear-gradient(135deg, var(--ouro), var(--ouro-esc)); color: #111; }
+.prod .den { display: inline-block; margin-top: 6px; font-size: 11.5px; color: var(--sub, #9ca3af); text-decoration: none; opacity: .75; }
+.prod .den:hover { opacity: 1; text-decoration: underline; }
 .prod .acoes .ver { background: var(--campo); color: var(--texto); border: 1px solid var(--linha); }
 .mais { display: block; margin: 16px auto 0; }
 .vazio { color: var(--sub); font-size: 14px; text-align: center; padding: 30px 10px; }
@@ -97,7 +99,15 @@ function cartao(p) {
     '<div class="p">' + (p.preco != null ? Math.round(p.preco).toLocaleString('pt-PT') + ' MT' : 'Preço sob consulta') + '</div>' +
     '<a class="loja" href="' + perfil + '"><img src="' + logo + '" alt=""><span data-selo="' + esc(p.empresa_id) + '">' + esc(p.empresa) + (p.cidade ? ' · ' + esc(p.cidade) : '') + '</span></a>' +
     '<div class="acoes">' + (meu ? '' : '<a class="msg" href="mensagen.html?para=' + encodeURIComponent(p.empresa_id) + '&texto=' + encodeURIComponent(texto) + '"><i class="fas fa-comment"></i> Perguntar</a>') +
-    '<a class="ver" href="' + perfil + '">Ver loja</a></div></div></div>';
+    '<a class="ver" href="' + perfil + '">Ver loja</a></div>' +
+    (meu ? '' : '<a class="den" title="Denunciar este produto" href="' + esc(linkDenuncia(p)) + '"><i class="fas fa-flag"></i> Denunciar</a>') +
+    '</div></div>';
+}
+// abre o Livro de Reclamações já preenchido com o produto e a loja
+function linkDenuncia(p) {
+  const assunto = ('Denúncia de produto de ' + (p.empresa || 'empresa') + ': "' + String(p.nome || '').slice(0, 60) + '"').slice(0, 150);
+  const link = location.origin + '/perfil.html?id=' + encodeURIComponent(p.empresa_id) + '&produto=' + encodeURIComponent(p.id);
+  return 'reclamacao.html?tipo=denuncia&assunto=' + encodeURIComponent(assunto) + '&link=' + encodeURIComponent(link);
 }
 
 async function procurar(novo) {

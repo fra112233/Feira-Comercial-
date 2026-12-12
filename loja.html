@@ -98,6 +98,10 @@ h2.sec { font-size: 18px; margin: 28px 0 12px; }
       <h2 class="sec"><i class="fas fa-clock" style="color:var(--ouro)"></i> Horário</h2>
       <div class="horario" id="horario"></div>
     </div>
+
+    <p style="margin-top:28px;text-align:center;font-size:13px">
+      <a id="lnkDenunciar" href="reclamacao.html?tipo=denuncia" style="color:var(--sub);text-decoration:underline"><i class="fas fa-flag"></i> Denunciar esta loja ou um produto</a>
+    </p>
   </div>
 </main>
 
@@ -142,6 +146,8 @@ h2.sec { font-size: 18px; margin: 28px 0 12px; }
   }
   $('meta').innerHTML = meta.join('');
   $('bio').textContent = m.bio || '';
+  $('lnkDenunciar').href = 'reclamacao.html?tipo=denuncia&assunto=' + encodeURIComponent(('Denúncia da loja ' + (m.nome || '')).slice(0, 150)) +
+    '&link=' + encodeURIComponent(location.origin + '/loja.html?id=' + m.id);
 
   const prods = m.produtos || [];
   $('produtos').innerHTML = prods.length ? prods.map(p =>

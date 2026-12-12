@@ -343,6 +343,14 @@
             </select>
         </div>
 
+        <div class="group" id="grupo-termos">
+            <label for="aceitoTermos" style="display:flex;gap:10px;align-items:flex-start;font-weight:400;line-height:1.45;cursor:pointer">
+                <input type="checkbox" id="aceitoTermos" style="width:20px;height:20px;flex:0 0 auto;margin-top:2px">
+                <span>Tenho <b>16 anos ou mais</b> e aceito os <a href="politicas.html" target="_blank" rel="noopener" style="color:var(--primary)">Termos de Serviço e a Política de Privacidade</a>.
+                A Feira Comercial tem <b>tolerância zero</b> com conteúdos ofensivos, burlas, assédio e qualquer forma de abuso.</span>
+            </label>
+        </div>
+
         <div class="fc-captcha" style="display:flex;justify-content:center;margin:10px 0"></div>
         <button type="submit" class="submit-btn" id="submitBtn">Criar Conta</button>
         <p class="faltam" id="faltam"></p>
@@ -596,6 +604,12 @@
             setStatus('O nome "' + nomeEl.value.trim().replace(/[<>&"]/g, '') + '" é reservado à Feira Comercial. Escolha outro nome.', 'error');
             nomeEl.focus(); return;
         }
+        // idade mínima (16 anos) e aceitação dos Termos: obrigatórias para criar conta
+        if (!$('aceitoTermos').checked) {
+            setStatus('Para criar conta, confirme que tem 16 anos ou mais e que aceita os Termos de Serviço.', 'error');
+            $('grupo-termos').scrollIntoView({ block: 'center', behavior: 'smooth' });
+            return;
+        }
 
         const tipo    = document.querySelector('input[name="perfilType"]:checked').value;
         const nome    = nomeEl.value.trim();
@@ -617,7 +631,10 @@
                 phone: celular,
                 morada: $('morada').value.trim(),
                 province: $('provincia').value,
-                city: $('cidade').value.trim()
+                city: $('cidade').value.trim(),
+                // registo da aceitação (fica nos dados da conta)
+                termos_aceites_em: new Date().toISOString(),
+                idade_minima_confirmada: 16
             };
             if (tipo === 'empresa') {
                 Object.assign(dados, {
@@ -631,6 +648,15 @@
                 if (localizacao) Object.assign(dados, localizacao);
             } else {
                 dados.gender = $('genero').value;
+            }
+
+            // nome ou descrição com insultos? Avisa já (a base de dados também recusa)
+            const ofensa = await client.rpc('palavra_ofensiva', { t: [dados.full_name, dados.bio].filter(Boolean).join(' ') });
+            if (!ofensa.error && ofensa.data) {
+                setStatus('❌ ' + FC.t('O nome ou a descrição tem uma palavra ofensiva. As regras da Feira Comercial não permitem insultos nem palavrões: reescreva, por favor.'), 'error');
+                nomeEl.focus();
+                setLoading(false);
+                return;
             }
 
             // número de uma conta suspensa por burla? Não deixa criar a conta (a base de dados também recusa)
@@ -699,7 +725,7 @@
                 setStatus('❌ Esta palavra-passe já apareceu em fugas de dados na internet e não é segura. Escolha outra, diferente das que usa noutros sites.', 'error');
             } else if (/Database error saving new user/i.test(msg)) {
                 // a base de dados recusou o perfil (ex.: número da lista de burlas)
-                setStatus('❌ ' + FC.t('Não foi possível criar a conta com estes dados. Se usou um número de telefone que já foi de uma conta suspensa, use outro número.'), 'error');
+                setStatus('❌ ' + FC.t('Não foi possível criar a conta com estes dados. Verifique se o nome e a descrição não têm palavras ofensivas e, se usou um número de telefone que já foi de uma conta suspensa, use outro número.'), 'error');
             } else if (/weak|password|palavra-passe/i.test(msg)) {
                 setStatus('❌ Palavra-passe fraca. Use pelo menos 8 caracteres, com letras maiúsculas, minúsculas e números.', 'error');
             } else {

@@ -274,7 +274,8 @@ function criarSlide(v) {
       <button class="acao" onclick="abrirComentarios(${v.id})"><i class="fas fa-comment-dots"></i><span data-ncom>${numero(v.comments_count)}</span></button>
       <button class="acao" onclick="partilhar(${v.id})"><i class="fas fa-share"></i><span>Partilhar</span></button>
       <button class="acao" data-som onclick="alternarSom()"><i class="fas ${somLigado ? 'fa-volume-high' : 'fa-volume-xmark'}"></i><span>Som</span></button>
-      ${meu ? `<button class="acao" onclick="apagarVideo(${v.id})"><i class="fas fa-trash"></i><span>Apagar</span></button>` : ''}
+      ${meu ? `<button class="acao" onclick="apagarVideo(${v.id})"><i class="fas fa-trash"></i><span>Apagar</span></button>`
+            : `<button class="acao" data-n="${esc(a.full_name || 'utilizador')}" onclick="FC.denunciar('vídeo', this.dataset.n, location.origin + '/videos.html?v=${Number(v.id)}')" title="Denunciar este vídeo"><i class="fas fa-flag"></i><span>Denunciar</span></button>`}
     </div>
     <div class="info">
       <a class="nome" href="${meu ? 'perfil.html' : 'perfil.html?id=' + a.id}"><span data-no-i18n data-selo="${esc(a.id || '')}">@${esc(a.full_name || 'utilizador')}</span>

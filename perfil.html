@@ -1479,6 +1479,9 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
                     <button class="btn btn-secondary so-icone" onclick="shareProfile()" title="Partilhar" aria-label="Partilhar">
                         <i class="fas fa-share"></i><span class="rot"> Partilhar</span>
                     </button>
+                    <button class="btn btn-secondary so-icone" id="btnBloquear" onclick="alternarBloqueioPerfil()" title="Bloquear" aria-label="Bloquear">
+                        <i class="fas fa-ban"></i><span class="rot"> Bloquear</span>
+                    </button>
                     <button class="btn btn-secondary so-icone" title="Denunciar este perfil" aria-label="Denunciar" onclick="location.href='reclamacao.html?tipo=denuncia&assunto=' + encodeURIComponent('Denúncia de perfil: ' + ((perfilAtual && perfilAtual.full_name) || '')) + '&link=' + encodeURIComponent(location.origin + '/perfil.html?id=' + alvoId)">
                         <i class="fas fa-flag"></i>
                     </button>
@@ -1718,7 +1721,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
                     '<div class="empty-state" style="display:block;padding:60px 20px;text-align:center;">Este perfil não existe ou foi removido.</div>';
                 return;
             }
-            if (modoVisita) verificarSeSigo();
+            if (modoVisita) { verificarSeSigo(); verificarSeBloqueei(); }
             if (window.FCX && perfilAtual) FCX.iniciar(perfilAtual);
             if (!modoVisita && window.FCVerificar && perfilAtual) FCVerificar.iniciar(perfilAtual);
             if (modoVisita && profile && profile.type === 'empresa' && FC.registarEvento) FC.registarEvento(alvoId, 'perfil');
@@ -1927,7 +1930,11 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
                             <div class="post-time">${hora}</div>
                         </div>
                     </div>
-                    ${modoVisita ? '' : `<button class="post-menu" onclick="deletePostFeed(${p.id})" title="Apagar publicação" style="color: var(--danger);">
+                    ${modoVisita ? `<button class="post-menu" title="Denunciar publicação" aria-label="Denunciar publicação" style="opacity:.6"
+                        data-n="${String(nome).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}"
+                        onclick="FC.denunciar('publicação', this.dataset.n, location.origin + '/index.html?post=${Number(p.id)}')">
+                        <i class="fas fa-flag"></i>
+                    </button>` : `<button class="post-menu" onclick="deletePostFeed(${p.id})" title="Apagar publicação" style="color: var(--danger);">
                         <i class="fas fa-trash"></i>
                     </button>`}
                 </div>

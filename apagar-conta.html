@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<link rel="canonical" href="https://www.feira-comercial.com/apagar-conta.html">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apagar a conta | Feira Comercial</title>
+<meta name="description" content="Como apagar a sua conta da Feira Comercial e os seus dados: passo a passo, o que é apagado e o que fica guardado por lei.">
+<meta name="theme-color" content="#0b0b0c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Feira Comercial">
+<meta property="og:title" content="Apagar a conta da Feira Comercial">
+<meta property="og:description" content="Como apagar a sua conta e os seus dados da Feira Comercial.">
+<meta property="og:url" content="https://www.feira-comercial.com/apagar-conta.html">
+<meta property="og:image" content="https://www.feira-comercial.com/images/partilha.png">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="images/icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="ajuda.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="atualizacao.js"></script>
+<script src="menu.js"></script>
+<style>
+.passos { counter-reset: p; list-style: none; display: grid; gap: 12px; margin-top: 14px; }
+.passos li { counter-increment: p; display: flex; gap: 14px; align-items: flex-start; }
+.passos li::before { content: counter(p); flex: 0 0 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: rgba(243,198,78,.15); color: var(--ouro); font-weight: 800; }
+.lista { display: grid; gap: 8px; margin-top: 12px; padding-left: 0; list-style: none; }
+.lista li { display: flex; gap: 10px; color: #d4d4d8; }
+.lista li i { margin-top: 4px; }
+.lista .sim i { color: var(--ok, #22c55e); }
+.lista .fica i { color: var(--ouro); }
+.botoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+</style>
+</head>
+<body>
+<header class="topo" data-atual=""></header>
+
+<main class="pagina">
+  <span class="etiqueta"><i class="fas fa-user-xmark"></i> A sua conta</span>
+  <h1 class="titulo">Apagar a conta <em>e os seus dados</em></h1>
+  <p class="intro">Pode apagar a sua conta da Feira Comercial a qualquer momento, sem falar com ninguém. É definitivo: depois de apagada, a conta não pode ser recuperada.</p>
+
+  <section class="secao">
+    <h2>Como apagar, na aplicação ou no site</h2>
+    <div class="cartao">
+      <ol class="passos">
+        <li><span>Entre na sua conta da Feira Comercial.</span></li>
+        <li><span>Abra o Menu ☰ e escolha "Privacidade e segurança".</span></li>
+        <li><span>Em "Apagar a minha conta", toque em "Apagar a minha conta".</span></li>
+        <li><span>Escreva a sua palavra-passe e a palavra APAGAR para confirmar. A conta é apagada logo a seguir.</span></li>
+      </ol>
+      <div class="botoes">
+        <a class="btn" href="Portal.html?voltar=privacidade.html%23secApagar"><i class="fas fa-right-to-bracket"></i> Entrar e apagar a conta</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao">
+    <h2>O que é apagado e o que fica</h2>
+    <div class="cartao">
+      <ul class="lista">
+        <li class="sim"><i class="fas fa-circle-check"></i><span>Apagados: o perfil, as publicações, as fotos e os vídeos, os stories, as mensagens, os produtos, os anúncios, as avaliações, os gostos e os comentários, as candidaturas e os CVs, e as notificações.</span></li>
+        <li class="fica"><i class="fas fa-circle-info"></i><span>Ficam guardados: os pagamentos e recibos das empresas (nome da empresa, NUIT e valores), durante o prazo exigido pela lei fiscal e contabilística.</span></li>
+        <li class="fica"><i class="fas fa-circle-info"></i><span>Ficam guardados sem ligação à conta: os pedidos enviados pelo livro de reclamações, para a Equipa poder demonstrar como tratou cada caso.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="secao">
+    <h2>Não consegue entrar na conta?</h2>
+    <div class="cartao">
+      <p>Peça a eliminação por e-mail para <a href="mailto:suporte@feira-comercial.com?subject=Apagar%20a%20minha%20conta">suporte@feira-comercial.com</a>, a partir do e-mail com que criou a conta, ou pelo <a href="reclamacao.html?tipo=reclamacao&amp;assunto=Eliminar%20a%20minha%20conta">livro de reclamações</a>. Para proteger a conta, a Equipa confirma que o pedido é seu antes de a apagar.</p>
+      <p style="margin-top:10px;color:var(--sub);font-size:14px">Também pode pedir só a remoção de dados concretos (por exemplo, uma foto ou uma mensagem) sem apagar a conta, pelos mesmos contactos.</p>
+    </div>
+  </section>
+
+  <p style="color:var(--sub);font-size:13px;margin-top:22px">A Feira Comercial é gerida pela BITWEB, SU, LDA. Saiba mais nos <a href="politicas.html#privacidade">Termos e na Política de Privacidade</a>.</p>
+</main>
+
+<footer class="rodape"></footer>
+<script src="ajuda.js"></script>
+</body>
+</html>

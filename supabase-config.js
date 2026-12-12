@@ -1402,6 +1402,13 @@ FC.verVideo = function (url) {
   window.addEventListener('popstate', aoVoltar);
 };
 
+/* Denunciar qualquer conteúdo (vídeo, Live, story, produto…): abre o Livro de Reclamações já preenchido.
+   o_que = 'vídeo' | 'Live' | 'story' | 'produto' …; autor = nome de quem publicou; link = onde a Equipa o encontra. */
+FC.denunciar = function (o_que, autor, link) {
+  const assunto = 'Denúncia de ' + String(o_que || 'conteúdo') + ' de ' + String(autor || 'utilizador').slice(0, 60);
+  location.href = 'reclamacao.html?tipo=denuncia&assunto=' + encodeURIComponent(assunto.slice(0, 150)) + '&link=' + encodeURIComponent(String(link || location.href).slice(0, 500));
+};
+
 /* Denunciar um comentário ofensivo: abre o Livro de Reclamações já preenchido
    (a equipa vê o comentário, quem o escreveu e o link da publicação/vídeo). */
 FC.denunciarComentario = function (autor, texto, link, id, tipo) {

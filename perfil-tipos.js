@@ -418,3 +418,46 @@ async function alternarSeguirPerfil() {
   contarSeguidores();
   showToast(sigoEste ? 'Agora segues ' + (perfilAtual ? perfilAtual.full_name : '') : 'Deixaste de seguir');
 }
+
+// ---------- bloquear / desbloquear a partir do perfil ----------
+// Quem bloqueia deixa de ver as publicações, comentários, vídeos, stories e Lives desta conta,
+// e ela deixa de lhe poder enviar mensagens e de comentar no que publica (regras na base de dados).
+let bloqueeiEste = false;
+function desenharBotaoBloquear() {
+  const b = document.getElementById('btnBloquear');
+  if (!b) return;
+  b.innerHTML = bloqueeiEste ? '<i class="fas fa-unlock"></i><span class="rot"> Desbloquear</span>' : '<i class="fas fa-ban"></i><span class="rot"> Bloquear</span>';
+  b.title = bloqueeiEste ? 'Desbloquear' : 'Bloquear';
+  b.setAttribute('aria-label', b.title);
+}
+
+async function verificarSeBloqueei() {
+  if (!meuId || !alvoId || meuId === alvoId) return;
+  const { data } = await getSB().from('bloqueios').select('blocked_id')
+    .eq('blocker_id', meuId).eq('blocked_id', alvoId).maybeSingle();
+  bloqueeiEste = !!data;
+  desenharBotaoBloquear();
+}
+
+async function alternarBloqueioPerfil() {
+  if (!meuId || !alvoId || meuId === alvoId) return;
+  const nome = (perfilAtual && perfilAtual.full_name) || 'esta conta';
+  if (!bloqueeiEste && !confirm(FC.t('Bloquear') + ' ' + nome + '?\n\n' +
+      FC.t('Deixa de ver as publicações, vídeos, stories e comentários desta conta, e ela deixa de lhe poder enviar mensagens ou comentar no que publica. Pode desbloquear quando quiser.'))) return;
+  const b = document.getElementById('btnBloquear'); if (b) b.disabled = true;
+  const sb = getSB();
+  const { error } = bloqueeiEste
+    ? await sb.from('bloqueios').delete().eq('blocker_id', meuId).eq('blocked_id', alvoId)
+    : await sb.from('bloqueios').insert({ blocker_id: meuId, blocked_id: alvoId });
+  if (b) b.disabled = false;
+  if (error) { alert('Não foi possível: ' + FC.traduzirErro(error)); return; }
+  bloqueeiEste = !bloqueeiEste;
+  desenharBotaoBloquear();
+  // deixar de seguir quem se bloqueia
+  if (bloqueeiEste && sigoEste) {
+    await sb.from('followers').delete().eq('follower_id', meuId).eq('following_id', alvoId);
+    sigoEste = false; desenharBotaoSeguir(); contarSeguidores();
+  }
+  showToast(bloqueeiEste ? nome + ' ' + FC.t('foi bloqueado.') : nome + ' ' + FC.t('foi desbloqueado.'));
+  if (bloqueeiEste) setTimeout(() => location.reload(), 900);   // as publicações desta conta desaparecem
+}

@@ -130,6 +130,7 @@
     <div class="nome"><b id="pNome" data-no-i18n></b><small id="pTitulo" data-no-i18n></small></div>
     <span class="selo-live">AO VIVO</span>
     <span class="contador"><i class="fas fa-eye"></i> <span id="pContador">0</span></span>
+    <button class="p-btn" id="btnDenunciarLive" style="display:none" onclick="denunciarLive()" aria-label="Denunciar esta live" title="Denunciar esta live"><i class="fas fa-flag"></i></button>
     <button class="p-btn" onclick="sairPalco()" aria-label="Sair" title="Sair"><i class="fas fa-xmark"></i></button>
   </div>
   <div class="lado-emissor" id="ladoEmissor" style="display:none">
@@ -466,6 +467,15 @@ function abrirPalco() {
   const a = liveAtual.autor || {};
   $('pAvatar').src = avatar(a); $('pNome').textContent = a.full_name || 'Empresa'; $('pTitulo').textContent = liveAtual.titulo || '';
   $('chat').innerHTML = ''; $('palco').classList.add('aberto'); document.body.style.overflow = 'hidden';
+  // quem está a ver (não quem emite) pode denunciar a live
+  $('btnDenunciarLive').style.display = liveAtual.user_id && me && liveAtual.user_id !== me.id ? '' : 'none';
+}
+function denunciarLive() {
+  if (!liveAtual) return;
+  const l = liveAtual, nome = (l.autor && l.autor.full_name) || 'Empresa';
+  const link = location.origin + '/live.html?id=' + encodeURIComponent(l.id);
+  sairPalco();
+  FC.denunciar('Live', nome + (l.titulo ? ' — "' + String(l.titulo).slice(0, 60) + '"' : ''), link);
 }
 function fecharCanal() { if (canal) { supabaseClient.removeChannel(canal); canal = null; } }
 function sairPalco() {

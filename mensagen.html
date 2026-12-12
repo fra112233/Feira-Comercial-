@@ -1680,7 +1680,7 @@ async function toggleBlock(contactId) {
         bloqueei.delete(contactId);
         showToast(`${nome} foi desbloqueado.`);
     } else {
-        if (!confirm(`Bloquear ${nome}? Esta conta deixa de te poder enviar mensagens.`)) return;
+        if (!confirm(`Bloquear ${nome}? Esta conta deixa de te poder enviar mensagens e de comentar no que publicas, e deixas de ver as publicações, vídeos e stories dela.`)) return;
         const { error } = await supabaseClient.from('bloqueios').insert({ blocker_id: ME.id, blocked_id: contactId });
         if (error) { showToast('Erro: ' + FC.traduzirErro(error)); return; }
         bloqueei.add(contactId);

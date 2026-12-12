@@ -854,6 +854,7 @@ try { if (localStorage.getItem('lightMode') === 'true') {
         <div class="story-controls">
             <button class="story-ctrl-btn" id="story-pause-btn" onclick="toggleStoryPause()" title="Pausar / Continuar"><i class="fas fa-pause"></i></button>
             <button class="story-ctrl-btn" onclick="deleteCurrentStory()" title="Apagar story"><i class="fas fa-trash"></i></button>
+            <button class="story-ctrl-btn" id="story-denunciar-btn" onclick="denunciarStory()" title="Denunciar story" aria-label="Denunciar story"><i class="fas fa-flag"></i></button>
         </div>
         <form class="story-resposta" id="storyResposta" onsubmit="enviarRespostaStory(event)">
             <input id="storyRespostaInput" placeholder="Responder..." maxlength="1000" autocomplete="off"
@@ -1655,6 +1656,8 @@ function openStory(i) {
     document.querySelectorAll('[onclick="deleteCurrentStory()"]').forEach(b => {
         b.style.display = s.userId === currentUser.id ? '' : 'none';
     });
+    // e nos dos outros aparece "Denunciar"
+    document.getElementById('story-denunciar-btn').style.display = s.userId === currentUser.id ? 'none' : '';
     const resp = document.getElementById('storyResposta');
     resp.style.display = s.userId === currentUser.id ? 'none' : 'flex';
     prepararGostoEVistos(s);
@@ -1968,6 +1971,14 @@ function closeStory() {
     const vid = document.getElementById('story-video');
     if (vid) vid.pause();
     renderStories();          // atualiza os anéis (vistos ficam cinzentos)
+}
+
+// denunciar o story que está aberto (a Equipa recebe o perfil e o número do story)
+function denunciarStory() {
+    const s = stories[sIdx];
+    if (!s || s.userId === currentUser.id) return;
+    closeStory();
+    FC.denunciar('story', s.userName, location.origin + '/index.html?story=' + encodeURIComponent(s.id) + '&perfil=' + encodeURIComponent(s.userId));
 }
 
 // ─────────────────────────────────────

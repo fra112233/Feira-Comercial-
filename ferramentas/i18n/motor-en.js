@@ -61,6 +61,7 @@
     [/^O vídeo tem (.+?) e este navegador não conseguiu reduzi-lo\. O máximo para enviar sem otimização é 50 MB\.$/, 'The video is $1 and this browser could not reduce it. The maximum to send without optimisation is 50 MB.'],
     [/^(Empresa|Pessoa) · (.+)$/, function (m, a, r) { return (a === 'Empresa' ? 'Business' : 'Person') + ' · ' + api.t(r); }],
     [/^Operação (.+)$/, 'Operation $1'],
+    [/^O texto tem uma palavra ofensiva \("(.+?)"\)\. As regras da Feira Comercial não permitem insultos nem palavrões: reescreva, por favor\.$/, 'The text contains an offensive word ("$1"). Feira Comercial rules do not allow insults or swearing: please rewrite it.'],
     [/^(.+) · há (\d+) (min|h|d)$/, '$1 · $2 $3 ago'],
     [/^(.+) · agora$/, '$1 · now'],
     [/^· (\d+) mes(es)? · (.+)$/, function (m, n, p, r) { return '· ' + n + (n === '1' ? ' month · ' : ' months · ') + api.t(r); }]
