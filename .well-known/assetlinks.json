@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.feiracomercial.app",
+      "sha256_cert_fingerprints": [
+        "3C:77:52:ED:57:3A:0B:24:33:20:46:12:6E:77:F8:3E:6F:81:8E:0E:8F:8A:B4:1A:BB:FF:6A:B8:D6:4E:DA:04"
+      ]
+    }
+  }
+]

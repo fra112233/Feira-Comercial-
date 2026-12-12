@@ -1,0 +1,63 @@
+# Feira Comercial — compila a app Android no GitHub (sem precisar de nada instalado no computador).
+# Gera:
+#   • app-release.aab  → para carregar na Play Console
+#   • app-release.apk  → para instalar diretamente num telemóvel e testar
+# A chave de upload vem dos segredos do repositório (Settings → Secrets and variables → Actions):
+#   ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+# Sem esses segredos compila na mesma, mas sem assinatura (não serve para a Play Store).
+name: App Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app-android/**'
+      - '.github/workflows/android.yml'
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Preparar a chave de assinatura
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "Chave de upload: OK"
+          else
+            echo "::warning::Sem segredos da chave: a app fica SEM assinatura (não serve para a Play Store)."
+          fi
+
+      - name: Compilar (.aab e .apk)
+        working-directory: app-android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle --no-daemon --stacktrace bundleRelease assembleRelease
+
+      - name: Guardar os ficheiros
+        uses: actions/upload-artifact@v4
+        with:
+          name: feira-comercial-android-${{ github.run_number }}
+          path: |
+            app-android/app/build/outputs/bundle/release/*.aab
+            app-android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30

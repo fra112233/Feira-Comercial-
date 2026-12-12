@@ -1,0 +1,4 @@
+// Feira Comercial — app Android (Trusted Web Activity: o site feira-comercial.com em ecrã inteiro, com o Chrome)
+plugins {
+    id 'com.android.application' version '8.13.0' apply false
+}

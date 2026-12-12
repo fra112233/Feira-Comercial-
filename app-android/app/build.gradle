@@ -1,0 +1,67 @@
+// Feira Comercial — app Android
+// A app abre www.feira-comercial.com em ecrã inteiro (Trusted Web Activity, com o Chrome).
+// "?fc_app=android" diz ao site que está dentro da app da Play Store (modo app: sem botões de pagamento).
+// Compilação: GitHub Actions (.github/workflows/android.yml) — gera o .aab para a Play Store e o .apk para testar.
+plugins {
+    id 'com.android.application'
+}
+
+def twa = [
+    host           : 'www.feira-comercial.com',
+    launchUrl      : '/index.html?fc_app=android',
+    name           : 'Feira Comercial',
+    themeColor     : '#0B0B0C',
+    navigationColor: '#0B0B0C',
+    backgroundColor: '#0B0B0C',
+]
+
+android {
+    namespace 'com.feiracomercial.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.feiracomercial.app'
+        minSdk 23
+        targetSdk 36                                  // Play Store: novas apps têm de ser feitas para o Android 16
+        // cada compilação no GitHub tem um número maior (a Play Store exige que aumente)
+        versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
+        versionName '1.0.' + (System.getenv('VERSION_CODE') ?: '0')
+
+        resValue 'string', 'appName', twa.name
+        resValue 'string', 'launcherName', twa.name
+        resValue 'string', 'launchUrl', 'https://' + twa.host + twa.launchUrl
+        resValue 'string', 'hostName', twa.host
+        resValue 'string', 'providerAuthority', 'com.feiracomercial.app.fileprovider'
+        resValue 'color', 'colorPrimary', twa.themeColor
+        resValue 'color', 'navigationColor', twa.navigationColor
+        resValue 'color', 'backgroundColor', twa.backgroundColor
+    }
+
+    signingConfigs {
+        release {
+            // a chave de upload vem dos segredos do GitHub (nunca fica no repositório)
+            if (System.getenv('KEYSTORE_PATH')) {
+                storeFile file(System.getenv('KEYSTORE_PATH'))
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('KEYSTORE_PATH') ? signingConfigs.release : null
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.2'
+}

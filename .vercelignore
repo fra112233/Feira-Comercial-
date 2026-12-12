@@ -2,3 +2,5 @@
 # (código da base de dados, testes e ferramentas de tradução)
 supabase/
 ferramentas/
+app-android/
+.github/
