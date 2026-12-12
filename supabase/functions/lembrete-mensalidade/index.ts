@@ -39,16 +39,38 @@ function html(l: Lembrete): string {
       : "Este link é pessoal e vale 10 dias. Não precisa de palavra-passe."}</p>
   </div>
   <p style="color:#a1a1aa;font-size:11.5px;text-align:center;margin-top:14px">${en
-    ? "Feira Comercial is managed by BITWEB, SU, LDA · Mozambique"
-    : "A Feira Comercial é gerida pela BITWEB, SU, LDA · Moçambique"}</p>
+    ? "Feira Comercial is managed by BITWEB, SU, LDA · NUIT 402324023 · Maputo, Mozambique"
+    : "A Feira Comercial é gerida pela BITWEB, SU, LDA · NUIT 402324023 · Maputo, Moçambique"}</p>
 </div></body></html>`;
 }
 
-Deno.serve(async (_req: Request) => {
+async function enviar(chave: string, l: Lembrete, para: string) {
+  return await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: REMETENTE, to: [para], reply_to: RESPONDER_PARA, subject: l.assunto, text: l.texto, html: html(l) }),
+  });
+}
+
+Deno.serve(async (req: Request) => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
   const chave = Deno.env.get("RESEND_API_KEY");
+
+  // TESTE: {"teste": true} → envia um exemplo SÓ para o e-mail do suporte (nunca para empresas) e não marca nada
+  const corpo = await req.json().catch(() => ({}));
+  if (corpo && corpo.teste === true) {
+    if (!chave) return json({ teste: false, motivo: "Falta o segredo RESEND_API_KEY." });
+    const exemplo: Lembrete = {
+      empresa_id: "", email: RESPONDER_PARA, idioma: "pt", marca: "",
+      assunto: "[TESTE] A sua mensalidade da Feira Comercial termina em 5 dias",
+      texto: "Olá Loja de Exemplo! 👋\n\nA sua mensalidade da Feira Comercial termina a 17/12/2026. Para continuar a publicar, fazer anúncios e Lives, pague 100 MT por transferência bancária.\n\n👉 A sua página de pagamento (não precisa de palavra-passe): https://www.feira-comercial.com/pagar.html?c=exemplo\n\nSe já pagou, responda a esta mensagem e confirmamos. Obrigado! 💛\nEquipa Feira Comercial",
+      link: "https://www.feira-comercial.com/pagar.html?c=exemplo",
+    };
+    const r = await enviar(chave, exemplo, RESPONDER_PARA);
+    return json({ teste: r.ok, estado: r.status, resposta: r.ok ? "enviado para " + RESPONDER_PARA : (await r.text()).slice(0, 300) });
+  }
 
   const { data, error } = await sb.rpc("lembretes_email_pendentes");
   if (error) return json({ erro: "Não foi possível ler os lembretes." }, 500);
@@ -58,11 +80,7 @@ Deno.serve(async (_req: Request) => {
   let enviados = 0, falhas = 0;
   for (const l of lista) {
     try {
-      const r = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: REMETENTE, to: [l.email], reply_to: RESPONDER_PARA, subject: l.assunto, text: l.texto, html: html(l) }),
-      });
+      const r = await enviar(chave, l, l.email);
       if (!r.ok) { falhas++; console.warn("resend", r.status, await r.text()); continue; }
       await sb.from("marcos").insert({ user_id: l.empresa_id, tipo: l.marca });
       enviados++;
