@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Pagar a mensalidade | Feira Comercial</title>
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="images/icone-180.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="ajuda.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+.pagina { max-width: 560px; }
+.estado { display: inline-flex; gap: 8px; align-items: center; padding: 6px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 700; margin-top: 8px; }
+.estado.acabou { background: rgba(248,113,113,.14); color: var(--erro); }
+.estado.ok { background: rgba(74,222,128,.12); color: var(--ok); }
+.metodos { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
+.metodos button { flex: 1; min-width: 120px; padding: 11px 10px; border-radius: 12px; border: 1px solid var(--linha); background: var(--campo); color: var(--texto); font: inherit; font-weight: 700; cursor: pointer; }
+.metodos button.sel { border-color: var(--ouro); box-shadow: 0 0 0 1px var(--ouro) inset; }
+.dado { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--linha); }
+.dado span { display: block; color: var(--sub); font-size: 12.5px; }
+.dado b { font-size: 16px; word-break: break-all; }
+.dado b.grande { font-size: 18px; letter-spacing: .5px; }
+.copiar { flex: 0 0 auto; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--linha); background: transparent; color: var(--ouro); font: inherit; font-weight: 700; cursor: pointer; }
+ol.passos { margin: 14px 0 0 20px; display: grid; gap: 6px; color: #d4d4d8; }
+.campo { margin-top: 14px; }
+.campo label { display: block; font-size: 13.5px; color: var(--sub); margin-bottom: 6px; }
+.campo input, .campo select { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linha); background: var(--campo); color: var(--texto); font: inherit; font-size: 16px; }
+.total { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(243,198,78,.08); border: 1px solid rgba(243,198,78,.25); }
+.total b { font-size: 20px; color: var(--ouro); }
+.enviar { width: 100%; margin-top: 18px; padding: 14px; border-radius: 14px; border: none; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; color: #111; background: linear-gradient(135deg, var(--ouro), var(--ouro-esc)); }
+.enviar:disabled { opacity: .6; cursor: default; }
+.msg { margin-top: 12px; font-size: 14px; }
+.msg.erro { color: var(--erro); }
+.feito { text-align: center; padding: 26px 18px; }
+.feito .ic { font-size: 46px; }
+</style>
+</head>
+<body>
+<header class="topo" data-atual=""></header>
+
+<main class="pagina">
+  <span class="etiqueta"><i class="fas fa-credit-card"></i> Mensalidade</span>
+  <h1 class="titulo">Pagar a <em>mensalidade</em></h1>
+  <div id="conteudo"><p class="intro"><i class="fas fa-spinner fa-spin"></i> A carregar…</p></div>
+</main>
+
+<footer class="rodape"></footer>
+<script src="ajuda.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const T = s => FC.t(s);
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const mt = n => Math.round(n).toLocaleString('pt-PT') + ' MT';
+  const nibBonito = n => { const d = String(n).replace(/\D/g, ''); return d.slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 ') + (d.length > 16 ? ' ' + d.slice(16) : ''); };
+  const codigo = new URLSearchParams(location.search).get('c') || '';
+  let info = null, metodo = null, meses = 1, preco = 100;
+
+  function caixa(html) { $('conteudo').innerHTML = '<div class="cartao">' + html + '</div>'; }
+
+  // dentro da app das lojas não há pagamentos (regras da Google Play e da App Store)
+  if (FC.naApp()) {
+    caixa('<p>' + T(FC.naApp() === 'android'
+      ? 'Abra este link no navegador do telemóvel (por exemplo, o Chrome) para ver a sua página de pagamento.'
+      : 'Esta página não está disponível na app.') + '</p>');
+    return;
+  }
+
+  function linkInvalido() {
+    caixa('<h2 style="margin-bottom:8px">' + T('Este link já não é válido') + '</h2>' +
+      '<p style="color:var(--sub)">' + T('Os links de pagamento valem 10 dias. Pode pagar entrando na sua conta, ou pedir um link novo à Equipa.') + '</p>' +
+      '<p style="margin-top:14px"><a class="btn" href="Portal.html?voltar=mensalidade.html"><i class="fas fa-right-to-bracket"></i> ' + T('Entrar e pagar') + '</a></p>' +
+      '<p style="margin-top:10px;font-size:14px;color:var(--sub)">' + T('Ajuda:') + ' <a href="mailto:suporte@feira-comercial.com">suporte@feira-comercial.com</a></p>');
+  }
+
+  function meios() {
+    const c = info.config || {}, l = [];
+    if ((c.mpesa_numero || '').trim()) l.push('mpesa');
+    if ((c.emola_numero || '').trim()) l.push('emola');
+    if ((c.banco_nib || '').trim()) l.push('banco');
+    return l;
+  }
+  const NOMES = { mpesa: 'M-Pesa', emola: 'e-Mola', banco: T('Transferência bancária') };
+
+  function linha(rotulo, valor, copiar, grande) {
+    return '<div class="dado"><div><span>' + esc(rotulo) + '</span><b' + (grande ? ' class="grande"' : '') + '>' + esc(valor) + '</b></div>' +
+      (copiar ? '<button type="button" class="copiar" data-copiar="' + esc(copiar) + '"><i class="fas fa-copy"></i> ' + T('Copiar') + '</button>' : '') + '</div>';
+  }
+
+  function instrucoes() {
+    const c = info.config || {}, total = preco * meses, ref = info.referencia;
+    $('total').textContent = mt(total);
+    const banco = metodo === 'banco';
+    $('lblTel').textContent = T(banco ? 'Telefone de contacto' : 'Número de onde enviou o dinheiro');
+    $('lblCod').textContent = T(banco ? 'Número da operação (vem no comprovativo)' : 'Código da transação (vem na SMS)');
+    $('cod').placeholder = banco ? 'Ex.: 202612120001234' : 'Ex.: 8KJ2HG4LM1';
+    if (banco) {
+      $('instr').innerHTML = linha(T('Banco'), c.banco_nome || '—') + (c.banco_titular ? linha(T('Titular da conta'), c.banco_titular) : '') +
+        linha('NIB', nibBonito(c.banco_nib), String(c.banco_nib).replace(/\D/g, ''), true) +
+        linha(T('Valor a transferir'), mt(total)) + linha(T('Descritivo / referência'), ref, ref, true) +
+        '<ol class="passos"><li>' + T('Transfira o valor para o NIB acima (app do banco, internet banking, ATM ou balcão).') + '</li>' +
+        '<li>' + T('No descritivo, escreva a referência') + ' <b>' + esc(ref) + '</b>.</li>' +
+        '<li>' + T('Escreva abaixo o número da operação e carregue em "Já paguei".') + '</li></ol>';
+    } else {
+      const num = (c[metodo + '_numero'] || '').trim(), nome = (c[metodo + '_nome'] || '').trim();
+      $('instr').innerHTML = linha(T('Número'), num, num.replace(/\s/g, ''), true) + (nome ? linha(T('Em nome de'), nome) : '') +
+        linha(T('Valor a enviar'), mt(total)) +
+        '<ol class="passos"><li>' + T('Envie o valor para o número acima pelo') + ' ' + NOMES[metodo] + '.</li>' +
+        '<li>' + T('Vai receber uma SMS com o código da transação.') + '</li>' +
+        '<li>' + T('Escreva abaixo o seu número e esse código e carregue em "Já paguei".') + '</li></ol>';
+    }
+    document.querySelectorAll('.copiar').forEach(b => b.onclick = async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copiar); b.innerHTML = '<i class="fas fa-check"></i> ' + T('Copiado'); }
+      catch (e) { prompt(T('Copie:'), b.dataset.copiar); }
+    });
+  }
+
+  function desenhar() {
+    const lista = meios();
+    preco = parseInt((info.config || {}).mensalidade_valor, 10) > 0 ? parseInt(info.config.mensalidade_valor, 10) : 100;
+    const ate = info.ate ? new Date(info.ate) : null, acabou = !ate || ate <= new Date();
+    const dataTxt = ate ? ate.toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    if (!lista.length) {
+      caixa('<p>' + T('Os pagamentos ainda não estão disponíveis. Fale com a Equipa:') + ' <a href="mailto:suporte@feira-comercial.com">suporte@feira-comercial.com</a></p>');
+      return;
+    }
+    metodo = lista[0];
+    $('conteudo').innerHTML =
+      '<div class="cartao">' +
+        '<b data-no-i18n style="font-size:18px">' + esc(info.empresa) + '</b><br>' +
+        '<span class="estado ' + (acabou ? 'acabou' : 'ok') + '"><i class="fas ' + (acabou ? 'fa-circle-exclamation' : 'fa-circle-check') + '"></i> ' +
+          (acabou ? T('Mensalidade terminada') + (dataTxt ? ' (' + dataTxt + ')' : '') : T('Mensalidade válida até') + ' ' + dataTxt) + '</span>' +
+        (info.pendentes > 0 ? '<p class="msg" style="color:var(--ouro)"><i class="fas fa-hourglass-half"></i> ' + T('Já tem um pagamento à espera de confirmação da Equipa.') + '</p>' : '') +
+      '</div>' +
+      '<div class="cartao" style="margin-top:14px">' +
+        '<div class="campo" style="margin-top:0"><label for="meses">' + T('Quantos meses quer pagar?') + '</label>' +
+          '<select id="meses"><option value="1">1 ' + T('mês') + '</option><option value="3">3 ' + T('meses') + '</option><option value="6">6 ' + T('meses') + '</option><option value="12">12 ' + T('meses') + '</option></select></div>' +
+        '<div class="total"><span>' + T('Total a pagar') + '</span><b id="total"></b></div>' +
+        (lista.length > 1 ? '<div class="metodos" id="metodos">' + lista.map(m => '<button type="button" data-m="' + m + '"' + (m === metodo ? ' class="sel"' : '') + '>' + NOMES[m] + '</button>').join('') + '</div>' : '<p style="margin-top:12px"><b>' + NOMES[metodo] + '</b></p>') +
+        '<div id="instr"></div>' +
+        '<form id="form" novalidate>' +
+          '<div class="campo"><label for="tel" id="lblTel"></label><input id="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="84 123 4567"></div>' +
+          '<div class="campo"><label for="cod" id="lblCod"></label><input id="cod" maxlength="40" autocapitalize="characters" autocomplete="off"></div>' +
+          '<button class="enviar" id="btn" type="submit"><i class="fas fa-check"></i> ' + T('Já paguei') + '</button>' +
+          '<div class="msg" id="msg"></div>' +
+        '</form>' +
+      '</div>' +
+      '<p style="margin-top:14px;font-size:13px;color:var(--sub)">' + T('A Equipa confirma o pagamento em regra no prazo de 24 horas e a mensalidade é prolongada automaticamente. O pagamento é feito à BITWEB, SU, LDA, que gere a Feira Comercial.') + '</p>';
+    $('meses').onchange = () => { meses = Number($('meses').value) || 1; instrucoes(); };
+    document.querySelectorAll('#metodos button').forEach(b => b.onclick = () => {
+      metodo = b.dataset.m; document.querySelectorAll('#metodos button').forEach(x => x.classList.toggle('sel', x === b)); instrucoes();
+    });
+    $('form').onsubmit = enviar;
+    instrucoes();
+  }
+
+  async function enviar(e) {
+    e.preventDefault();
+    const tel = $('tel').value.trim(), cod = $('cod').value.trim();
+    const m = $('msg'); m.className = 'msg erro';
+    if (tel.replace(/\D/g, '').length < 8) { m.textContent = T('Escreva um número de telefone válido.'); $('tel').focus(); return; }
+    if (cod.length < 4) { m.textContent = T('Escreva o código da transação ou o número da operação.'); $('cod').focus(); return; }
+    const b = $('btn'); b.disabled = true; m.textContent = '';
+    const { error } = await supabaseClient.rpc('pagamento_link_registar', { p_c: codigo, p_metodo: metodo, p_meses: meses, p_telefone: tel, p_codigo: cod });
+    b.disabled = false;
+    if (error) {
+      const t = String(error.message || '');
+      m.textContent = /duplicate|unique|codigo_unico/i.test(t) ? T('Este código já foi enviado. Verifique o código na SMS ou no comprovativo.') : FC.traduzirErro(error);
+      return;
+    }
+    caixa('<div class="feito"><div class="ic">✅</div><h2 style="margin:8px 0">' + T('Recebemos o seu pagamento!') + '</h2>' +
+      '<p style="color:var(--sub)">' + T('A Equipa vai confirmar, em regra no prazo de 24 horas. Depois disso a mensalidade fica em dia e o recibo aparece na sua conta. Pode fechar esta página.') + '</p></div>');
+  }
+
+  (async function () {
+    if (!/^[0-9a-f]{36}$/.test(codigo)) return linkInvalido();
+    const { data, error } = await supabaseClient.rpc('pagamento_link_info', { p_c: codigo });
+    if (error || !data) return linkInvalido();
+    info = data;
+    desenhar();
+  })();
+})();
+</script>
+</body>
+</html>

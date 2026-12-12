@@ -61,6 +61,42 @@ window.supabaseClient = supabaseClient;
 
 window.FC = window.FC || {};
 
+/* ---------- Modo app (Google Play / App Store) ----------
+   As regras das lojas não deixam a app levar as pessoas a pagar fora da loja:
+   • Android (Google Play): pode haver TEXTO a dizer que a mensalidade se paga no site, mas sem links nem botões;
+   • iPhone (App Store): nada sobre pagamentos dentro da app (os lembretes vão por WhatsApp e e-mail).
+   A app nativa identifica-se no user agent ("FeiraComercialApp/android" ou "FeiraComercialApp/ios")
+   ou abre a primeira página com ?fc_app=android|ios (guardado só nesta sessão, nunca no navegador normal).
+   Detalhes para quem montar a app: ferramentas/app-lojas.md */
+FC.naApp = (function () {
+  let v = null;
+  try {
+    const m = navigator.userAgent.match(/FeiraComercialApp\/(android|ios)/i);
+    if (m) v = m[1].toLowerCase();
+    const q = new URLSearchParams(location.search).get('fc_app');
+    if (!v && /^(android|ios)$/.test(q || '')) { v = q; sessionStorage.setItem('fc_app', q); }
+    if (!v) { const s = sessionStorage.getItem('fc_app'); if (/^(android|ios)$/.test(s || '')) v = s; }
+    if (!v && /^android-app:\/\//.test(document.referrer || '')) { v = 'android'; sessionStorage.setItem('fc_app', v); }
+  } catch (e) {}
+  return function () { return v; };
+})();
+if (FC.naApp()) {
+  document.documentElement.classList.add('fc-app', 'fc-app-' + FC.naApp());
+  // nenhum link ou botão para páginas de pagamento dentro da app
+  const css = document.createElement('style');
+  css.textContent = '.fc-app a[href*="mensalidade.html"],.fc-app a[href*="pagar.html"],.fc-app [data-pagar]{display:none!important}';
+  document.head.appendChild(css);
+}
+// texto permitido na app Android (sem link): onde se renova a mensalidade
+FC.TXT_RENOVAR_SITE = 'Pode renová-la no nosso site, feira-comercial.com (Menu → Mensalidade).';
+// a conta de empresa precisa de pagar: no site pergunta e abre a página; na app só informa (regras das lojas)
+FC.pedirPagamento = function (pergunta) {
+  const app = FC.naApp();
+  if (app === 'ios') { alert(FC.t ? FC.t('A sua conta de empresa não pode fazer isto neste momento. Fale com a Equipa da Feira Comercial pelo chat.') : 'A sua conta de empresa não pode fazer isto neste momento. Fale com a Equipa da Feira Comercial pelo chat.'); return; }
+  if (app === 'android') { alert((FC.t ? FC.t('A mensalidade terminou.') : 'A mensalidade terminou.') + ' ' + (FC.t ? FC.t(FC.TXT_RENOVAR_SITE) : FC.TXT_RENOVAR_SITE)); return; }
+  if (confirm(pergunta)) location.href = 'mensalidade.html';
+};
+
 /* De onde veio a pessoa: links de publicidade como www.feira-comercial.com/?o=facebook.
    Guarda-se a primeira origem durante 30 dias; vai com o registo da conta. */
 (function () {
@@ -506,6 +542,9 @@ FC.linkNotificacao = function (n) {
   if (n.tipo === 'marco_seguidor') return 'perfil.html';
   if (n.tipo === 'avaliacao') return 'perfil.html#avaliacoes';
   if (n.tipo === 'resposta_avaliacao') return 'perfil.html?id=' + encodeURIComponent(n.autor_id || '') + '#avaliacoes';
+  // na app Android o aviso aparece só como texto (abre o início); na app iPhone o link para a mensalidade
+  // fica escondido e o aviso não aparece (regras das lojas)
+  if (FC.naApp() === 'android' && n.tipo && (n.tipo.indexOf('convite') === 0 || n.tipo === 'gratis_fim' || n.tipo === 'mensalidade_fim')) return 'index.html';
   if (n.tipo && n.tipo.indexOf('convite') === 0) return 'mensalidade.html#convites';
   if (n.tipo === 'gratis_fim' || n.tipo === 'mensalidade_fim') return 'mensalidade.html';
   if (n.tipo === 'resumo_semanal' || n.tipo === 'lojas_hoje') return 'index.html';
@@ -740,7 +779,7 @@ document.addEventListener('click', e => {
 FC._instalar = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); FC._instalar = e; document.dispatchEvent(new CustomEvent('fc:instalavel')); });
 window.addEventListener('appinstalled', () => { FC._instalar = null; });
-FC.appInstalada = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+FC.appInstalada = () => !!FC.naApp() || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 FC.instalarApp = async function () {
   if (FC._instalar) { FC._instalar.prompt(); try { await FC._instalar.userChoice; } catch (e) {} FC._instalar = null; return; }
   alert('Para instalar: no Chrome, toque nos 3 pontos (⋮) em cima à direita e escolha "Instalar aplicação" ou "Adicionar ao ecrã principal".');
@@ -1088,6 +1127,20 @@ FC.podePublicar = function (me) {
 // Contas pessoais: não pagam (ativa e pode = true).
 // Se a configuração 'bloquear_sem_pagamento' não for 'sim', quem não paga só recebe avisos.
 FC._config = FC._config || null;
+// Meios de pagamento realmente configurados (os mesmos que a página da mensalidade mostra):
+// ex.: "M-Pesa, e-Mola ou transferência bancária"
+FC.meiosPagamento = function () {
+  const c = FC._config || {}, l = [];
+  if ((c.mpesa_numero || '').trim()) l.push('M-Pesa');
+  if ((c.emola_numero || '').trim()) l.push('e-Mola');
+  if ((c.banco_nib || '').trim()) l.push('transferência bancária');
+  if (!l.length) return 'transferência bancária';
+  return l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' ou ' + l[l.length - 1];
+};
+FC.valorMensalidade = function () {
+  const v = parseInt((FC._config || {}).mensalidade_valor, 10);
+  return v > 0 ? v : 100;
+};
 FC.carregarConfig = async function () {
   if (FC._config) return FC._config;
   try {
@@ -1112,7 +1165,8 @@ FC.mensalidade = function (me) {
 FC.lembreteMensalidade = function (me) {
   const m = FC.mensalidade(me);
   if (!m.empresa || !m.ate || (m.ativa && m.dias > 3)) return;
-  if (/mensalidade\.html/.test(location.pathname)) return;
+  if (/mensalidade\.html|pagar\.html/.test(location.pathname)) return;
+  if (FC.naApp() === 'ios') return;      // App Store: nada sobre pagamentos dentro da app
   const chave = 'fc_lembrete_mens_' + me.id;
   try { if (Date.now() - Number(localStorage.getItem(chave) || 0) < 48 * 3600 * 1000) return; localStorage.setItem(chave, String(Date.now())); } catch (e) { return; }
   const quando = m.ativa ? 'termina ' + FC.emDias(m.dias) : 'terminou';
@@ -1129,8 +1183,11 @@ FC.lembreteMensalidade = function (me) {
     '#fc-lembrete a,#fc-lembrete button{display:block;width:100%;padding:13px;border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;box-sizing:border-box}' +
     '#fc-lembrete a{background:linear-gradient(135deg,#f3c64e,#d9a52e);color:#000;border:none;margin-bottom:8px}#fc-lembrete button{background:#1f1f25;color:#f4f4f5;border:1px solid #2c2c34}</style>' +
     '<div class="c" role="dialog" aria-modal="true"><div class="i">' + (teste ? '⏰' : '💳') + '</div><h3>' + oQue + ' ' + quando2 + '</h3>' +
-    '<p>Pague <b style="color:#f3c64e">100 MT</b> por transferência bancária para a sua empresa <b>não ficar sem acesso</b> a publicações, anúncios e Live.</p>' +
-    '<a href="mensalidade.html">Pagar agora</a><button type="button">Mais tarde</button></div>';
+    (FC.naApp() === 'android'
+      // Google Play: só texto, sem botão nem link para pagar
+      ? '<p>' + FC.TXT_RENOVAR_SITE + '</p><button type="button">OK</button></div>'
+      : '<p>Pague <b style="color:#f3c64e">' + FC.valorMensalidade() + ' MT</b> por ' + FC.meiosPagamento() + ' para a sua empresa <b>não ficar sem acesso</b> a publicações, anúncios e Live.</p>' +
+        '<a href="mensalidade.html">Pagar agora</a><button type="button">Mais tarde</button></div>');
   el.querySelector('button').onclick = () => el.remove();
   el.addEventListener('click', e => { if (e.target === el) el.remove(); });
   document.body.appendChild(el);

@@ -975,12 +975,18 @@ function aplicarMe(me) {
     document.getElementById('post-compose').style.display = currentUser.podePublicar ? '' : 'none';
     document.getElementById('dica-pessoa').style.display = (currentUser.empresa || currentUser.equipa) ? 'none' : '';
     document.getElementById('link-mensalidade').style.display = currentUser.empresa ? '' : 'none';
-    const aviso = currentUser.empresa && (!mens.ativa || (mens.dias !== null && mens.dias <= 5));
+    // App Store: nada sobre pagamentos dentro da app (os lembretes vão por WhatsApp e e-mail)
+    const aviso = currentUser.empresa && FC.naApp() !== 'ios' && (!mens.ativa || (mens.dias !== null && mens.dias <= 5));
     document.getElementById('aviso-mensalidade').style.display = aviso ? '' : 'none';
     if (aviso) {
-        document.getElementById('aviso-mensalidade-txt').innerHTML = mens.ativa
-            ? '<b>A mensalidade termina ' + FC.emDias(mens.dias) + '</b><br><span style="color:var(--text-secondary);font-size:13px;">Pague 100 MT por M-Pesa ou e-Mola para continuar a publicar.</span>'
-            : '<b>A mensalidade terminou</b><br><span style="color:var(--text-secondary);font-size:13px;">Pague 100 MT para não ficar sem acesso a publicações, anúncios e Live.</span>';
+        // Google Play: só texto, sem botão nem link (o botão "Pagar" fica escondido pelo modo app)
+        const comoPagar = FC.naApp() === 'android'
+            ? FC.TXT_RENOVAR_SITE
+            : (mens.ativa ? 'Pague ' + FC.valorMensalidade() + ' MT por ' + FC.meiosPagamento() + ' para continuar a publicar.'
+                          : 'Pague ' + FC.valorMensalidade() + ' MT para não ficar sem acesso a publicações, anúncios e Live.');
+        document.getElementById('aviso-mensalidade-txt').innerHTML =
+            '<b>' + (mens.ativa ? 'A mensalidade termina ' + FC.emDias(mens.dias) : 'A mensalidade terminou') + '</b><br>' +
+            '<span style="color:var(--text-secondary);font-size:13px;">' + comoPagar + '</span>';
     }
     const cav = document.querySelector('.compose-avatar img');
     if (cav) { cav.src = currentUser.avatar; cav.style.display = ''; }
@@ -1989,7 +1995,7 @@ async function publishPost() {
     const text = ta.value.trim();
     if ((!text && tempMedia.length === 0) || !currentUser.id) return;
     if (!currentUser.empresa && !currentUser.equipa) { alert('Só as contas de empresa podem fazer publicações no feed. Partilhe nos Stories!'); return; }
-    if (!currentUser.podePublicar) { if (confirm('A mensalidade terminou. Quer pagar agora?')) location.href = 'mensalidade.html'; return; }
+    if (!currentUser.podePublicar) { FC.pedirPagamento('A mensalidade terminou. Quer pagar agora?'); return; }
 
     // oferta relâmpago (se o painel estiver aberto)
     let oferta = null;

@@ -658,7 +658,9 @@ let replyTarget = null;        // { msgId, sender, text }
 let refPendente = null;        // publicação/status citado na próxima mensagem
 let ctxTarget = null;
 
-const CAMPOS_MSG = 'id, created_at, content, sender_id, receiver_id, file_url, media_type, file_name, file_size, reply_to, ref, reaction, deleted, read_at, cleared_by_sender, cleared_by_receiver, alerta';
+const CAMPOS_MSG = 'id, created_at, content, sender_id, receiver_id, file_url, media_type, file_name, file_size, reply_to, ref, reaction, deleted, read_at, cleared_by_sender, cleared_by_receiver, alerta, aviso';
+// avisos da Equipa sobre a mensalidade: na app iPhone não aparecem (regras da App Store)
+const escondidaNaApp = m => m && m.aviso === 'mensalidade' && FC.naApp() === 'ios';
 
 function avatarDe(p) {
     if (!p) return null;
@@ -685,6 +687,7 @@ function oculta(m) {
 function previewDe(m) {
     // o texto da mensagem não é traduzido (a pré-visualização tem data-no-i18n): as partes da Feira traduzem-se aqui
     if (m.deleted) return '🚫 ' + FC.t('Mensagem apagada');
+    if (escondidaNaApp(m)) return '💬';
     const p = m.media_type === 'image' ? '📷 ' + FC.t('Foto') : m.media_type === 'video' ? '🎥 ' + FC.t('Vídeo') : m.media_type === 'audio' ? '🎤 ' + FC.t('Mensagem de voz') + (m.file_size ? ' (' + m.file_size + ')' : '') : m.media_type === 'doc' ? '📎 ' + (m.file_name || FC.t('Ficheiro')) : (m.content || '');
     return (m.sender_id === ME.id ? FC.t('Tu:') + ' ' : '') + p;
 }
@@ -1069,6 +1072,7 @@ function renderMessages() {
     win.innerHTML = '';
     let diaAnterior = '';
     mensagens.forEach(m => {
+        if (escondidaNaApp(m)) return;
         const dia = new Date(m.created_at).toDateString();
         if (dia !== diaAnterior) {
             diaAnterior = dia;
@@ -1800,6 +1804,8 @@ function linkVerificar(texto) {
 function ligarLinks(t) {
     return String(t).replace(/\b((?:https?:\/\/|www\.)[^\s<]+[^\s<.,;:!?)\]'"])/gi, function (u) {
         const href = /^https?:/i.test(u) ? u : 'https://' + u;
+        // na app (lojas): links para pagar ficam como texto simples
+        if (FC.naApp() && /feira-comercial\.com\/(mensalidade|pagar)/i.test(href)) return u;
         // vídeos da própria Feira Comercial (ex.: boas-vindas): abrem aqui mesmo, com botão para voltar
         if (/^https:\/\/(www\.)?feira-comercial\.com\/media\/[\w-]+\.mp4$/i.test(href))
             return '<a href="' + href + '" onclick="FC.verVideo(this.href);return false;" style="display:inline-flex;align-items:center;gap:6px;margin:4px 0;padding:8px 14px;border-radius:999px;background:rgba(243,198,78,.18);color:inherit;font-weight:700;text-decoration:none"><i class="fas fa-circle-play"></i> Ver o vídeo</a>';

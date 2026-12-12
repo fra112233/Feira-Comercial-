@@ -642,7 +642,7 @@ function ajustarCampos() {
 
 function abrirFormulario() {
   if (!souEmpresa) { toast('Só contas de empresa podem publicar anúncios.'); return; }
-  if (!mensalidadeAtiva) { if (confirm('A mensalidade terminou. Para publicar anúncios, pague 100 MT. Ir para a página de pagamento?')) location.href = 'mensalidade.html'; return; }
+  if (!mensalidadeAtiva) { FC.pedirPagamento('A mensalidade terminou. Para publicar anúncios, pague ' + FC.valorMensalidade() + ' MT. Ir para a página de pagamento?'); return; }
   emEdicao = null;
   document.getElementById('adForm').reset();
   fotoFicheiro = null;
