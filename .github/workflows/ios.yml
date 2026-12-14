@@ -67,8 +67,15 @@ jobs:
           xcrun simctl io "$DEV" screenshot capturas/1-arranque.png
           sleep 30
           xcrun simctl io "$DEV" screenshot capturas/2-pagina-inicial.png
+          sleep 30
+          xcrun simctl io "$DEV" screenshot capturas/3-um-minuto.png
           # sem internet: deve aparecer o ecrã "Sem ligação" da app, não uma página branca
           xcrun simctl terminate "$DEV" com.feiracomercial.app || true
+          # miniaturas pequenas no relatório (para conferir as capturas sem as descarregar)
+          for f in capturas/*.png; do
+            sips -s format jpeg -s formatOptions 35 -Z 260 "$f" --out "$RUNNER_TEMP/mini.jpg" >/dev/null
+            echo "::notice title=miniatura $(basename "$f")::$(base64 -i "$RUNNER_TEMP/mini.jpg" | tr -d '\n')"
+          done
           python3 - <<'EOF'
           import struct, zlib, glob
           # confirma que o ecrã não ficou vazio (conta píxeis que não são o fundo escuro)
