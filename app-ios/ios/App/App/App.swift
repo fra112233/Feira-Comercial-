@@ -7,8 +7,10 @@ struct CapacitorApp: App {
 
     var body: some Scene {
         WindowGroup {
+            // O site fica dentro da zona segura do ecrã (não passa por baixo da hora/bateria
+            // nem da barra inferior); essas faixas mostram o fundo escuro da Feira Comercial.
             CapacitorView()
-                .ignoresSafeArea()
+                .background(Color(red: 11 / 255, green: 11 / 255, blue: 12 / 255).ignoresSafeArea())
                 .onOpenURL { url in
                     SceneDelegateProxy.shared.handle(openURL: url)
                 }
