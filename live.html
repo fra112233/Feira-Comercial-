@@ -194,7 +194,12 @@ async function carregarLista() {
 function desenharIniciar() {
   const z = $('zonaIniciar');
   if (!FC.podeComoEmpresa(me)) { z.innerHTML = '<p class="nota" style="max-width:260px"><i class="fas fa-circle-info" style="color:var(--ouro)"></i> As lives são feitas pelas empresas. Pode assistir, comentar e mandar corações.</p>'; return; }
-  if (!FC.podePublicar(me)) { z.innerHTML = '<a class="btn" href="mensalidade.html"><i class="fas fa-credit-card"></i> Pagar mensalidade para fazer Live</a>'; return; }
+  if (!FC.podePublicar(me)) {
+    z.innerHTML = FC.naApp()
+      ? '<p class="nota" style="max-width:260px"><i class="fas fa-circle-info" style="color:var(--ouro)"></i> ' + FC.txtSemMensalidade('') + '</p>'
+      : '<a class="btn" href="mensalidade.html"><i class="fas fa-credit-card"></i> Pagar mensalidade para fazer Live</a>';
+    return;
+  }
   z.innerHTML = '<button class="btn" onclick="prepararLive()"><i class="fas fa-tower-broadcast"></i> Iniciar live</button>';
 }
 
@@ -270,7 +275,9 @@ async function comecarLive() {
   btn.disabled = false; btn.classList.remove('carregando');
   if (error) {
     $('preparar').style.display = 'none'; pararCamara();
-    aviso(/row-level security/i.test(error.message) ? 'Só empresas com a mensalidade em dia podem fazer Live. <a href="mensalidade.html">Pagar mensalidade</a>' : 'Não foi possível começar: ' + esc(error.message));
+    aviso(/row-level security/i.test(error.message)
+      ? (FC.naApp() ? FC.txtSemMensalidade('') : 'Só empresas com a mensalidade em dia podem fazer Live. <a href="mensalidade.html">Pagar mensalidade</a>')
+      : 'Não foi possível começar: ' + esc(error.message));
     return;
   }
   liveAtual = { id: data.id, titulo, autor: me };

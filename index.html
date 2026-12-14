@@ -974,16 +974,13 @@ function aplicarMe(me) {
     currentUser.podePublicar = FC.podePublicar(me);
     document.getElementById('post-compose').style.display = currentUser.podePublicar ? '' : 'none';
     document.getElementById('dica-pessoa').style.display = (currentUser.empresa || currentUser.equipa) ? 'none' : '';
-    document.getElementById('link-mensalidade').style.display = currentUser.empresa ? '' : 'none';
-    // App Store: nada sobre pagamentos dentro da app (os lembretes vão por WhatsApp e e-mail)
-    const aviso = currentUser.empresa && FC.naApp() !== 'ios' && (!mens.ativa || (mens.dias !== null && mens.dias <= 5));
+    document.getElementById('link-mensalidade').style.display = currentUser.empresa && !FC.naApp() ? '' : 'none';
+    // Google Play e App Store: nada sobre pagamentos dentro da app (os lembretes vão por e-mail, WhatsApp e site)
+    const aviso = currentUser.empresa && !FC.naApp() && (!mens.ativa || (mens.dias !== null && mens.dias <= 5));
     document.getElementById('aviso-mensalidade').style.display = aviso ? '' : 'none';
     if (aviso) {
-        // Google Play: só texto, sem botão nem link (o botão "Pagar" fica escondido pelo modo app)
-        const comoPagar = FC.naApp() === 'android'
-            ? FC.TXT_RENOVAR_SITE
-            : (mens.ativa ? 'Pague ' + FC.valorMensalidade() + ' MT por ' + FC.meiosPagamento() + ' para continuar a publicar.'
-                          : 'Pague ' + FC.valorMensalidade() + ' MT para não ficar sem acesso a publicações, anúncios e Live.');
+        const comoPagar = mens.ativa ? 'Pague ' + FC.valorMensalidade() + ' MT por ' + FC.meiosPagamento() + ' para continuar a publicar.'
+                                     : 'Pague ' + FC.valorMensalidade() + ' MT para não ficar sem acesso a publicações, anúncios e Live.';
         document.getElementById('aviso-mensalidade-txt').innerHTML =
             '<b>' + (mens.ativa ? 'A mensalidade termina ' + FC.emDias(mens.dias) : 'A mensalidade terminou') + '</b><br>' +
             '<span style="color:var(--text-secondary);font-size:13px;">' + comoPagar + '</span>';
@@ -2099,7 +2096,7 @@ async function publicarJob(job) {
         if (local) local.innerHTML = '<i class="fas fa-triangle-exclamation" style="color:#ef4444"></i> ' + FC.t('Não foi publicado');
         job.estado = 'erro';
         job.erro = /row-level security/i.test(err.message || '')
-            ? 'Mensalidade em atraso: só empresas com a mensalidade em dia podem publicar.'
+            ? FC.txtSemMensalidade('Mensalidade em atraso: só empresas com a mensalidade em dia podem publicar.')
             : (/Failed to fetch|NetworkError|network/i.test(err.message || '') ? 'Sem rede.' : (err.titulo || FC.traduzirErro(err)));
         desenharFila();
     }

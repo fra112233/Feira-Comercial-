@@ -230,6 +230,11 @@ async function avisoAtividade(cfg: Cfg, id: number) {
     .select("id, user_id, autor_id, tipo, post_id, video_id, live_id, texto, lida")
     .eq("id", id).maybeSingle();
   if (!n || n.lida) return json({ ok: true, ignorado: "sem aviso" });
+  // avisos sobre a mensalidade não vão como notificação do telemóvel: chegariam também às apps
+  // (Google Play e App Store não deixam falar de pagamentos fora da loja). Seguem por e-mail e no site.
+  if (/^(gratis_fim|mensalidade_fim|convite_aceite|convite_premio|cobranca)$/.test(n.tipo) || /^Pague \d+ MT/.test(n.texto || "")) {
+    return json({ ok: true, ignorado: "mensalidade" });
+  }
   const [{ data: subs }, { data: nativos }, { data: autor }, { count }] = await Promise.all([
     sb.from("push_subscricoes").select("id, endpoint, p256dh, auth").eq("user_id", n.user_id),
     sb.from("push_nativos").select("id, token, plataforma").eq("user_id", n.user_id),

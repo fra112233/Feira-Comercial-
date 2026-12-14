@@ -167,7 +167,7 @@ window.FCX = (function () {
         if (typeof showToast === 'function') showToast(p.id ? 'Produto atualizado' : 'Produto adicionado ao catálogo');
         carregarProdutos(true);
       } catch (err) {
-        alert('Não foi possível guardar: ' + (/row-level security/i.test(err.message || '') ? 'só empresas com a mensalidade em dia podem adicionar produtos.' : FC.traduzirErro(err)));
+        alert('Não foi possível guardar: ' + (/row-level security/i.test(err.message || '') ? FC.txtSemMensalidade('só empresas com a mensalidade em dia podem adicionar produtos.') : FC.traduzirErro(err)));
         btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> Guardar';
       }
     };

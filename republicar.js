@@ -83,7 +83,7 @@
       if (error) {
         const msg = (error.message || '').replace(/^.*?: /, '');
         aviso(T('Não foi possível republicar'), /row-level security/i.test(error.message || '')
-          ? T('Mensalidade em atraso: só empresas com a mensalidade em dia podem publicar.') : (msg || T('Tente outra vez.')), { erro: true });
+          ? (window.FC && FC.txtSemMensalidade ? FC.txtSemMensalidade('Mensalidade em atraso: só empresas com a mensalidade em dia podem publicar.') : T('Mensalidade em atraso: só empresas com a mensalidade em dia podem publicar.')) : (msg || T('Tente outra vez.')), { erro: true });
         return;
       }
       fechar();

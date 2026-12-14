@@ -467,16 +467,12 @@ async function carregarHistorico(novoCodigo) {
   if (location.hash === '#recibos' && !carregarHistorico._saltou) { carregarHistorico._saltou = true; $('recibos').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
 
-// Dentro da app das lojas esta página não mostra pagamentos (regras da Google Play e da App Store)
+// Dentro das apps das lojas esta página não mostra nada sobre pagamentos (regras da Google Play e da App Store)
 function paginaSoNoSite() {
-  const android = FC.naApp() === 'android';
   document.querySelector('main.pagina').innerHTML =
     '<div class="cartao" style="text-align:center;padding:28px 20px;margin-top:20px">' +
-    '<div style="font-size:42px">' + (android ? '🌐' : 'ℹ️') + '</div>' +
-    '<h2 style="margin:10px 0 8px">' + FC.t(android ? 'A mensalidade trata-se no site' : 'Esta página não está disponível na app') + '</h2>' +
-    '<p style="color:var(--sub);line-height:1.55">' + FC.t(android
-      ? 'Abra o navegador do telemóvel, entre na sua conta em feira-comercial.com e escolha Menu → Mensalidade.'
-      : 'Para assuntos da sua conta de empresa, fale com a Equipa da Feira Comercial pelo chat.') + '</p>' +
+    '<div style="font-size:42px">ℹ️</div>' +
+    '<h2 style="margin:10px 0 8px">' + FC.t('Esta página não está disponível na app') + '</h2>' +
     '<p style="margin-top:16px"><a class="btn btn-sec" href="index.html" style="display:inline-flex;gap:8px;align-items:center;text-decoration:none"><i class="fas fa-house"></i> ' + FC.t('Voltar ao início') + '</a></p></div>';
 }
 

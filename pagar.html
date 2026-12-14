@@ -66,9 +66,7 @@ ol.passos { margin: 14px 0 0 20px; display: grid; gap: 6px; color: #d4d4d8; }
 
   // dentro da app das lojas não há pagamentos (regras da Google Play e da App Store)
   if (FC.naApp()) {
-    caixa('<p>' + T(FC.naApp() === 'android'
-      ? 'Abra este link no navegador do telemóvel (por exemplo, o Chrome) para ver a sua página de pagamento.'
-      : 'Esta página não está disponível na app.') + '</p>');
+    caixa('<p>' + T('Esta página não está disponível na app.') + '</p>');
     return;
   }
 

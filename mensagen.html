@@ -660,7 +660,7 @@ let ctxTarget = null;
 
 const CAMPOS_MSG = 'id, created_at, content, sender_id, receiver_id, file_url, media_type, file_name, file_size, reply_to, ref, reaction, deleted, read_at, cleared_by_sender, cleared_by_receiver, alerta, aviso';
 // avisos da Equipa sobre a mensalidade: na app iPhone não aparecem (regras da App Store)
-const escondidaNaApp = m => m && m.aviso === 'mensalidade' && FC.naApp() === 'ios';
+const escondidaNaApp = m => m && m.aviso === 'mensalidade' && !!FC.naApp();   // Google Play e App Store
 
 function avatarDe(p) {
     if (!p) return null;

@@ -6,8 +6,8 @@ As apps das lojas não vendem nada. Para respeitar as regras:
 | Onde | O que pode aparecer sobre a mensalidade |
 |---|---|
 | Site no navegador | Tudo (avisos, botão "Pagar", página Mensalidade, link pessoal) |
-| App Android (Google Play) | Só **texto** ("pode renová-la no nosso site, feira-comercial.com"), **sem links nem botões** |
-| App iPhone (App Store) | **Nada** sobre pagamentos dentro da app |
+| App Android (Google Play) | **Nada** sobre mensalidade, preços ou pagamentos (a Google também proíbe "linguagem que encoraje" a pagar fora) |
+| App iPhone (App Store) | **Nada** sobre mensalidade, preços ou pagamentos |
 | E-mail (fora da app) | Tudo, incluindo o botão com o link pessoal `pagar.html?c=…` |
 | WhatsApp (fora da app) | Dados para pagar (valor, número/NIB, referência), **sem links** — a empresa responde com o código |
 
@@ -32,10 +32,14 @@ Se a app apanhar os links do domínio (Android App Links / iOS Universal Links),
 
 Esses links têm de abrir no navegador. (Dentro da app, estas páginas mostram só uma mensagem.)
 
-## Notificações push nativas (quando forem feitas)
+## Notificações e avisos
 
-- iPhone: **não enviar** notificações dos tipos `gratis_fim`, `mensalidade_fim` e `convite*`.
-- Android: podem ir, mas ao tocar abrem o início (`index.html`), nunca a página de pagamento.
+- A função `push` **não envia** como notificação do telemóvel os avisos `gratis_fim`, `mensalidade_fim`,
+  `convite_aceite`, `convite_premio`, `cobranca` nem textos "Pague … MT" (chegariam às apps).
+- Nas apps, o sino também esconde esses avisos (`FC.notifPagamento`) e não os conta.
+- Quando a empresa não pode publicar, a app mostra só: "Esta função não está disponível para a sua conta
+  de empresa neste momento." (`FC.txtSemMensalidade`). Texto só do site: classe `so-site`.
+- Não ligar `bloquear_sem_pagamento` antes de as apps estarem aprovadas (a revisão poderia ver bloqueios).
 
 ## Lembretes fora da app (já prontos)
 
@@ -44,4 +48,4 @@ Esses links têm de abrir no navegador. (Dentro da app, estas páginas mostram s
 - **E-mail automático:** função `lembrete-mensalidade` + tarefa diária às 07:23 de Maputo.
   Fica ativa quando se puser o segredo `RESEND_API_KEY` no Supabase (e o domínio verificado no Resend).
 - **Chat da app ("Lembrar todas" no painel):** mensagem sem link, marcada `aviso = 'mensalidade'`;
-  na app iPhone não aparece.
+  nas apps (Android e iPhone) não aparece.
