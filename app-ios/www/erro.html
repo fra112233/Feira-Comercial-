@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sem ligação · Feira Comercial</title>
+<style>
+  html,body{margin:0;height:100%;background:#0B0B0C;color:#f4f4f5;font-family:-apple-system,"Segoe UI",system-ui,sans-serif}
+  main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 28px;box-sizing:border-box}
+  img{width:96px;height:96px;border-radius:22px;margin-bottom:22px}
+  h1{font-size:21px;margin:0 0 8px}
+  p{color:#a1a1aa;font-size:15px;line-height:1.5;margin:0 0 26px;max-width:320px}
+  button{background:#F3C64E;color:#0B0B0C;border:0;border-radius:14px;padding:14px 28px;font-size:16px;font-weight:700}
+  button:active{opacity:.8}
+  small{display:block;margin-top:18px;color:#71717a;font-size:12.5px}
+</style></head>
+<body><main>
+  <img src="icone.png" alt="">
+  <h1 id="t">Sem ligação à internet</h1>
+  <p id="d">Verifique os dados móveis ou o Wi‑Fi. As suas conversas e publicações aparecem assim que a ligação voltar.</p>
+  <button id="b" type="button">Tentar outra vez</button>
+  <small id="s"></small>
+</main>
+<script>
+  var URL_APP = 'https://www.feira-comercial.com/index.html?fc_app=ios';
+  if (/^en/i.test(navigator.language || '')) {
+    t.textContent = 'No internet connection';
+    d.textContent = 'Check your mobile data or Wi‑Fi. Your chats and posts will appear as soon as you are back online.';
+    b.textContent = 'Try again';
+  }
+  function tentar() {
+    s.textContent = /^en/i.test(navigator.language || '') ? 'Connecting…' : 'A ligar…';
+    location.href = URL_APP;
+  }
+  b.onclick = tentar;
+  window.addEventListener('online', tentar);
+</script>
+</body></html>

@@ -117,7 +117,7 @@ window.FCMenu = (function () {
     var foto = p.avatar_url || ('https://ui-avatars.com/api/?name=' + encodeURIComponent(p.full_name || 'U') + '&background=random&color=fff&size=128');
     var empresa = p.type === 'empresa';
     var publico = (p.visibility || 'publico') === 'publico';
-    var notif = ('Notification' in window) && Notification.permission === 'granted';
+    var notif = (window.FC && FC.pushLigado) ? FC.pushLigado() : (('Notification' in window) && Notification.permission === 'granted');
     document.getElementById('fcm').innerHTML =
       '<div class="cab"><b>Menu</b><button class="fechar" onclick="FCMenu.fechar()" aria-label="Fechar"><i class="fas fa-times"></i></button></div>' +
       '<div class="corpo">' +
@@ -209,11 +209,14 @@ window.FCMenu = (function () {
   }
 
   async function notificacoes() {
-    if (!('Notification' in window)) { aviso('Este navegador não suporta notificações.'); return; }
-    if (Notification.permission === 'denied') { aviso('As notificações foram bloqueadas. Ative-as nas definições do navegador (cadeado ao lado do endereço).'); return; }
-    if (Notification.permission === 'granted') {
-      if (window.FC && FC.ativarPush) await FC.ativarPush(false);
-      aviso('Os avisos estão ligados. Para desligar, use as definições do navegador.'); return;
+    var nativo = !!(window.FC && FC.nativo && FC.nativo());
+    var estado = (window.FC && FC.estadoPush) ? await FC.estadoPush() : (('Notification' in window) ? Notification.permission : 'indisponivel');
+    if (estado === 'indisponivel') { aviso('Este navegador não suporta notificações.'); return; }
+    if (estado === 'denied') { aviso((window.FC && FC.TXT_PUSH_BLOQUEADO) || 'As notificações foram bloqueadas. Ative-as nas definições do navegador (cadeado ao lado do endereço).'); return; }
+    if (estado === 'granted') {
+      var ligado = (window.FC && FC.ativarPush) ? await FC.ativarPush(false) : true;
+      document.getElementById('fcm-sw-not').classList.toggle('on', !!ligado);
+      aviso(nativo ? 'Os avisos estão ligados. Para desligar, use Definições do iPhone › Feira Comercial › Notificações.' : 'Os avisos estão ligados. Para desligar, use as definições do navegador.'); return;
     }
     var ok = (window.FC && FC.ativarPush) ? await FC.ativarPush(true) : (await Notification.requestPermission()) === 'granted';
     document.getElementById('fcm-sw-not').classList.toggle('on', !!ok);

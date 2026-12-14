@@ -827,8 +827,10 @@ window.addEventListener('DOMContentLoaded', async () => {
         const caixa = document.getElementById('msgInput');
         if (sugerido && caixa && !caixa.value) { caixa.value = sugerido.slice(0, 2000); if (typeof autoResize === 'function') autoResize(caixa); caixa.focus(); }
     }
-    if ('Notification' in window && Notification.permission === 'default') {
-        setTimeout(() => { if (window.FC && FC.ativarPush) FC.ativarPush(true); else Notification.requestPermission().catch(() => {}); }, 4000);
+    if (window.FC && FC.estadoPush) {
+        FC.estadoPush().then(e => { if (e === 'default') setTimeout(() => FC.ativarPush(true), 4000); }).catch(() => {});
+    } else if ('Notification' in window && Notification.permission === 'default') {
+        setTimeout(() => { Notification.requestPermission().catch(() => {}); }, 4000);
     }
 });
 

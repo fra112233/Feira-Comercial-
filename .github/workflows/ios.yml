@@ -1,0 +1,150 @@
+# Feira Comercial — app iPhone, compilada num Mac do GitHub (não é preciso ter Mac).
+#
+# 1) "simulador" (corre sempre): compila com o Xcode 26 (obrigatório na App Store desde abril de 2026),
+#    abre a app num iPhone virtual e tira capturas de ecrã (servem também para a página da App Store).
+# 2) "testflight" (só quando existirem os segredos da conta Apple): assina e envia para o App Store Connect.
+#    Segredos (Settings → Secrets and variables → Actions):
+#      APPLE_TEAM_ID         — o "Team ID" da conta Apple Developer (10 letras/números)
+#      ASC_KEY_ID            — "Key ID" da chave da API do App Store Connect
+#      ASC_ISSUER_ID         — "Issuer ID" da mesma página
+#      ASC_KEY_P8            — conteúdo do ficheiro AuthKey_XXXX.p8 (texto inteiro)
+name: App iPhone
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app-ios/**'
+      - '.github/workflows/ios.yml'
+
+jobs:
+  simulador:
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app-ios
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Preparar (Capacitor)
+        run: |
+          xcodebuild -version
+          npm ci --no-audit --no-fund
+          npx cap sync ios
+
+      - name: Compilar para o simulador
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -40
+          test -d "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+
+      - name: Abrir num iPhone virtual e tirar capturas
+        run: |
+          mkdir -p capturas
+          DEV=$(xcrun simctl list devices available -j | python3 -c "
+          import sys, json
+          d = json.load(sys.stdin)['devices']
+          todos = [x for r, l in d.items() if 'iOS' in r for x in l if x['name'].startswith('iPhone')]
+          pref = [x for x in todos if 'Pro Max' in x['name']] or todos
+          print(pref[-1]['udid'])")
+          xcrun simctl boot "$DEV" || true
+          xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl status_bar "$DEV" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 || true
+          xcrun simctl install "$DEV" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch "$DEV" com.feiracomercial.app
+          sleep 3
+          xcrun simctl io "$DEV" screenshot capturas/1-arranque.png
+          sleep 30
+          xcrun simctl io "$DEV" screenshot capturas/2-pagina-inicial.png
+          # sem internet: deve aparecer o ecrã "Sem ligação" da app, não uma página branca
+          xcrun simctl terminate "$DEV" com.feiracomercial.app || true
+          python3 - <<'EOF'
+          import struct, zlib, glob
+          # confirma que o ecrã não ficou vazio (conta píxeis que não são o fundo escuro)
+          def png(p):
+              b = open(p, 'rb').read(); i = 8; dat = b''; w = h = 0
+              while i < len(b):
+                  n, t = struct.unpack('>I4s', b[i:i+8]); c = b[i+8:i+8+n]
+                  if t == b'IHDR': w, h, bd, ct = struct.unpack('>IIBB', c[:10])
+                  if t == b'IDAT': dat += c
+                  i += 12 + n
+              return w, h, ct, zlib.decompress(dat)
+          for f in sorted(glob.glob('capturas/*.png')):
+              w, h, ct, raw = png(f); bpp = 4 if ct == 6 else 3; stride = w * bpp + 1
+              claros = tot = 0
+              for y in range(0, h, 23):
+                  linha = raw[y*stride+1:(y+1)*stride]
+                  for x in range(0, w*bpp, bpp*17):
+                      tot += 1; claros += (linha[x] + linha[x+1] + linha[x+2]) > 150
+              print(f"::notice::{f}: {w}x{h}, {100*claros//max(tot,1)}% do ecrã com conteúdo")
+          EOF
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: iphone-capturas-${{ github.run_number }}
+          path: app-ios/capturas/*.png
+          retention-days: 30
+
+  testflight:
+    needs: simulador
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      TEM_CONTA: ${{ secrets.ASC_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
+    defaults:
+      run:
+        working-directory: app-ios
+    steps:
+      - name: Sem conta Apple ainda
+        if: env.TEM_CONTA != 'true'
+        working-directory: .
+        run: echo "::notice::Ainda sem conta Apple Developer — o envio para o TestFlight fica para depois."
+
+      - uses: actions/checkout@v5
+        if: env.TEM_CONTA == 'true'
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        if: env.TEM_CONTA == 'true'
+        with:
+          xcode-version: latest-stable
+
+      - uses: actions/setup-node@v5
+        if: env.TEM_CONTA == 'true'
+        with:
+          node-version: '24'
+
+      - name: Assinar e enviar para o App Store Connect (TestFlight)
+        if: env.TEM_CONTA == 'true'
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          npm ci --no-audit --no-fund
+          npx cap sync ios
+          printf '%s' "$KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/AuthKey.p8 -authenticationKeyID $KEY_ID -authenticationKeyIssuerID $ISSUER"
+          sed -i '' "s/TEAM_ID_AQUI/$TEAM/" ExportOptions.plist
+          # para a loja, as notificações usam o servidor de produção da Apple
+          /usr/libexec/PlistBuddy -c "Set :aps-environment production" ios/App/App/App.entitlements
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} MARKETING_VERSION=1.0 \
+            $AUTH archive | tail -30
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist ExportOptions.plist -exportPath "$RUNNER_TEMP/export" $AUTH | tail -30
+          rm -f "$RUNNER_TEMP/AuthKey.p8"
+          echo "::notice::Enviado para o App Store Connect. Aparece no TestFlight em 10–30 minutos."

@@ -8,6 +8,11 @@
 // POST {notificacao: id} → chamado quando há um aviso novo no sino (gosto, comentário,
 //                       seguidor, publicação/vídeo/Live de quem segue).
 // Os textos saem no idioma de quem recebe (perfis.idioma: pt ou en).
+//
+// App iPhone: os aparelhos ficam em push_nativos e recebem pela Apple (APNs).
+// Só fica ativo quando estes segredos existirem (Supabase → Edge Functions → Secrets):
+//   APNS_KEY_P8 (conteúdo do ficheiro .p8), APNS_KEY_ID, APNS_TEAM_ID
+//   APNS_TOPIC (opcional, por omissão com.feiracomercial.app), APNS_SANDBOX=1 (só para testes no Xcode)
 import * as webpush from "jsr:@negrel/webpush@0.5.0";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -122,6 +127,84 @@ const TEXTOS_EN: Record<string, string> = {
   anuncio_revisao: "— your ad was hidden for review 🔍",
 };
 
+// ---------- Apple (APNs) ----------
+type Nativo = { id: number; token: string; plataforma: string };
+const APNS = {
+  p8: Deno.env.get("APNS_KEY_P8") ?? "",
+  kid: Deno.env.get("APNS_KEY_ID") ?? "",
+  team: Deno.env.get("APNS_TEAM_ID") ?? "",
+  topic: Deno.env.get("APNS_TOPIC") || "com.feiracomercial.app",
+  host: Deno.env.get("APNS_SANDBOX") === "1" ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com",
+};
+const apnsAtivo = () => !!(APNS.p8 && APNS.kid && APNS.team);
+let apnsJwt: { token: string; criado: number } | null = null;
+
+const b64url = (b: ArrayBuffer | Uint8Array | string) => {
+  const bytes = typeof b === "string" ? new TextEncoder().encode(b) : new Uint8Array(b as ArrayBuffer);
+  let s = ""; for (const x of bytes) s += String.fromCharCode(x);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+
+// a Apple aceita o mesmo token durante 1 hora; renovamos aos 50 minutos
+async function tokenApns() {
+  if (apnsJwt && Date.now() - apnsJwt.criado < 50 * 60 * 1000) return apnsJwt.token;
+  const pem = APNS.p8.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const chave = await crypto.subtle.importKey("pkcs8", der, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const cab = b64url(JSON.stringify({ alg: "ES256", kid: APNS.kid }));
+  const corpo = b64url(JSON.stringify({ iss: APNS.team, iat: Math.floor(Date.now() / 1000) }));
+  const ass = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, chave, new TextEncoder().encode(cab + "." + corpo));
+  apnsJwt = { token: cab + "." + corpo + "." + b64url(ass), criado: Date.now() };
+  return apnsJwt.token;
+}
+
+async function enviarApns(aparelhos: Nativo[], aviso: { title: string; body: string; tag: string; url: string }) {
+  const ios = aparelhos.filter((a) => a.plataforma === "ios");
+  if (!ios.length || !apnsAtivo()) return { enviados: 0, removidos: 0 };
+  let enviados = 0;
+  const mortos: number[] = [];
+  const jwt = await tokenApns();
+  const corpo = JSON.stringify({
+    aps: { alert: { title: aviso.title, body: aviso.body }, sound: "default", "thread-id": aviso.tag },
+    url: aviso.url,
+  });
+  await Promise.all(ios.map(async (a) => {
+    try {
+      const r = await fetch(APNS.host + "/3/device/" + a.token, {
+        method: "POST",
+        headers: {
+          authorization: "bearer " + jwt,
+          "apns-topic": APNS.topic,
+          "apns-push-type": "alert",
+          "apns-priority": "10",
+          "apns-expiration": String(Math.floor(Date.now() / 1000) + 86400),
+          "apns-collapse-id": aviso.tag.slice(0, 64),
+          "content-type": "application/json",
+        },
+        body: corpo,
+      });
+      if (r.ok) { enviados++; return; }
+      const motivo = (await r.json().catch(() => ({})))?.reason ?? "";
+      if (r.status === 410 || motivo === "BadDeviceToken" || motivo === "Unregistered" || motivo === "DeviceTokenNotForTopic") mortos.push(a.id);
+      else {
+        if (r.status === 403) apnsJwt = null;   // token da Apple recusado: cria outro na próxima vez
+        console.warn("apns falhou", r.status, motivo);
+      }
+    } catch (e) { console.warn("apns falhou", String(e)); }
+  }));
+  if (mortos.length) await sb.from("push_nativos").delete().in("id", mortos);
+  return { enviados, removidos: mortos.length };
+}
+
+// envia para os navegadores e para a app iPhone, e soma os resultados
+async function enviarTudo(cfg: Cfg, subs: Sub[], nativos: Nativo[], aviso: { title: string; body: string; icon: string; tag: string; url: string; count: number }) {
+  const [web, app] = await Promise.all([
+    subs.length ? enviar(cfg, subs, JSON.stringify(aviso)) : Promise.resolve({ enviados: 0, removidos: 0 }),
+    enviarApns(nativos, aviso),
+  ]);
+  return { enviados: web.enviados + app.enviados, removidos: web.removidos + app.removidos, app: app.enviados };
+}
+
 type Sub = { id: number; endpoint: string; p256dh: string; auth: string };
 type Cfg = Awaited<ReturnType<typeof carregar>>;
 
@@ -147,12 +230,13 @@ async function avisoAtividade(cfg: Cfg, id: number) {
     .select("id, user_id, autor_id, tipo, post_id, video_id, live_id, texto, lida")
     .eq("id", id).maybeSingle();
   if (!n || n.lida) return json({ ok: true, ignorado: "sem aviso" });
-  const [{ data: subs }, { data: autor }, { count }] = await Promise.all([
+  const [{ data: subs }, { data: nativos }, { data: autor }, { count }] = await Promise.all([
     sb.from("push_subscricoes").select("id, endpoint, p256dh, auth").eq("user_id", n.user_id),
+    sb.from("push_nativos").select("id, token, plataforma").eq("user_id", n.user_id),
     sb.from("perfis").select("full_name, avatar_url").eq("id", n.autor_id).maybeSingle(),
     sb.from("notificacoes").select("id", { count: "exact", head: true }).eq("user_id", n.user_id).eq("lida", false),
   ]);
-  if (!subs || !subs.length) return json({ ok: true, enviados: 0 });
+  if (!subs?.length && !nativos?.length) return json({ ok: true, enviados: 0 });
   const en = await idiomaDe(n.user_id);
   const nome = autor?.full_name || (en ? "Someone" : "Alguém");
   const url = n.tipo === "marco_mensagem" ? "/mensagen.html"
@@ -175,7 +259,7 @@ async function avisoAtividade(cfg: Cfg, id: number) {
   const acao = oferta ? (en ? "posted a flash offer ⚡" : "publicou uma oferta relâmpago ⚡")
     : n.tipo === "publicacao" && !extra ? (en ? "made a new post" : "fez uma publicação nova")
     : ((en ? TEXTOS_EN : TEXTOS)[n.tipo] || "");
-  const aviso = JSON.stringify({
+  const aviso = {
     title: nome + " " + acao,
     body: extra ? (extra.length > 110 ? extra.slice(0, 107) + "…" : extra) : (en ? "Tap to see." : "Toque para ver."),
     icon: autor?.avatar_url || "/images/icone-192.png",
@@ -183,8 +267,8 @@ async function avisoAtividade(cfg: Cfg, id: number) {
     tag: n.tipo + "-" + (n.post_id ?? n.video_id ?? n.live_id ?? n.autor_id),
     url,
     count: count ?? 1,
-  });
-  return json({ ok: true, ...(await enviar(cfg, subs as Sub[], aviso)) });
+  };
+  return json({ ok: true, ...(await enviarTudo(cfg, (subs ?? []) as Sub[], (nativos ?? []) as Nativo[], aviso)) });
 }
 
 Deno.serve(async (req: Request) => {
@@ -205,25 +289,26 @@ Deno.serve(async (req: Request) => {
       .eq("id", mensagem).maybeSingle();
     if (!m || m.deleted) return json({ ok: true, ignorado: "sem mensagem" });
 
-    const [{ data: subs }, { data: autor }, { count }] = await Promise.all([
+    const [{ data: subs }, { data: nativos }, { data: autor }, { count }] = await Promise.all([
       sb.from("push_subscricoes").select("id, endpoint, p256dh, auth").eq("user_id", m.receiver_id),
+      sb.from("push_nativos").select("id, token, plataforma").eq("user_id", m.receiver_id),
       sb.from("perfis").select("full_name, avatar_url").eq("id", m.sender_id).maybeSingle(),
       sb.from("messages").select("id", { count: "exact", head: true })
         .eq("receiver_id", m.receiver_id).is("read_at", null).eq("deleted", false).eq("cleared_by_receiver", false),
     ]);
-    if (!subs || !subs.length) return json({ ok: true, enviados: 0 });
+    if (!subs?.length && !nativos?.length) return json({ ok: true, enviados: 0 });
     const en = await idiomaDe(m.receiver_id);
 
-    const aviso = JSON.stringify({
+    const aviso = {
       title: autor?.full_name || "Feira Comercial",
       body: resumo(m, en),
       icon: autor?.avatar_url || "/images/icone-192.png",
       tag: "msg-" + m.sender_id,
       url: "/mensagen.html?para=" + m.sender_id,
       count: count ?? 1,
-    });
+    };
 
-    return json({ ok: true, ...(await enviar(cfg, subs as Sub[], aviso)) });
+    return json({ ok: true, ...(await enviarTudo(cfg, (subs ?? []) as Sub[], (nativos ?? []) as Nativo[], aviso)) });
   } catch (e) {
     console.error(e);
     return json({ ok: false, erro: String(e) }, 500);

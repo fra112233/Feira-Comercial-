@@ -787,7 +787,68 @@ FC.instalarApp = async function () {
 
 /* ---------- Notificações push (mensagens novas, mesmo com a aplicação fechada) ---------- */
 FC.PUSH_URL = SUPABASE_URL + '/functions/v1/push';
-FC.pushSuportado = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+/* App iPhone (Capacitor): as notificações e a partilha são nativas (a Apple não deixa notificações web dentro de apps) */
+FC.nativo = function () { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } };
+FC.plugin = function (nome) {
+  if (!FC.nativo()) return null;
+  try { return (Capacitor.Plugins && Capacitor.Plugins[nome]) || (Capacitor.registerPlugin && Capacitor.registerPlugin(nome)) || null; } catch (e) { return null; }
+};
+FC.pushSuportado = () => !!FC.plugin('PushNotifications') || ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
+// estado da autorização: 'granted' | 'denied' | 'default' | 'indisponivel'
+FC.estadoPush = async function () {
+  const P = FC.plugin('PushNotifications');
+  if (P) {
+    try { const r = await P.checkPermissions(); return r.receive === 'granted' ? 'granted' : r.receive === 'denied' ? 'denied' : 'default'; }
+    catch (e) { return 'indisponivel'; }
+  }
+  if (!('Notification' in window) || !FC.pushSuportado()) return 'indisponivel';
+  return Notification.permission;
+};
+// versão rápida (sem esperar) para desenhar interruptores
+FC.pushLigado = function () {
+  if (FC.nativo()) { try { return localStorage.getItem('fc_push_ok') === '1'; } catch (e) { return false; } }
+  return ('Notification' in window) && Notification.permission === 'granted';
+};
+FC.TXT_PUSH_BLOQUEADO = FC.nativo()
+  ? 'As notificações estão desligadas. Ligue-as em Definições do iPhone › Feira Comercial › Notificações.'
+  : 'As notificações foram bloqueadas. Ative-as nas definições do navegador (cadeado ao lado do endereço).';
+// regista o iPhone na Apple e guarda o código do aparelho nesta conta
+async function _ativarPushNativo(P, pedir) {
+  let r = await P.checkPermissions();
+  if (r.receive !== 'granted') {
+    if (!pedir || r.receive === 'denied') return false;
+    r = await P.requestPermissions();
+    if (r.receive !== 'granted') return false;
+  }
+  const session = await FC.getSession(); if (!session) return false;
+  const ouvintes = [];
+  const token = await new Promise(resolve => {
+    let fim = false; const acabar = v => { if (!fim) { fim = true; resolve(v); } };
+    ouvintes.push(P.addListener('registration', t => acabar(t && t.value)));
+    ouvintes.push(P.addListener('registrationError', () => acabar(null)));
+    P.register().catch(() => acabar(null));
+    setTimeout(() => acabar(null), 15000);
+  });
+  ouvintes.forEach(o => Promise.resolve(o).then(h => h && h.remove && h.remove()).catch(() => {}));
+  if (!token) return false;
+  const { error } = await supabaseClient.rpc('guardar_push_nativo', { p_token: token, p_plataforma: 'ios' });
+  if (error) { console.warn('push:', error.message); return false; }
+  try { localStorage.setItem('fc_push_ok', '1'); localStorage.setItem('fc_push_token', token); } catch (e) {}
+  return true;
+}
+// tocar numa notificação abre a conversa/publicação certa; com a app aberta, mostra um aviso discreto
+(function () {
+  const P = FC.plugin('PushNotifications'); if (!P) return;
+  try {
+    P.addListener('pushNotificationActionPerformed', a => {
+      const url = a && a.notification && a.notification.data && a.notification.data.url;
+      if (url && /^\/[^/]/.test(url)) location.href = url;
+    });
+    P.addListener('pushNotificationReceived', n => { if (n && FC.toast) FC.toast('🔔 ' + (n.title || '') + (n.body ? ': ' + n.body : '')); });
+    // ao abrir a app, limpa os avisos já vistos no centro de notificações
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) P.removeAllDeliveredNotifications().catch(() => {}); });
+  } catch (e) {}
+})();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
 }
@@ -798,6 +859,8 @@ function _b64(u) {   // chave base64url → bytes
 // regista este aparelho (pede autorização se ainda não foi dada). Devolve true se ficou ativo.
 FC.ativarPush = async function (pedir = true) {
   try {
+    const P = FC.plugin('PushNotifications');
+    if (P) return await _ativarPushNativo(P, pedir);
     if (!FC.pushSuportado()) return false;
     if (Notification.permission === 'denied') return false;
     if (Notification.permission !== 'granted') {
@@ -824,6 +887,12 @@ FC.ativarPush = async function (pedir = true) {
 // ao sair da conta: este aparelho deixa de receber avisos desta conta
 FC.desativarPush = async function () {
   try {
+    if (FC.nativo()) {
+      const t = localStorage.getItem('fc_push_token');
+      if (t) await supabaseClient.rpc('apagar_push_nativo', { p_token: t });
+      localStorage.removeItem('fc_push_ok');
+      return;
+    }
     if (!('serviceWorker' in navigator)) return;
     const reg = await navigator.serviceWorker.getRegistration(); if (!reg) return;
     const sub = await reg.pushManager.getSubscription(); if (!sub) return;
@@ -847,8 +916,8 @@ FC.toast = function (txt) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
 };
 // convite (uma vez, com calma): "Receber avisos de mensagens novas?"
-FC.convitePush = function () {
-  if (!FC.pushSuportado() || Notification.permission !== 'default') return;
+FC.convitePush = async function () {
+  if (!FC.pushSuportado() || await FC.estadoPush() !== 'default') return;
   try { if (Date.now() - Number(localStorage.getItem('fc_push_convite') || 0) < 7 * 24 * 3600 * 1000) return; } catch (e) { return; }
   setTimeout(() => {
     if (document.getElementById('fc-push-convite') || document.getElementById('fc-lembrete')) return;
@@ -1211,7 +1280,7 @@ FC.boot = async function (opts = {}) {
     if (aqui && aqui !== me.idioma) FCI18N.guardarNaConta(aqui);
   }
   // avisos push: renova o registo deste aparelho em silêncio, ou convida (uma vez) a ativar
-  if (FC.pushSuportado() && Notification.permission === 'granted') FC.ativarPush(false); else FC.convitePush();
+  FC.estadoPush().then(e => { if (e === 'granted') FC.ativarPush(false); else FC.convitePush(); }).catch(() => {});
   if (me && me.type === 'empresa') FC.carregarConfig().then(() => FC.lembreteMensalidade(me));
   // marca do aparelho (contra burlões que voltam com outra conta) — a conta vem da sessão
   setTimeout(() => FC.registarAparelho((session.user && session.user.id) || (me && me.id)), 1500);
@@ -1315,7 +1384,7 @@ FC.partilhar = function (o) {
     item('https://t.me/share/url?url=' + enc(url) + (texto ? '&text=' + enc(texto) : ''), 'fab fa-telegram', '#29a9eb', 'Telegram') +
     item('sms:?&body=' + enc(tudo), 'fas fa-comment-sms', '#64748b', 'SMS') +
     '<button type="button" data-copiar="1"><i class="fas fa-link" style="background:#475569"></i>Copiar link</button>' +
-    (navigator.share ? '<button type="button" data-mais="1"><i class="fas fa-ellipsis" style="background:#334155"></i>Mais</button>' : '') +
+    ((navigator.share || FC.plugin('Share')) ? '<button type="button" data-mais="1"><i class="fas fa-ellipsis" style="background:#334155"></i>Mais</button>' : '') +
     '</div></div>';
   f.addEventListener('click', async ev => {
     const t = ev.target.closest('a,button');
@@ -1328,7 +1397,14 @@ FC.partilhar = function (o) {
       catch (e) { const i = document.createElement('textarea'); i.value = url; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); } catch (x) {} i.remove(); }
       fechar(); FC.toast('Link copiado!'); return;
     }
-    if (t.dataset.mais) { fechar(); try { await navigator.share({ title: o.titulo || 'Feira Comercial', text: texto, url }); } catch (e) {} }
+    if (t.dataset.mais) {
+      fechar();
+      const S = FC.plugin('Share');
+      try {
+        if (S) await S.share({ title: o.titulo || 'Feira Comercial', text: texto, url, dialogTitle: 'Partilhar' });
+        else await navigator.share({ title: o.titulo || 'Feira Comercial', text: texto, url });
+      } catch (e) {}
+    }
   });
   document.body.appendChild(f);
 };
