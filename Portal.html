@@ -272,7 +272,10 @@ async function outraConta() {
   } catch (x) {}
   if (q.get('voltar')) aviso('Entre na sua conta para continuar.', 'ok');
   if (q.get('confirmado')) aviso('E-mail confirmado! Já pode entrar.', 'ok');
-  if (!$('email').value) setTimeout(() => $('email').focus(), 300); else $('senha').focus();
+  // só no computador: no telemóvel (e nas apps) o teclado abria sozinho e tapava metade do ecrã
+  if (window.matchMedia && matchMedia('(pointer: fine)').matches && !(window.FC && FC.naApp && FC.naApp())) {
+    if (!$('email').value) setTimeout(() => $('email').focus(), 300); else $('senha').focus();
+  }
 
   // já tem sessão? mostra "Continuar como …"
   const { data: { session } } = await supabaseClient.auth.getSession();
