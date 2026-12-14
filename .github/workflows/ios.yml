@@ -103,36 +103,39 @@ jobs:
           path: app-ios/capturas/*.png
           retention-days: 30
 
+  conta-apple:
+    runs-on: ubuntu-latest
+    outputs:
+      tem: ${{ steps.v.outputs.tem }}
+    steps:
+      - id: v
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$P8" ] && [ -n "$TEAM" ]; then echo "tem=sim" >> "$GITHUB_OUTPUT";
+          else echo "tem=nao" >> "$GITHUB_OUTPUT"; echo "::notice::Ainda sem conta Apple Developer — o envio para o TestFlight fica para depois."; fi
+
   testflight:
-    needs: simulador
+    needs: [simulador, conta-apple]
+    if: needs.conta-apple.outputs.tem == 'sim'
     runs-on: macos-15
     timeout-minutes: 45
-    env:
-      TEM_CONTA: ${{ secrets.ASC_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
     defaults:
       run:
         working-directory: app-ios
     steps:
-      - name: Sem conta Apple ainda
-        if: env.TEM_CONTA != 'true'
-        working-directory: .
-        run: echo "::notice::Ainda sem conta Apple Developer — o envio para o TestFlight fica para depois."
-
       - uses: actions/checkout@v5
-        if: env.TEM_CONTA == 'true'
 
       - uses: maxim-lobanov/setup-xcode@v1
-        if: env.TEM_CONTA == 'true'
         with:
           xcode-version: latest-stable
 
       - uses: actions/setup-node@v5
-        if: env.TEM_CONTA == 'true'
         with:
           node-version: '24'
 
       - name: Assinar e enviar para o App Store Connect (TestFlight)
-        if: env.TEM_CONTA == 'true'
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
