@@ -450,7 +450,7 @@ async function mostrarDetalhes(id) {
     ${vaga && !meu ? '<div id="candBox"></div>' : ''}
     <a class="empresa-box" href="perfil.html?id=${e.id}">
       <img src="${esc(logo(e))}" alt="">
-      <div><b data-no-i18n data-selo="${esc(e.id || '')}">${esc(e.full_name || FC.t('Empresa'))}</b><div style="font-size:.8rem;color:var(--text-muted);">${esc([e.sector, e.city, e.province].filter(Boolean).join(' · '))}</div></div>
+      <div><b data-no-i18n data-selo="${esc(e.id || '')}">${esc(e.full_name || FC.t('Empresa'))}</b><div style="font-size:.8rem;color:var(--text-muted);">${esc([e.sector && FC.tLista(e.sector), e.city, e.province && FC.t(e.province)].filter(Boolean).join(' · '))}</div></div>
       <i class="fas fa-chevron-right" style="margin-left:auto;color:var(--text-muted);"></i>
     </a>
     <div class="acoes-det">

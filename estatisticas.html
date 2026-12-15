@@ -171,7 +171,8 @@ function desenhar(s) {
   // gráfico dia a dia
   const serie = s.por_dia || [];
   const max = Math.max(1, ...serie.map(d => d.perfil + d.publicacao + d.contactos));
-  const fmt = d => new Date(d + 'T12:00').toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' });
+  // o servidor pode mandar "2026-12-15" ou "2026-12-15T00:00:00+00:00": usa só a data (nunca "Invalid Date")
+  const fmt = d => { const x = new Date(String(d || '').slice(0, 10) + 'T12:00'); return isNaN(x) ? '' : x.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }); };
   $('barras').innerHTML = serie.map(d => {
     const h = v => (v / max * 100).toFixed(2) + '%';
     return '<div class="dia" data-t="' + esc(fmt(d.dia) + '\nPerfil: ' + d.perfil + '\nPublicações: ' + d.publicacao + '\nContactos: ' + d.contactos) + '">' +
@@ -192,7 +193,7 @@ function desenhar(s) {
   const d = [];
   if (!top.length) d.push(['fa-camera', 'Publique pelo menos 3 vezes por semana, com fotos reais dos produtos e o preço. Quem o segue recebe um aviso a cada publicação nova.']);
   if (Number(a.perfil || 0) > 0 && contactos(a) === 0) d.push(['fa-whatsapp fab', 'Há pessoas a ver o seu perfil mas ninguém a contactar. Confirme que tem o número de WhatsApp no perfil (Editar perfil).']);
-  if (Number(s.seguidores || 0) < 20) d.push(['fa-user-plus', 'Partilhe o link do seu perfil no WhatsApp e no Facebook: cada seguidor novo recebe as suas novidades.']);
+  if (Number(s.seguidores || 0) < 20) d.push(['fa-user-plus', 'Convide os seus clientes a segui-lo na Feira Comercial (procurem o nome da sua loja): cada seguidor novo recebe as suas novidades.']);
   d.push(['fa-tower-broadcast', 'Faça uma Live a mostrar produtos novos: os seus seguidores recebem um aviso logo que começa.']);
   d.push(['fa-clock', 'Responda depressa às mensagens: clientes que esperam muito compram noutro lado.']);
   $('dicas').innerHTML = d.slice(0, 4).map(x => '<li><i class="fas ' + x[0] + '"></i><span>' + x[1] + '</span></li>').join('');

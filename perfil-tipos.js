@@ -111,7 +111,7 @@ function cartoesEmpresa(p, completo) {
   const sobre = completo ? `
     <div class="info-card">
       <div class="info-card-title"><i class="fas fa-building"></i> Sobre a empresa</div>
-      ${linhaInfo('fa-industry', 'Setor', e(p.sector))}
+      ${linhaInfo('fa-industry', 'Setor', e(p.sector && FC.tLista(p.sector)))}
       ${modoVisita ? '' : linhaInfo('fa-id-card', 'NUIT <small style="opacity:.7">(só você vê)</small>', e(p.nuit))}
       ${p.bio ? `<p style="font-size:13px;color:var(--text-secondary);margin-top:10px;line-height:1.5;" data-no-i18n>${e(p.bio)}</p>` : ''}
     </div>` : '';
@@ -175,7 +175,7 @@ function aplicarPerfil() {
   if (selo) {
     selo.innerHTML = ehEmpresa(p)
       ? `<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(99,102,241,.15);color:var(--primary);font-size:12px;font-weight:700;">
-           <i class="fas fa-building"></i> Empresa${p.sector ? ' · ' + e(p.sector) : ''}</span>`
+           <i class="fas fa-building"></i> Empresa${p.sector ? ' · ' + e(FC.tLista(p.sector)) : ''}</span>`
       : `<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--bg-tertiary);color:var(--text-secondary);font-size:12px;font-weight:700;">
            <i class="fas fa-user"></i> Pessoa</span>`;
     // a quem visita: conta suspensa ou conta nova (sem coroa nem selo oficial) — ajuda a evitar burlas

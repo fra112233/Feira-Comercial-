@@ -65,12 +65,12 @@ async function rever(ctx, modo, comSessao) {
         // em inglês não pode sobrar português (fora o que os utilizadores escreveram: nomes, publicações, mensagens)
         await p.waitForTimeout(1500);
         const pt = await p.evaluate(() => {
-          const PT = /[ãõç]|\b(não|você|vocês|está|estão|são|também|então|aqui|hoje|ontem|amanhã|ainda|sem|para|com|uma|umas|dos|das|pelo|pela|empresa|empresas|publicaç|publicar|mensage|conta|entrar|guardar|apagar|partilh|seguir|segue|lojas?|carregar|definiç|ver mais|perfil|fotografia|palavra-passe|obrigad|ajuda|pesquisar|notificaç|comentár|gostos?|dias?|horas?|semana|meses|preço|grátis|início|sair|voltar|fechar|enviar|escolh|escrev|toque|carregue)\b/i;
+          const PT = /[ãõçáéíóúâêôà]|\b(não|você|vocês|está|estão|são|também|então|aqui|hoje|ontem|amanhã|ainda|sem|para|com|uma|umas|dos|das|pelo|pela|empresa|empresas|publicaç|publicar|mensage|conta|entrar|guardar|apagar|partilh|seguir|segue|lojas?|carregar|definiç|ver mais|perfil|fotografia|palavra-passe|obrigad|ajuda|pesquisar|notificaç|comentár|gostos?|dias?|horas?|semana|meses|preço|grátis|início|sair|voltar|fechar|enviar|escolh|escrev|toque|carregue)\b/i;
           const fora = el => el.closest('[data-no-i18n],[translate="no"],script,style,noscript,textarea,input,select option');
           const vistos = new Set(), r = [];
           const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
           for (let n; (n = w.nextNode());) {
-            const t = n.textContent.replace(/\s+/g, ' ').trim();
+            const t = n.textContent.replace(/\S+@\S+|\S+\.(com|co\.mz|mz)\b\S*/g, '').replace(/\s+/g, ' ').trim();
             if (t.length < 3 || !PT.test(t) || vistos.has(t)) continue;
             const el = n.parentElement; if (!el || fora(el) || el.offsetParent === null) continue;
             vistos.add(t); r.push(t.slice(0, 90));
@@ -117,24 +117,22 @@ const novoCtx = (modo, sessao) => browser.newContext({ ...devices['Pixel 7'], lo
   if (sessao) await ctx.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} }, [CHAVE_SESSAO, JSON.stringify(sessao)]);
   return ctx;
 });
-for (const modo of ['site', 'android', 'ios', 'en']) {
-  const ctx = await novoCtx(modo, null);
-  await rever(ctx, modo, '');
-  await ctx.close();
-}
+// os três grupos (sem sessão, pessoa, empresa) correm ao mesmo tempo, para caber no tempo do GitHub
+const grupo = async (quem, modos, sessao) => {
+  for (const modo of modos) {
+    const ctx = await novoCtx(modo, sessao);
+    try { await rever(ctx, modo, quem); } finally { await ctx.close(); }
+  }
+};
 let contas = null;
 if (process.env.FC_COM_SESSAO) {
   try { contas = (await sessaoTeste('entrar')).contas; } catch (e) { avisar('error', 'contas de teste', e.message); }
 }
+const grupos = [grupo('', ['site', 'android', 'ios', 'en'], null)];
+if (contas) grupos.push(grupo('pessoa', ['site', 'android', 'en'], contas.pessoa.sessao), grupo('empresa', ['site', 'android', 'ios', 'en'], contas.empresa.sessao));
+await Promise.allSettled(grupos);
 if (contas) {
   try {
-    for (const quem of ['pessoa', 'empresa']) {
-      for (const modo of ['site', 'android', 'ios', 'en']) {
-        const ctx = await novoCtx(modo, contas[quem].sessao);
-        await rever(ctx, modo, quem);
-        await ctx.close();
-      }
-    }
     // apagar a conta (obrigatório nas lojas): testa o caminho real, com a palavra-passe
     const s = contas.pessoa.sessao;
     const r = await fetch(SB + '/functions/v1/apagar-conta', { method: 'POST',
@@ -149,13 +147,13 @@ if (contas) {
   }
 }
 await browser.close();
-const grupos = new Map();
+const gruposAv = new Map();
 for (const r of resultados) {
   const k = r.nivel + '|' + r.txt.replace(/\d{3,}/g, '#').slice(0, 300);
-  if (!grupos.has(k)) grupos.set(k, { ...r, onde: [] });
-  grupos.get(k).onde.push(r.titulo);
+  if (!gruposAv.has(k)) gruposAv.set(k, { ...r, onde: [] });
+  gruposAv.get(k).onde.push(r.titulo);
 }
-for (const g of grupos.values()) {
+for (const g of gruposAv.values()) {
   const onde = [...new Set(g.onde)];
   console.log(`::${g.nivel} title=${onde.length} sítio(s)::${(g.txt + ' — em: ' + onde.join(' | ')).replace(/\n/g, ' ').slice(0, 3500)}`);
 }

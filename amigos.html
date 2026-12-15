@@ -188,7 +188,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
     <div class="chip" onclick="setFilter('singular',this)">👤 Pessoas</div>
   </div>
 
-  <h2 class="sec-titulo" id="secTitulo">Sugestões para ti</h2>
+  <h2 class="sec-titulo" id="secTitulo">Sugestões para si</h2>
   <div class="grid" id="grid">
     <div class="skel"></div><div class="skel"></div><div class="skel"></div>
   </div>
@@ -359,13 +359,13 @@ function render(){
   const btnMais = document.getElementById('verMais');
   let lista, vazio;
   if (currentTab === 'seguindo') { lista = filtrarLocal(perfisSeguindo); vazio = 'Ainda não segues ninguém. Vai a "Descobrir".'; }
-  else if (currentTab === 'seguidores') { lista = filtrarLocal(perfisSeguidores); vazio = 'Ainda ninguém te segue.'; }
+  else if (currentTab === 'seguidores') { lista = filtrarLocal(perfisSeguidores); vazio = 'Ainda ninguém o segue.'; }
   else { lista = perfis; vazio = termoPesquisa() ? 'Nenhum perfil encontrado.' : 'Por agora não há sugestões. Experimente pesquisar um nome, setor ou cidade.'; }
 
   // título por cima dos cartões (só no Descobrir)
   if (currentTab === 'sugestoes') {
     titulo.style.display = '';
-    titulo.textContent = termoPesquisa() ? FC.t('Resultados da pesquisa') : (semMigracao ? FC.t('Contas mais recentes') : FC.t('Sugestões para ti'));
+    titulo.textContent = termoPesquisa() ? FC.t('Resultados da pesquisa') : (semMigracao ? FC.t('Contas mais recentes') : FC.t('Sugestões para si'));
   } else titulo.style.display = 'none';
   btnMais.style.display = currentTab === 'sugestoes' && temMais && lista.length ? '' : 'none';
   btnMais.disabled = aCarregar;
@@ -385,9 +385,9 @@ function motivo(u){
   const n = Number(u.amigos_comum) || 0;
   if (u.amigo_nome && n > 0) {
     return `<i class="fas fa-user-group"></i> ${FC.t('Seguido por')} <b data-no-i18n>${esc(u.amigo_nome)}</b>` +
-      (n > 1 ? ` ${FC.t('e mais')} ${n - 1} ${FC.t('que segues')}` : '');
+      (n > 1 ? ` ${FC.t('e mais')} ${n - 1} ${FC.t('que segue')}` : '');
   }
-  if (u.mesma_cidade) return `<i class="fas fa-location-dot"></i> ${FC.t('Na tua cidade')}`;
+  if (u.mesma_cidade) return `<i class="fas fa-location-dot"></i> ${FC.t('Na sua cidade')}`;
   if (u.verificada) return `<i class="fas fa-crown"></i> ${FC.t('Loja verificada')}`;
   return '';
 }
@@ -396,8 +396,8 @@ function cartao(u){
   const empresa = u.type === 'empresa';
   const sigo = seguindo.has(u.id);
   const segueMe = seguidores.has(u.id);
-  const local = [u.city, u.province].filter(Boolean).join(', ');
-  const sub = [empresa ? u.sector : null, local].filter(Boolean).join(' · ');
+  const local = [u.city, u.province && FC.t(u.province)].filter(Boolean).join(', ');
+  const sub = [empresa ? FC.tLista(u.sector) : null, local].filter(Boolean).join(' · ');
   const nSeg = contagens.has(u.id) ? contagens.get(u.id) : (u.seguidores != null ? Number(u.seguidores) : null);
   const porque = motivo(u);
   const textoBotao = sigo ? '<i class="fas fa-check"></i> ' + FC.t('A seguir')
@@ -411,7 +411,7 @@ function cartao(u){
         <div class="nm"><span data-no-i18n data-selo="${esc(u.id)}">${esc(u.full_name || FC.t('Utilizador'))}</span>
           <span class="type-tag ${empresa ? 'type-empresa' : 'type-singular'}">${empresa ? '🏢 Empresa' : '👤 Pessoa'}</span></div>
         ${u.username ? `<div class="un" data-no-i18n>@${esc(u.username)}</div>` : ''}
-        <div class="cl">${esc(sub)}${segueMe ? ' · <b style="color:var(--ok)">' + FC.t('segue-te') + '</b>' : ''}</div>
+        <div class="cl">${esc(sub)}${segueMe ? ' · <b style="color:var(--ok)">' + FC.t('segue-o') + '</b>' : ''}</div>
         ${nSeg != null ? `<div class="nseg"><b>${esc(nSeguidores(nSeg).split(' ')[0])}</b> ${esc(nSeguidores(nSeg).split(' ').slice(1).join(' '))}</div>` : ''}
       </div>
     </a>

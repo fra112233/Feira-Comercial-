@@ -1392,6 +1392,8 @@ FC.registarAparelho = async function (uid) {
 /* Partilhar: abre uma folha com WhatsApp, Facebook, Telegram, SMS, Copiar link e "Mais"
    (o menu do próprio telemóvel), em vez de só copiar o link. */
 FC.t = s => (window.FCI18N && FCI18N.t) ? FCI18N.t(s) : s;   // traduz textos montados em JavaScript (modo inglês)
+// setor / província guardados em português ("Plataforma digital · Comércio"): traduz cada parte
+FC.tLista = s => String(s || '').split(' · ').map(x => FC.t(x.trim())).join(' · ');
 FC.partilhar = function (o) {
   o = o || {};
   const url = o.url || location.href, texto = o.texto || '';
