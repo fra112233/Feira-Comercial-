@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lojas de Moçambique | Feira Comercial</title>
+<meta name="description" content="Procure lojas e empresas de Moçambique na Feira Comercial: produtos com preço, fotos, horário e avaliações. Sem precisar de conta.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Feira Comercial">
+<meta property="og:title" content="Lojas de Moçambique na Feira Comercial">
+<meta property="og:description" content="Procure lojas por nome, setor e província. Veja produtos com preço, fotos e avaliações.">
+<meta property="og:image" content="https://www.feira-comercial.com/images/partilha.png">
+<link rel="canonical" href="https://www.feira-comercial.com/lojas.html">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="images/icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="ajuda.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="perfil-campos.js"></script>
+<style>
+h1.tit { font-size: 26px; margin: 22px 0 6px; }
+.sub { color: var(--sub); font-size: 15px; margin-bottom: 16px; }
+.filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.filtros .pesq { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; background: var(--campo); border: 1px solid var(--linha); border-radius: 12px; padding: 0 12px; }
+.filtros .pesq i { color: var(--sub); }
+.filtros input, .filtros select { background: transparent; border: 0; color: var(--texto); font: inherit; font-size: 15px; padding: 12px 0; width: 100%; outline: none; }
+.filtros select { flex: 0 1 200px; background: var(--campo); border: 1px solid var(--linha); border-radius: 12px; padding: 12px; }
+.grelha { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px; }
+.loja { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; background: var(--cartao); border: 1px solid var(--linha); text-decoration: none; color: inherit; }
+.loja:hover { border-color: rgba(243,198,78,.55); }
+.loja img { width: 58px; height: 58px; border-radius: 14px; object-fit: cover; background: var(--campo); flex-shrink: 0; }
+.loja b { display: block; font-size: 15.5px; line-height: 1.25; word-break: break-word; }
+.loja .s { color: var(--sub); font-size: 13px; margin-top: 3px; }
+.loja .n { color: var(--sub); font-size: 12.5px; margin-top: 5px; display: flex; gap: 10px; flex-wrap: wrap; }
+.loja .n i { color: var(--ouro); margin-right: 4px; }
+.coroa { color: var(--ouro); margin-left: 4px; font-size: 13px; }
+.cta { margin: 22px 0 8px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 16px; border-radius: 16px; background: rgba(243,198,78,.08); border: 1px solid rgba(243,198,78,.35); }
+.cta p { flex: 1 1 220px; margin: 0; font-size: 14px; color: #e4e4e7; line-height: 1.45; }
+.vazio { color: var(--sub); font-size: 14.5px; text-align: center; padding: 24px 8px; }
+#mais { display: none; margin: 16px auto 0; }
+.topo .acoes { margin-right: 150px; }   /* espaço para o seletor PT | EN */
+@media (max-width: 420px) { .topo .acoes .entrar span { display: none; } }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <a href="Portal.html" class="fc-marca" title="Feira Comercial"><img src="images/logo-icone.svg" alt="Feira Comercial">
+      <span class="fc-marca-txt"><b>Feira Comercial</b><small>Explore, Exiba, Expanda</small></span></a>
+    <div class="acoes" style="margin-left:auto">
+      <a class="entrar" id="lnkEntrar" href="Portal.html"><i class="fas fa-right-to-bracket"></i> <span>Entrar</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="pagina">
+  <h1 class="tit">Lojas de Moçambique</h1>
+  <p class="sub">Veja produtos com preço, fotos e avaliações. Não precisa de conta para ver.</p>
+
+  <div class="filtros">
+    <label class="pesq"><i class="fas fa-magnifying-glass"></i>
+      <input type="search" id="q" placeholder="Nome, setor ou cidade" autocomplete="off" enterkeyhint="search" aria-label="Pesquisar lojas"></label>
+    <select id="prov" aria-label="Província"><option value="">Todas as províncias</option></select>
+  </div>
+
+  <div class="grelha" id="lista"></div>
+  <p class="vazio" id="estado">A carregar…</p>
+  <button class="btn btn-sec" id="mais" type="button">Ver mais lojas</button>
+
+  <div class="cta" id="cta">
+    <p>Para falar com uma loja, seguir as suas ofertas ou abrir a sua própria loja, crie a sua conta grátis — leva 1 minuto.</p>
+    <a class="btn" href="Formulario.html"><i class="fas fa-user-plus"></i> Criar conta grátis</a>
+  </div>
+</main>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const POR_PAGINA = 24;
+  let pagina = 0, pedido = 0, temSessao = false;
+
+  (window.FCP && FCP.PROVINCIAS || []).forEach(p => {
+    const o = document.createElement('option'); o.value = p; o.textContent = p; $('prov').appendChild(o);
+  });
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('q')) $('q').value = qs.get('q');
+  if (qs.get('provincia')) $('prov').value = qs.get('provincia');
+
+  supabaseClient.auth.getSession().then(({ data }) => {
+    temSessao = !!(data && data.session);
+    if (temSessao) { $('cta').style.display = 'none'; const e = $('lnkEntrar'); e.href = 'index.html'; e.innerHTML = '<i class="fas fa-house"></i> <span>' + FC.t('Início') + '</span>'; }
+  }).catch(() => {});
+
+  function cartao(l) {
+    const logo = (FC.u && FC.u(l.logo)) ? l.logo : 'https://ui-avatars.com/api/?name=' + encodeURIComponent(l.nome || 'E') + '&background=random&color=fff&size=128';
+    const onde = [l.cidade, l.provincia].filter(Boolean).join(', ');
+    return '<a class="loja" href="loja.html?id=' + encodeURIComponent(l.id) + '">' +
+      '<img src="' + esc(logo) + '" alt="" loading="lazy">' +
+      '<div style="min-width:0"><b data-no-i18n>' + esc(l.nome || 'Empresa') + (l.verificada ? '<i class="fas fa-crown coroa" title="Loja verificada pela Equipa"></i>' : '') + '</b>' +
+      (l.setor ? '<div class="s">' + esc(l.setor) + '</div>' : '') +
+      '<div class="n">' + (onde ? '<span><i class="fas fa-location-dot"></i>' + esc(onde) + '</span>' : '') +
+      (l.produtos ? '<span><i class="fas fa-box-open"></i>' + l.produtos + ' ' + FC.t(l.produtos === 1 ? 'produto' : 'produtos') + '</span>' : '') +
+      '<span><i class="fas fa-users"></i>' + (l.seguidores || 0) + '</span></div></div></a>';
+  }
+
+  async function carregar(reiniciar) {
+    if (reiniciar) { pagina = 0; $('lista').innerHTML = ''; }
+    const meu = ++pedido;
+    $('estado').style.display = ''; $('estado').textContent = FC.t('A carregar…'); $('mais').style.display = 'none';
+    const { data, error } = await supabaseClient.rpc('lojas_publicas', {
+      p_q: $('q').value.trim() || null, p_provincia: $('prov').value || null, p_limite: POR_PAGINA, p_offset: pagina * POR_PAGINA });
+    if (meu !== pedido) return;   // chegou uma pesquisa mais recente
+    if (error) { $('estado').textContent = FC.t('Não foi possível carregar as lojas. Tente outra vez.'); return; }
+    const lojas = data || [];
+    $('lista').insertAdjacentHTML('beforeend', lojas.map(cartao).join(''));
+    const vazio = !$('lista').children.length;
+    $('estado').style.display = vazio ? '' : 'none';
+    if (vazio) $('estado').textContent = ($('q').value.trim() || $('prov').value)
+      ? FC.t('Nenhuma loja encontrada com esta pesquisa.')
+      : FC.t('Ainda não há lojas públicas. Seja a primeira: crie a sua conta de empresa.');
+    $('mais').style.display = lojas.length === POR_PAGINA ? 'block' : 'none';
+  }
+
+  let espera;
+  $('q').addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(() => carregar(true), 350); });
+  $('prov').addEventListener('change', () => carregar(true));
+  $('mais').addEventListener('click', () => { pagina++; carregar(false); });
+  carregar(true);
+})();
+</script>
+</body>
+</html>

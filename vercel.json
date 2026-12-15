@@ -109,6 +109,10 @@
     {
       "source": "/loja/:id",
       "destination": "/api/loja?id=:id"
+    },
+    {
+      "source": "/p/:id",
+      "destination": "/api/publicacao?id=:id"
     }
   ]
 }

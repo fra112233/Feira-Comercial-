@@ -48,6 +48,13 @@ h2.sec { font-size: 18px; margin: 28px 0 12px; }
 .vazio { color: var(--sub); font-size: 14px; }
 #erro { display: none; text-align: center; margin-top: 40px; }
 #conteudo { display: none; }
+.partilhada { margin-top: 18px; background: var(--cartao); border: 1px solid rgba(243,198,78,.45); border-radius: 16px; overflow: hidden; }
+.partilhada .etq { font-size: 12.5px; color: var(--ouro); font-weight: 700; padding: 12px 14px 0; }
+.partilhada .txt { padding: 8px 14px 12px; font-size: 15px; line-height: 1.5; white-space: pre-line; color: #e4e4e7; word-break: break-word; }
+.partilhada .med { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 4px; }
+.partilhada .med img, .partilhada .med video { width: 100%; max-height: 420px; object-fit: cover; display: block; background: #000; }
+.partilhada .oferta { margin: 0 14px 12px; display: inline-block; padding: 6px 12px; border-radius: 999px; background: rgba(243,198,78,.15); color: var(--ouro); font-weight: 800; }
+.partilhada .oferta s { color: var(--sub); font-weight: 500; margin-left: 6px; }
 .topo .acoes { margin-right: 150px; }   /* espaço para o seletor PT | EN */
 @media (max-width: 420px) { .topo .acoes .entrar span { display: none; } }
 </style>
@@ -81,6 +88,7 @@ h2.sec { font-size: 18px; margin: 28px 0 12px; }
     </div>
     <div class="meta" id="meta"></div>
     <p class="bio" id="bio" data-no-i18n></p>
+    <div class="partilhada" id="partilhada" style="display:none"></div>
 
     <div class="cta">
       <p id="ctaTxt">Para falar com esta empresa, encomendar ou segui-la, crie a sua conta grátis na Feira Comercial — leva 1 minuto.</p>
@@ -109,8 +117,11 @@ h2.sec { font-size: 18px; margin: 28px 0 12px; }
 (async function () {
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const id = new URLSearchParams(location.search).get('id') || '';
-  const destino = 'perfil.html?id=' + encodeURIComponent(id);
+  const qs = new URLSearchParams(location.search);
+  const id = qs.get('id') || '';
+  const postId = /^\d{1,12}$/.test(qs.get('post') || '') ? qs.get('post') : '';
+  // com conta: a publicação partilhada abre no feed; senão, o perfil completo da loja
+  const destino = postId ? 'index.html?post=' + postId : 'perfil.html?id=' + encodeURIComponent(id);
 
   // com sessão iniciada vai direto ao perfil completo
   try {
@@ -177,6 +188,25 @@ h2.sec { font-size: 18px; margin: 28px 0 12px; }
     const ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.textContent = JSON.stringify(ficha).replace(/</g, '\\u003c');
     document.head.appendChild(ld);
   } catch (x) {}
+
+  // publicação partilhada (link www.feira-comercial.com/p/<id>)
+  if (postId) {
+    try {
+      const { data: pub } = await supabaseClient.rpc('publicacao_publica', { pid: Number(postId) });
+      if (pub && pub.empresa && pub.empresa.id === m.id) {
+        const med = (pub.media || []).filter(x => FC.u && FC.u(x.url)).slice(0, 4);
+        const of = pub.oferta;
+        $('partilhada').innerHTML = '<div class="etq"><i class="fas fa-share-nodes"></i> ' + esc(FC.t('Publicação partilhada')) + '</div>' +
+          (pub.texto ? '<div class="txt" data-no-i18n>' + esc(pub.texto) + '</div>' : '<div style="height:10px"></div>') +
+          (of && of.preco != null ? '<span class="oferta">⚡ ' + Math.round(of.preco).toLocaleString('pt-PT') + ' MT' +
+            (of.antes ? '<s>' + Math.round(of.antes).toLocaleString('pt-PT') + ' MT</s>' : '') + '</span>' : '') +
+          (med.length ? '<div class="med">' + med.map(x => x.tipo === 'video'
+            ? '<video src="' + esc(FC.u(x.url)) + '" controls playsinline preload="metadata"></video>'
+            : '<img src="' + esc(FC.u(x.url)) + '" alt="" loading="lazy">').join('') + '</div>' : '');
+        $('partilhada').style.display = '';
+      }
+    } catch (x) {}
+  }
 
   $('aCarregar').style.display = 'none';
   $('conteudo').style.display = 'block';

@@ -89,3 +89,5 @@ for (const g of grupos.values()) {
 const nErros = resultados.filter(r => r.nivel === 'error').length, nAvisos = resultados.length - nErros;
 console.log(`::notice title=Resumo::${PAGINAS.length} páginas × 3 modos — ${nErros} erros, ${nAvisos} avisos`);
 fs.writeFileSync('resultado.json', JSON.stringify(resultados, null, 1));
+// com erros ou avisos, a verificação "falha": o GitHub envia um e-mail ao dono do repositório
+if (resultados.length) process.exit(1);

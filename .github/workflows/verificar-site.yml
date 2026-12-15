@@ -1,6 +1,7 @@
 # Feira Comercial — verificação automática do site publicado (todas as páginas, modo site e modo app).
 # Corre sozinha 10 minutos depois de cada alteração ao site e todos os dias às 04:41.
-# Resultados: Actions → "Verificar site" → resumo com os erros e avisos.
+# Resultados: Actions → "Verificar site". Se encontrar problemas, a verificação falha e o GitHub envia um e-mail
+# ao dono do repositório (GitHub → Settings → Notifications → Actions: "Send notifications for failed workflows").
 name: Verificar site
 
 on:
