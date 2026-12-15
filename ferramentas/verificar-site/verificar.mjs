@@ -21,7 +21,7 @@ const avisar = (nivel, titulo, txt) => {
 async function entrar(ctx) {
   if (!process.env.FC_EMAIL) return false;
   const p = await ctx.newPage();
-  await p.goto(SITE + '/Portal.html', { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+  await p.goto(SITE + '/Portal.html', { waitUntil: 'load', timeout: 30000 }).catch(() => {});
   try {
     await p.fill('#email', process.env.FC_EMAIL);
     await p.fill('#senha', process.env.FC_SENHA);
@@ -44,8 +44,9 @@ async function rever(ctx, modo, comSessao) {
     const q = modo === 'site' ? '' : (pag.includes('?') ? '&' : '?') + 'fc_app=' + modo;
     let final = '';
     try {
-      await p.goto(SITE + '/' + pag + q, { waitUntil: 'networkidle', timeout: 45000 });
-      await p.waitForTimeout(2500);
+      // 'networkidle' nunca chega (o chat em tempo real fica sempre ligado): espera o carregamento + 3,5 s
+      await p.goto(SITE + '/' + pag + q, { waitUntil: 'load', timeout: 30000 });
+      await p.waitForTimeout(3500);
       final = new URL(p.url()).pathname;
       if (modo !== 'site') {
         const visivel = await p.evaluate(() => document.body ? document.body.innerText : '');
