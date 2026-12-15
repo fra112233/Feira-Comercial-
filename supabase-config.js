@@ -1221,12 +1221,27 @@ FC.meiosPagamento = function () {
   return l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' ou ' + l[l.length - 1];
 };
 FC.valorMensalidade = function (cfg) {
+  // sem config explícita: o preço desta empresa (pode ser preço de fundador), se já foi carregado
+  if (!cfg && FC._meuPreco && FC._meuPreco.precos && Number(FC._meuPreco.precos['1']) > 0) return Number(FC._meuPreco.precos['1']);
   const v = parseInt((cfg || FC._config || {}).mensalidade_valor, 10);
   return v > 0 ? v : 130;
 };
+// preço desta empresa (preço de fundador incluído), calculado no servidor; null para pessoas ou sem sessão
+FC.carregarMeuPreco = async function () {
+  if (FC._meuPreco !== undefined) return FC._meuPreco;
+  FC._meuPreco = null;
+  try {
+    if (await FC.getSession()) {
+      const { data, error } = await supabaseClient.rpc('meu_preco');
+      if (!error && data) FC._meuPreco = data;
+    }
+  } catch (e) {}
+  return FC._meuPreco;
+};
 // preço de N meses: pacote com desconto (preco_3_meses, preco_6_meses, preco_12_meses) ou N × mensalidade.
 // O servidor calcula o mesmo valor (preco_mensalidade) — este é só para mostrar.
-FC.precoMeses = function (n, cfg) {
+FC.precoMeses = function (n, cfg, precos) {
+  if (precos && Number(precos[n]) > 0) return Number(precos[n]);   // preços desta empresa (servidor)
   const c = cfg || FC._config || {};
   const p = parseInt(c['preco_' + n + '_meses'], 10);
   return p > 0 ? p : FC.valorMensalidade(c) * n;
@@ -1237,6 +1252,7 @@ FC.carregarConfig = async function () {
     const { data, error } = await supabaseClient.from('config').select('chave,valor');
     if (!error && data) { FC._config = {}; data.forEach(r => FC._config[r.chave] = r.valor); }
   } catch (e) {}
+  if (FC.me && FC.me.type === 'empresa') await FC.carregarMeuPreco();
   return FC._config || {};
 };
 FC.mensalidade = function (me) {

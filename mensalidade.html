@@ -39,6 +39,7 @@
   font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; line-height: 1.2; }
 .meses button small { display: block; font-weight: 500; color: var(--sub); font-size: 11.5px; }
 .meses button.sel { border-color: var(--ouro); background: rgba(243,198,78,.1); }
+.fundador { margin: 14px 0 4px; padding: 14px 16px; border-radius: 14px; background: rgba(243,198,78,.1); border: 1px solid rgba(243,198,78,.45); font-size: 14.5px; line-height: 1.5; color: #e4e4e7; }
 .meses button .poupa { display: block; font-style: normal; color: #4ade80; font-size: 10.5px; font-weight: 700; margin-top: 2px; }
 .metodos { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 16px; }
 .metodos button { padding: 12px; border-radius: 12px; border: 1.5px solid var(--linha); background: var(--campo); color: var(--texto);
@@ -118,6 +119,7 @@
   <span class="etiqueta"><i class="fas fa-credit-card"></i> Empresas</span>
   <h1 class="titulo">Mensalidade da <em>empresa</em></h1>
   <p class="intro" id="intro">A carregar…</p>
+  <div class="fundador" id="fundador" style="display:none"></div>
 
   <!-- conta pessoal -->
   <section class="cartao" id="pessoal" style="display:none;margin-top:22px;text-align:center">
@@ -132,7 +134,7 @@
 
     <div class="grelha2">
       <section class="cartao">
-        <div class="preco"><span id="precoTxt">100</span> MT <small>/ mês</small></div>
+        <div class="preco"><span id="precoTxt">130</span> MT <small>/ mês</small> <s id="precoNormal" style="display:none;color:var(--sub);font-size:.55em;font-weight:600"></s></div>
         <p style="color:var(--sub);font-size:14px">Um único plano para todas as empresas.</p>
         <ul class="inclui">
           <li><i class="fas fa-check"></i>Publicações no feed com fotos e vídeos</li>
@@ -214,7 +216,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-let me = null, cfg = {}, meses = 1, metodo = 'banco', preco = 130;
+let me = null, cfg = {}, meses = 1, metodo = 'banco', preco = 130, precos = null;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const dataPt = d => new Date(d).toLocaleDateString('pt-PT', { day: '2-digit', month: 'long', year: 'numeric' });
 const mt = v => Number(v).toLocaleString('pt-PT') + ' MT';
@@ -328,7 +330,7 @@ function linhaDado(rotulo, valor, copiarValor, grande) {
 }
 
 function desenharInstrucoes() {
-  const total = FC.precoMeses(meses, cfg);
+  const total = FC.precoMeses(meses, cfg, precos);
   $('totalTxt').textContent = mt(total);
   const banco = metodo === 'banco';
   $('campoComprovativo').style.display = banco ? '' : 'none';
@@ -442,7 +444,7 @@ $('form').addEventListener('submit', async e => {
     }
     $('codigo').value = ''; $('comprovativo').value = ''; $('comprovativo').dispatchEvent(new Event('change'));
     $('aviso').className = 'aviso';
-    mostrarEnviado({ valor: FC.precoMeses(meses, cfg), meses, metodo, codigo });
+    mostrarEnviado({ valor: FC.precoMeses(meses, cfg, precos), meses, metodo, codigo });
     carregarHistorico(codigo);
   } catch (err) { avisoErro(traduzir(err)); }
   finally { btn.classList.remove('carregando'); btn.disabled = false; $('icEnviar').style.display = ''; $('txtEnviar').textContent = 'Já paguei, enviar'; }
@@ -490,10 +492,26 @@ function paginaSoNoSite() {
   $('conteudo').style.display = 'block';
   if (me.phone) $('telefone').value = me.phone;
   cfg = await FC.carregarConfig();
-  preco = FC.valorMensalidade(cfg);
+  const normal = FC.valorMensalidade(cfg);          // preço normal por mês
+  const mp = await FC.carregarMeuPreco();
+  precos = mp && mp.precos ? mp.precos : null;
+  preco = FC.precoMeses(1, cfg, precos);              // o que esta empresa paga por mês
   $('precoTxt').textContent = preco.toLocaleString('pt-PT');
+  if (preco < normal) { $('precoNormal').textContent = normal.toLocaleString('pt-PT') + ' MT'; $('precoNormal').style.display = ''; }
+  // preço de fundador: as primeiras empresas que pagam ficam com um preço mais baixo durante 12 meses
+  if (mp && mp.fundador) {
+    const fp = Number(cfg.fundador_preco) || preco, meses_f = Number(cfg.fundador_meses) || 12;
+    const ate = mp.ate ? new Date(mp.ate).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    $('fundador').innerHTML = mp.fundador === 'ativo'
+      ? '<b>⭐ ' + esc(FC.t('A sua empresa é fundadora da Feira Comercial.')) + '</b> ' +
+        esc(FC.t('Paga') + ' ' + mt(fp) + ' ' + FC.t('por mês em vez de') + ' ' + mt(normal) + (ate ? ' ' + FC.t('até') + ' ' + ate : '') + '.')
+      : '<b>🔥 ' + esc(FC.t('Preço de fundador')) + '</b> ' +
+        esc(FC.t('As primeiras empresas a pagar ficam com') + ' ' + mt(fp) + ' ' + FC.t('por mês em vez de') + ' ' + mt(normal) + ', ' + FC.t('durante') + ' ' + meses_f + ' ' + FC.t('meses') + '.') +
+        (mp.vagas > 0 ? ' <b>' + esc(FC.t('Restam') + ' ' + mp.vagas + ' ' + FC.t(mp.vagas === 1 ? 'vaga' : 'vagas')) + '.</b>' : '');
+    $('fundador').style.display = '';
+  }
   document.querySelectorAll('#meses button').forEach(b => {
-    const n = Number(b.dataset.m), total = FC.precoMeses(n, cfg), poupa = preco * n - total;
+    const n = Number(b.dataset.m), total = FC.precoMeses(n, cfg, precos), poupa = normal * n - total;
     b.querySelector('small').innerHTML = esc(mt(total)) + (poupa > 0 ? '<em class="poupa">' + esc(FC.t('poupa') + ' ' + mt(poupa)) + '</em>' : '');
   });
   desenharEstado();
