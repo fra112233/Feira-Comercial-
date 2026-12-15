@@ -66,18 +66,21 @@ async function rever(ctx, modo, comSessao) {
         await p.waitForTimeout(1500);
         const pt = await p.evaluate(() => {
           const PT = /[ãõçáéíóúâêôà]|\b(não|você|vocês|está|estão|são|também|então|aqui|hoje|ontem|amanhã|ainda|sem|para|com|uma|umas|dos|das|pelo|pela|empresa|empresas|publicaç|publicar|mensage|conta|entrar|guardar|apagar|partilh|seguir|segue|lojas?|carregar|definiç|ver mais|perfil|fotografia|palavra-passe|obrigad|ajuda|pesquisar|notificaç|comentár|gostos?|dias?|horas?|semana|meses|preço|grátis|início|sair|voltar|fechar|enviar|escolh|escrev|toque|carregue)\b/i;
+          // nomes próprios e conteúdo dos utilizadores não se traduzem
+          const LIVRE = /Teste Autom[aá]tico|^View profile of|Linha Fala Criança|Loja Bom pre/;
+          const limpo = t => t.replace(/\S+@\S+|\S+\.(com|co\.mz|mz)\b\S*/g, '').replace(/\s+/g, ' ').trim();
           const fora = el => el.closest('[data-no-i18n],[translate="no"],script,style,noscript,textarea,input,select option');
           const vistos = new Set(), r = [];
           const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
           for (let n; (n = w.nextNode());) {
             const t = n.textContent.replace(/\S+@\S+|\S+\.(com|co\.mz|mz)\b\S*/g, '').replace(/\s+/g, ' ').trim();
-            if (t.length < 3 || !PT.test(t) || vistos.has(t)) continue;
+            if (t.length < 3 || !PT.test(t) || LIVRE.test(t) || vistos.has(t)) continue;
             const el = n.parentElement; if (!el || fora(el) || el.offsetParent === null) continue;
             vistos.add(t); r.push(t.slice(0, 90));
           }
           for (const el of document.querySelectorAll('[placeholder],[title],[aria-label]')) {
             if (fora(el) && el.tagName !== 'TEXTAREA' && el.tagName !== 'INPUT') continue;
-            for (const a of ['placeholder', 'title', 'aria-label']) { const t = el.getAttribute(a); if (t && PT.test(t) && !vistos.has(t)) { vistos.add(t); r.push('[' + a + '] ' + t.slice(0, 80)); } }
+            for (const a of ['placeholder', 'title', 'aria-label']) { const t = limpo(el.getAttribute(a) || ''); if (t && PT.test(t) && !LIVRE.test(t) && !vistos.has(t)) { vistos.add(t); r.push('[' + a + '] ' + t.slice(0, 80)); } }
           }
           return r.slice(0, 25);
         });
