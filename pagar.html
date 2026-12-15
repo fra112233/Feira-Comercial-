@@ -66,7 +66,10 @@ ol.passos { margin: 14px 0 0 20px; display: grid; gap: 6px; color: #d4d4d8; }
 
   // dentro da app das lojas não há pagamentos (regras da Google Play e da App Store)
   if (FC.naApp()) {
-    caixa('<p>' + T('Esta página não está disponível na app.') + '</p>');
+    document.title = 'Feira Comercial';
+    document.querySelectorAll('.etiqueta, .titulo').forEach(el => el.remove());
+    caixa('<p>' + T('Esta página não está disponível na app.') + '</p>' +
+      '<p style="margin-top:14px"><a class="btn btn-sec" href="index.html"><i class="fas fa-house"></i> ' + T('Voltar ao início') + '</a></p>');
     return;
   }
 

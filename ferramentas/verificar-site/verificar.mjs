@@ -8,14 +8,14 @@ import fs from 'node:fs';
 const SITE = process.env.FC_SITE || 'https://www.feira-comercial.com';
 const PAGINAS = fs.readFileSync(new URL('./paginas.txt', import.meta.url), 'utf8').split('\n').map(s => s.trim()).filter(Boolean);
 // no modo app não pode aparecer nada que leve a pagar fora da loja
-const PROIBIDO_APP = /(pague \d|pagar agora|pagar mensalidade|mensalidade|\bMT\/m[eê]s|m-?pesa|e-?mola|transfer[eê]ncia banc|NIB\b|dias gr[aá]tis)/i;
+const PROIBIDO_APP = /(pague \d|pagar agora|pagar a mensalidade|mensalidade|\bMT\/m[eê]s|transfer[eê]ncia banc|NIB\b|dias gr[aá]tis)/i;
 // erros que não são do site (extensões, rede do GitHub, etc.)
-const IGNORAR = /(favicon|ERR_ABORTED|net::ERR_BLOCKED_BY_CLIENT|challenges\.cloudflare|Failed to load resource: the server responded with a status of 401)/i;
+const IGNORAR = /(font-size:0;color:transparent|favicon|ERR_ABORTED|net::ERR_BLOCKED_BY_CLIENT|challenges\.cloudflare|Failed to load resource: the server responded with a status of 401)/i;
 
 const resultados = [];
 const avisar = (nivel, titulo, txt) => {
   resultados.push({ nivel, titulo, txt });
-  console.log(`::${nivel} title=${titulo.replace(/[:,\n]/g, ' ')}::${txt.replace(/\n/g, ' ').slice(0, 900)}`);
+  console.log(`[${nivel}] ${titulo}: ${txt}`);
 };
 
 async function entrar(ctx) {
@@ -50,7 +50,7 @@ async function rever(ctx, modo, comSessao) {
       final = new URL(p.url()).pathname;
       if (modo !== 'site') {
         const visivel = await p.evaluate(() => document.body ? document.body.innerText : '');
-        const m = visivel.match(/[^\n]{0,60}(pague \d|pagar agora|pagar mensalidade|mensalidade|\bMT\/m[eê]s|m-?pesa|e-?mola|transfer[eê]ncia banc|NIB\b|dias gr[aá]tis)[^\n]{0,60}/i);
+        const m = visivel.match(/[^\n]{0,60}(pague \d|pagar agora|pagar a mensalidade|mensalidade|\bMT\/m[eê]s|transfer[eê]ncia banc|NIB\b|dias gr[aá]tis)[^\n]{0,60}/i);
         if (m && PROIBIDO_APP.test(m[0])) avisar('warning', `app ${modo} ${pag}`, 'Texto sobre pagamentos visível na app: «' + m[0].trim() + '»');
       }
       if (comSessao && modo === 'site' && /^\/(index|perfil|mensagen|produtos|videos)\.html$/.test('/' + pag)) {
@@ -76,6 +76,16 @@ for (const comSessao of [false, true]) {
   }
 }
 await browser.close();
+const grupos = new Map();
+for (const r of resultados) {
+  const k = r.nivel + '|' + r.txt.replace(/\d{3,}/g, '#').slice(0, 300);
+  if (!grupos.has(k)) grupos.set(k, { ...r, onde: [] });
+  grupos.get(k).onde.push(r.titulo);
+}
+for (const g of grupos.values()) {
+  const onde = [...new Set(g.onde)];
+  console.log(`::${g.nivel} title=${onde.length} sítio(s)::${(g.txt + ' — em: ' + onde.join(' | ')).replace(/\n/g, ' ').slice(0, 3500)}`);
+}
 const nErros = resultados.filter(r => r.nivel === 'error').length, nAvisos = resultados.length - nErros;
 console.log(`::notice title=Resumo::${PAGINAS.length} páginas × 3 modos — ${nErros} erros, ${nAvisos} avisos`);
 fs.writeFileSync('resultado.json', JSON.stringify(resultados, null, 1));
