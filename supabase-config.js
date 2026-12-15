@@ -77,6 +77,12 @@ FC.naApp = (function () {
     if (!v && /^(android|ios)$/.test(q || '')) { v = q; sessionStorage.setItem('fc_app', q); }
     if (!v) { const s = sessionStorage.getItem('fc_app'); if (/^(android|ios)$/.test(s || '')) v = s; }
     if (!v && /^android-app:\/\//.test(document.referrer || '')) { v = 'android'; sessionStorage.setItem('fc_app', v); }
+    // A app Android (TWA) partilha o armazenamento com o Chrome e perde a "sessão" quando é reaberta
+    // a partir das apps recentes ou de uma notificação. Por isso fica também uma marca permanente,
+    // que só conta em janela de app (ecrã inteiro): no separador normal do Chrome nunca se aplica.
+    const janelaApp = window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+    if (v === 'android' && janelaApp) localStorage.setItem('fc_twa', '1');
+    if (!v && janelaApp && localStorage.getItem('fc_twa') === '1') { v = 'android'; sessionStorage.setItem('fc_app', v); }
   } catch (e) {}
   return function () { return v; };
 })();
