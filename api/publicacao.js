@@ -27,7 +27,7 @@ module.exports = async (req, res) => {
   const nome = (loja && loja.nome) || 'Feira Comercial';
   const of = p && p.oferta && p.oferta.preco != null ? '⚡ ' + mt(p.oferta.preco) + (p.oferta.antes ? ' (antes ' + mt(p.oferta.antes) + ')' : '') + ' — ' : '';
   const texto = p && p.texto ? String(p.texto).replace(/\s+/g, ' ').trim() : '';
-  const titulo = p ? nome + (of ? ' · Oferta' : '') + ' | Feira Comercial' : 'Feira Comercial';
+  const titulo = p ? (nome === 'Feira Comercial' ? nome : nome + ' | Feira Comercial').replace(' | Feira Comercial', (of ? ' · Oferta' : '') + ' | Feira Comercial') : 'Feira Comercial';
   const descricao = p
     ? (of + (texto ? (texto.length > 160 ? texto.slice(0, 157) + '…' : texto) : 'Veja esta publicação na Feira Comercial.'))
     : 'A rede social de pessoas e empresas de Moçambique.';

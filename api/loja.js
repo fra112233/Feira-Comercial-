@@ -23,7 +23,7 @@ module.exports = async (req, res) => {
     } catch (e) {}
   }
   const nome = (m && m.nome) || 'Feira Comercial';
-  const titulo = m ? nome + ' | Feira Comercial' : 'Feira Comercial';
+  const titulo = m && nome !== 'Feira Comercial' ? nome + ' | Feira Comercial' : 'Feira Comercial';
   const partes = m ? [m.setor, [m.cidade, m.provincia].filter(Boolean).join(', ')].filter(Boolean).join(' · ') : '';
   const estrelas = m && m.avaliacao && m.avaliacao.total > 0 ? ' ⭐ ' + String(m.avaliacao.media).replace('.', ',') + ' (' + m.avaliacao.total + ')' : '';
   const nProd = m && Array.isArray(m.produtos) ? m.produtos.length : 0;
