@@ -2,11 +2,11 @@
    Feira Comercial — republicar.js
    ↻ Republicar: a empresa volta a pôr no topo uma publicação sua, com as mesmas
    fotos/vídeos (já guardados: publica na hora, sem enviar nada). O texto pode mudar.
-   As publicações ficam 4 dias no feed; depois disso, o dono pode voltar a pô-las no topo.
-   O servidor (migrações 069/070) só deixa as próprias, quando já saíram do feed (4 dias desde
-   a última vez), e não deixa trocar as fotos/vídeos. O botão aparece na galeria "Mídia" do meu perfil.
+   As publicações ficam 7 semanas no feed, mas descem à medida que entram outras; 4 dias depois
+   da última vez, o dono pode voltar a pô-las no topo. O servidor (migrações 069/070/090) só deixa
+   as próprias, 4 dias depois da última vez, e não deixa trocar as fotos/vídeos. O botão aparece na galeria "Mídia" do meu perfil.
 
-   FCRepublicar.DIAS                         → 4 (dias que a publicação fica no feed)
+   FCRepublicar.DIAS                         → 4 (dias até poder voltar ao topo outra vez)
    FCRepublicar.botao(postId, compacto)      → HTML do botão (pôr dentro da mídia, que tem position:relative)
    FCRepublicar.abrir(post, { aoTerminar })  → post = { id, text, timestamp, media:[{url,type}] }
    ============================================================ */
@@ -51,7 +51,7 @@
     const agora = (window.FC && FC.agora) ? FC.agora() : Date.now();
     if (agora - p.timestamp < DIAS * 864e5) {
       const quando = new Date(p.timestamp + DIAS * 864e5).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' });
-      aviso(T('Ainda está no feed'), T('Esta publicação ainda aparece no feed (as publicações ficam 4 dias). Pode voltar a pô-la no topo a partir de') + ' ' + quando + '.', { icone: 'fa-rotate-right' });
+      aviso(T('Ainda é recente'), T('Esta publicação ainda está perto do topo do feed. Pode voltar a pô-la no topo a partir de') + ' ' + quando + '.', { icone: 'fa-rotate-right' });
       return;
     }
     const velho = document.getElementById('modal-republicar'); if (velho) velho.remove();

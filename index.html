@@ -577,6 +577,9 @@ html, body { max-width: 100%; overflow-x: hidden; }
         .feed-vazio { text-align: center; padding: 40px 20px; color: var(--text-secondary); }
         .feed-vazio > i { font-size: 44px; opacity: .25; display: block; margin: 0 auto 12px; }
         .feed-vazio p i { font-size: 1em; opacity: 1; display: inline; vertical-align: -1px; }
+        .vazio-bts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+        .vazio-bts button { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .vazio-bts button i { display: inline; font-size: 1em; opacity: 1; margin-right: 4px; color: var(--primary); }
         /* ── OFERTA RELÂMPAGO ── */
         .oferta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 10px; padding: 10px 12px; border-radius: 12px;
             background: linear-gradient(135deg, rgba(243,198,78,.18), rgba(239,68,68,.12)); border: 1px solid rgba(243,198,78,.45); }
@@ -900,7 +903,7 @@ try { if (localStorage.getItem('lightMode') === 'true') {
 //  (posts, gostos, comentários e stories ficam na base de dados,
 //   fotos e vídeos no Storage, bucket "media")
 // ─────────────────────────────────────
-const TEMPO_VIDA_POST = 4 * 24 * 60 * 60 * 1000;   // publicações ficam 4 dias
+const TEMPO_VIDA_POST = 49 * 24 * 60 * 60 * 1000;  // publicações ficam 7 semanas no feed (FC.SEMANAS_FEED)
 const TEMPO_VIDA_STORY = 48 * 60 * 60 * 1000;      // stories (status) ficam 48 horas
 const CACHE_KEY = 'fc_feed_v2';
 
@@ -1085,7 +1088,7 @@ async function carregarPosts() {
     if (filtro === 'guardados' && !guardados.size) { posts = []; renderPosts(); return; }
     // leve: só os números de gostos/comentários e a MINHA reação (antes vinham todos os gostos e
     // todos os comentários de 60 publicações — ~280 kB por carga; agora ~25 kB)
-    const campos = `id, content, media, image_url, created_at, user_id, curtidas_count, comentarios_count${temReacoesTop ? ', reacoes_top' : ''}${temOfertas ? ', oferta_preco, oferta_preco_antigo, oferta_ate' : ''},
+    const campos = `id, content, media, image_url, created_at, user_id, republicado_de, curtidas_count, comentarios_count${temReacoesTop ? ', reacoes_top' : ''}${temOfertas ? ', oferta_preco, oferta_preco_antigo, oferta_ate' : ''},
                  autor:perfis!posts_user_id_fkey${perto ? '!inner' : ''}(id, full_name, avatar_url, type, city, province),
                  meu:likes(reaction)`;
     let q = supabaseClient.from('posts').select(campos).gte('created_at', desde()).eq('meu.user_id', currentUser.id);
@@ -1113,7 +1116,10 @@ async function carregarPosts() {
     }
     // comentários já abertos continuam carregados (só se pedem quando se abrem)
     const velhos = new Map(posts.map(p => [p.id, p]));
-    let lista = (data || []).map(r => {
+    // republicada: só aparece a versão mais recente (a original e a cópia podiam estar as duas nas 7 semanas)
+    const raizes = new Set();
+    const unicas = (data || []).filter(r => { const k = r.republicado_de || r.id; if (raizes.has(k)) return false; raizes.add(k); return true; });
+    let lista = unicas.map(r => {
         const p = mapearPost(r), v = velhos.get(p.id);
         if (v && v.comments && p) { p.comments = v.comments; }
         return p;
@@ -2241,11 +2247,13 @@ function renderPosts() {
         const vazio = {
             todos: (currentUser.empresa || currentUser.equipa)
                 ? ['fa-newspaper', 'Ainda não há publicações', 'Seja dos primeiros: publique um produto com foto e preço na caixa acima.']
-                : ['fa-newspaper', 'Ainda não há publicações', 'As publicações das empresas aparecem aqui. Entretanto, <a href="lojas.html">veja as lojas</a> ou <a href="amigos.html">encontre pessoas e empresas para seguir</a>.'],
+                : ['fa-newspaper', 'Ainda não há publicações', FC.t('As publicações das empresas aparecem aqui.') +
+                   '<span class="vazio-bts"><button type="button" onclick="location.href=\'lojas.html\'"><i class="fas fa-store"></i> ' + FC.t('Ver lojas') + '</button>' +
+                   '<button type="button" onclick="location.href=\'amigos.html\'"><i class="fas fa-user-plus"></i> ' + FC.t('Encontrar quem seguir') + '</button></span>'],
             perto: semProv ? ['fa-location-dot', 'Diga-nos onde está', 'Indique a sua província em <a href="perfil.html#editar">Editar perfil</a> para ver as empresas perto de si.']
                            : ['fa-location-dot', 'Ainda sem publicações perto de si', 'Ainda não há empresas da sua província a publicar. Veja "Para si".'],
             ofertas: ['fa-bolt', 'Sem ofertas a decorrer', 'Quando uma empresa lançar uma oferta relâmpago, aparece aqui com o tempo que falta.'],
-            guardados: ['fa-bookmark', 'Ainda não guardou nada', 'Toque em <i class="far fa-bookmark"></i> numa publicação para a ver mais tarde. As publicações ficam no site 4 dias.']
+            guardados: ['fa-bookmark', 'Ainda não guardou nada', 'Toque em <i class="far fa-bookmark"></i> numa publicação para a ver mais tarde. As publicações ficam no feed 7 semanas.']
         }[filtroFeed] || [];
         feed.innerHTML = `<div class="feed-vazio"><i class="fas ${vazio[0]}"></i><b>${vazio[1]}</b><p style="font-size:13px;margin-top:6px;">${vazio[2]}</p></div>`;
         return;

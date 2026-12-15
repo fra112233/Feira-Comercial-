@@ -1030,13 +1030,16 @@
 "Não foi possível abrir a câmara. Feche outras apps que estejam a usar a câmara e tente outra vez.": "Could not open the camera. Close other apps using the camera and try again.",
 "Ainda não há publicações": "No posts yet",
 "Seja dos primeiros: publique um produto com foto e preço na caixa acima.": "Be one of the first: post a product with a photo and price in the box above.",
-"As publicações das empresas aparecem aqui. Entretanto,": "Posts from businesses appear here. In the meantime,",
-"veja as lojas": "browse the shops",
-"encontre pessoas e empresas para seguir": "find people and businesses to follow",
 "Não foi possível carregar as publicações": "Could not load the posts",
 "Tentar outra vez": "Try again",
 "Diga olá! 👋": "Say hello! 👋",
 "Seja o primeiro a comentar.": "Be the first to comment.",
 "Publicações em pausa": "Posting paused",
-"Pode continuar a ver, comentar e conversar com os seus clientes.": "You can still browse, comment and chat with your customers."
+"Pode continuar a ver, comentar e conversar com os seus clientes.": "You can still browse, comment and chat with your customers.",
+"As publicações ficam no feed 7 semanas.": "Posts stay in the feed for 7 weeks.",
+"Sem publicações nas últimas 7 semanas.": "No posts in the last 7 weeks.",
+"Esta publicação ainda está perto do topo do feed. Pode voltar a pô-la no topo a partir de": "This post is still near the top of the feed. You can bring it back to the top from",
+"Ver lojas": "Browse shops",
+"Encontrar quem seguir": "Find people to follow",
+"As publicações das empresas aparecem aqui.": "Posts from businesses appear here."
 }

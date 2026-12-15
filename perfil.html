@@ -1790,13 +1790,13 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
         }
     }
 
-    // ═══ AS MINHAS PUBLICAÇÕES — vêm da base de dados (tabela posts, últimos 4 dias) ═══
-    const TEMPO_VIDA = 4 * 24 * 60 * 60 * 1000;
+    // ═══ AS MINHAS PUBLICAÇÕES — vêm da base de dados (tabela posts, últimas 7 semanas, como o feed) ═══
+    const TEMPO_VIDA = 49 * 24 * 60 * 60 * 1000;
     let meuId = null;
     const comentAbertos = new Set();   // publicações com os comentários abertos
     let meusPosts = [];
 
-    // Histórico de Média: fotos e vídeos de TODAS as publicações (ficam depois dos 4 dias)
+    // Histórico de Média: fotos e vídeos de TODAS as publicações (ficam depois das 7 semanas)
     let historicoMedia = null;   // [{ id, media:[{data,url,type}], timestamp, content }]
 
     // conta oficial (Administrador / Equipa): cartão bem visível debaixo do nome
@@ -1855,15 +1855,17 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
         mostrarCartaoOficial();
         carregarHistoricoMedia();
         const { data, error } = await getSB().from('posts')
-            .select(`id, content, media, image_url, created_at, curtidas_count, meu:likes(user_id),
+            .select(`id, content, media, image_url, created_at, republicado_de, curtidas_count, meu:likes(user_id),
                      comments(id, content, created_at, parent_id, user_id,
                               autor:perfis!comments_user_id_fkey(full_name, avatar_url))`)
             .eq('user_id', alvoId)
             .eq('meu.user_id', meuId || '00000000-0000-0000-0000-000000000000')   // só a MINHA reação (os nomes dos outros são privados)
             .gte('created_at', new Date(FC.agora() - TEMPO_VIDA).toISOString())
-            .order('created_at', { ascending: false });
+            .order('created_at', { ascending: false })
+            .limit(40);
         if (error) { console.warn('Erro ao carregar publicações:', error.message); return; }
-        meusPosts = (data || []).map(r => {
+        const raizes = new Set();   // republicada: só a versão mais recente
+        meusPosts = (data || []).filter(r => { const k = r.republicado_de || r.id; if (raizes.has(k)) return false; raizes.add(k); return true; }).map(r => {
             let media = Array.isArray(r.media) ? r.media : [];
             if (!media.length && r.image_url) media = [{ url: r.image_url, type: 'image' }];
             return {
