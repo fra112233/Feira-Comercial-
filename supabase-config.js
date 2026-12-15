@@ -974,7 +974,8 @@ FC.seloHtml = function (id) {
   if (!s) return '';
   // loja verificada: coroa dourada 👑 (toque para saber o que significa)
   if (s === 'verificada') return '<span class="fc-coroa" role="img" aria-label="' + FC.t('Loja verificada') + '" title="' + FC.t('Loja verificada') + '"><svg viewBox="0 0 26 22" width="1.18em" height="1em" aria-hidden="true"><path fill="#f6c94f" stroke="#9a6a0c" stroke-width=".7" stroke-linejoin="round" d="M3.2 8.2L8 12.6 13 4.2l5 8.4 4.8-4.4-1.7 9.6H4.9z"/><path fill="#d99e22" d="M13 4.2l5 8.4 4.8-4.4-1.7 9.6H13z"/><path fill="#fff3c4" opacity=".55" d="M5.6 11.6l2.6 2.3L13 6.4l-.6 3.1-4.3 6.3-2.3-1.9z"/><rect x="4.4" y="17.6" width="17.2" height="3.4" rx="1.2" fill="#c38b1c" stroke="#9a6a0c" stroke-width=".7"/><circle cx="3.2" cy="7.4" r="1.7" fill="#ffe08a" stroke="#9a6a0c" stroke-width=".6"/><circle cx="13" cy="3.2" r="2" fill="#ffe08a" stroke="#9a6a0c" stroke-width=".6"/><circle cx="22.8" cy="7.4" r="1.7" fill="#ffe08a" stroke="#9a6a0c" stroke-width=".6"/><circle cx="13" cy="19.3" r="1.1" fill="#ef4444"/><circle cx="8.6" cy="19.3" r=".8" fill="#fff6d5"/><circle cx="17.4" cy="19.3" r=".8" fill="#fff6d5"/></svg></span>';
-  return '<span class="fc-selo" title="Conta oficial — ' + s + '"><i class="fas fa-circle-check"></i> ' + s + '</span>';
+  const t = FC.t(s);   // "Oficial" / "Administrador" (fica dentro de nomes que não se traduzem)
+  return '<span class="fc-selo" title="' + FC.t('Conta oficial') + ' — ' + t + '"><i class="fas fa-circle-check"></i> ' + t + '</span>';
 };
 FC.aplicarSelos = function (raiz) {
   (raiz || document).querySelectorAll('[data-selo]').forEach(el => {

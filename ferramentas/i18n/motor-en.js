@@ -31,6 +31,7 @@
     [/^(\d+) dias?$/, function (m, n) { return n + (n === '1' ? ' day' : ' days'); }],
     [/^(\d+) mes(es)?$|^(\d+) mês$/, function (m, a, b, c) { var n = a || c; return n + (n === '1' ? ' month' : ' months'); }],
     [/^termina em (\d+) dias$/, 'ends in $1 days'],
+    [/^\((\d+) dias?\)$/, function (m, n) { return '(' + n + (n === '1' ? ' day)' : ' days)'); }],
     [/^(\d+) ao vivo$/, '$1 live'],
     [/^(.+) está em direto$/, '$1 is live'],
     [/^(.+) e (.+) estão em direto$/, '$1 and $2 are live'],
@@ -180,6 +181,8 @@
     }
   });
   obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATRS });
-  function inicio() { percorrer(document.body || document.documentElement); titulo(); }
+  // títulos com partes destacadas ("Mensalidade da <em>empresa</em>"): a versão inglesa inteira vem em data-en (texto fixo do site)
+  function inteiros() { var l = document.querySelectorAll('[data-en]'); for (var i = 0; i < l.length; i++) { l[i].innerHTML = l[i].getAttribute('data-en'); l[i].removeAttribute('data-en'); } }
+  function inicio() { inteiros(); percorrer(document.body || document.documentElement); titulo(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicio); else inicio();
 })();

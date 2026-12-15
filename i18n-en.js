@@ -1211,6 +1211,7 @@
 "Oferta": "Offer",
 "Oferta ativa ⚡": "Offer live ⚡",
 "Ofertas": "Offers",
+"Oficial": "Official",
 "Olá! Ainda tem disponível?": "Hello! Is it still available?",
 "Olá! Estou a vender na Feira Comercial, a montra das empresas de Moçambique. Crie a conta da sua empresa pelo meu link (o primeiro mês é grátis):": "Hello! I sell on Feira Comercial, the shop window of Mozambique's businesses. Create your business account with my link (the first month is free):",
 "Olá! Obrigado pela sua mensagem. Em que posso ajudar?": "Hello! Thank you for your message. How can I help?",
@@ -1365,6 +1366,7 @@
 "Pode guardar no máximo 30 respostas rápidas.": "You can save up to 30 quick replies.",
 "Pode pagar por M-Pesa ou e-Mola no momento da entrega.": "You can pay by M-Pesa or e-Mola on delivery.",
 "Pode renová-la no nosso site, feira-comercial.com (Menu → Mensalidade).": "You can renew it on our website, feira-comercial.com (Menu → Monthly plan).",
+"Pode ver todos os anúncios e contactar as empresas.": "You can see all ads and contact the businesses.",
 "Política de moderação e segurança do utilizador": "User moderation and safety policy",
 "Política de privacidade": "Privacy policy",
 "Política de privacidade e proteção de dados": "Privacy and data protection policy",
@@ -2160,6 +2162,7 @@
     [/^(\d+) dias?$/, function (m, n) { return n + (n === '1' ? ' day' : ' days'); }],
     [/^(\d+) mes(es)?$|^(\d+) mês$/, function (m, a, b, c) { var n = a || c; return n + (n === '1' ? ' month' : ' months'); }],
     [/^termina em (\d+) dias$/, 'ends in $1 days'],
+    [/^\((\d+) dias?\)$/, function (m, n) { return '(' + n + (n === '1' ? ' day)' : ' days)'); }],
     [/^(\d+) ao vivo$/, '$1 live'],
     [/^(.+) está em direto$/, '$1 is live'],
     [/^(.+) e (.+) estão em direto$/, '$1 and $2 are live'],
@@ -2309,6 +2312,8 @@
     }
   });
   obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATRS });
-  function inicio() { percorrer(document.body || document.documentElement); titulo(); }
+  // títulos com partes destacadas ("Mensalidade da <em>empresa</em>"): a versão inglesa inteira vem em data-en (texto fixo do site)
+  function inteiros() { var l = document.querySelectorAll('[data-en]'); for (var i = 0; i < l.length; i++) { l[i].innerHTML = l[i].getAttribute('data-en'); l[i].removeAttribute('data-en'); } }
+  function inicio() { inteiros(); percorrer(document.body || document.documentElement); titulo(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicio); else inicio();
 })();
