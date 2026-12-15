@@ -677,7 +677,7 @@
                 options: { captchaToken: await FC.obterCaptcha(), data: dados, emailRedirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') + 'Portal.html?confirmado=1&email=' + encodeURIComponent(email) }
             });
             if (authError) throw authError;
-            if (!authData.user) throw new Error('Não foi possível criar a conta. Tenta novamente.');
+            if (!authData.user) throw new Error('Não foi possível criar a conta. Tente novamente.');
             try { localStorage.removeItem('fc_convite'); } catch (e) {}
 
             // 2. Upload do avatar (opcional) para o bucket 'avatars'
@@ -707,7 +707,7 @@
 
             if (!authData.session) {
                 // confirmação de e-mail ativa no Supabase
-                setStatus('✅ Conta criada! Enviámos um e-mail para <b>' + email + '</b>. Abre o link para confirmar e depois <a href="Portal.html?email=' + encodeURIComponent(email) + '" style="color:var(--primary)">entra aqui</a>.', 'success');
+                setStatus('✅ Conta criada! Enviámos um e-mail para <b>' + email + '</b>. Abra o link para confirmar e depois <a href="Portal.html?email=' + encodeURIComponent(email) + '" style="color:var(--primary)">entre aqui</a>.', 'success');
                 btn.textContent = 'Conta criada';
                 return;
             }
@@ -716,7 +716,7 @@
 
         } catch (err) {
             console.error(err);
-            const msg = err.message || 'Erro inesperado. Tenta novamente.';
+            const msg = err.message || 'Algo correu mal. Tente novamente.';
             if (FC.erroCaptcha(err)) {
                 setStatus('❌ ' + FC.t(FC.MSG_CAPTCHA), 'error');
             } else if (msg.toLowerCase().includes('already registered') || msg.toLowerCase().includes('already been registered')) {
@@ -729,7 +729,7 @@
             } else if (/weak|password|palavra-passe/i.test(msg)) {
                 setStatus('❌ Palavra-passe fraca. Use pelo menos 8 caracteres, com letras maiúsculas, minúsculas e números.', 'error');
             } else {
-                setStatus('❌ ' + msg, 'error');
+                setStatus('❌ ' + FCP.esc(FC.traduzirErro(err)), 'error');
             }
             setLoading(false);
         }

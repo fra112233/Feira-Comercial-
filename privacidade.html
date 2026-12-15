@@ -337,7 +337,7 @@ $('btnApagar').onclick = async () => {
     await supabaseClient.auth.signOut().catch(() => {});
     location.href = 'Portal.html';
   } catch (e) {
-    msg('apEstado', esc(e.message)); b.disabled = false;
+    msg('apEstado', esc(FC.traduzirErro(e))); b.disabled = false;
   }
 };
 

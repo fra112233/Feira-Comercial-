@@ -946,7 +946,7 @@ function renderContacts() {
             </div>
             <div class="contact-info">
                 <div class="contact-name" data-no-i18n data-selo="${escHtml(c.id)}">${escHtml(c.name)} ${c.type === 'empresa' ? '<i class="fas fa-building" style="font-size:11px;opacity:.6"></i>' : ''} ${bloq ? '<span style="font-size:10px;color:var(--danger);">🚫</span>' : ''}</div>
-                <div class="contact-preview" data-no-i18n>${escHtml(c.last ? previewDe(c.last) : FC.t('Diz olá! 👋'))}</div>
+                <div class="contact-preview" data-no-i18n>${escHtml(c.last ? previewDe(c.last) : FC.t('Diga olá! 👋'))}</div>
             </div>
             <div class="contact-meta">
                 <div class="contact-time">${c.last ? quando(c.last.created_at) : ''}</div>
@@ -1087,7 +1087,7 @@ function renderMessages() {
         }
         win.appendChild(buildBubble(m));
     });
-    if (!mensagens.length) win.innerHTML = `<div class="date-sep"><span>Diz olá! 👋</span></div>`;
+    if (!mensagens.length) win.innerHTML = `<div class="date-sep"><span>Diga olá! 👋</span></div>`;
     scrollToBottom();
 }
 
@@ -1849,7 +1849,7 @@ function addNewContact() {
     const s = document.getElementById('contact-search');
     if (window.innerWidth <= 768) goBackToList();
     s.focus();
-    showToast('Escreve o nome da pessoa ou empresa.');
+    showToast('Escreva o nome da pessoa ou empresa.');
 }
 
 // ─── TEMPO REAL ──────────────────────────────────────────

@@ -281,7 +281,7 @@ function loadEditFormData() {
 
 async function savePerfil() {
   const p = perfilAtual;
-  if (!p || !meuId) { alert('Sessão expirada. Entra novamente.'); return; }
+  if (!p || !meuId) { alert('A sua sessão terminou. Entre outra vez na sua conta.'); return; }
   const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : undefined; };
   const empresa = ehEmpresa(p);
 

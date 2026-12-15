@@ -215,7 +215,7 @@ async function prepararLive() {
   aviso('');
   if (!navigator.mediaDevices || !window.RTCPeerConnection) { aviso('Este navegador não suporta lives. Use o Chrome ou o Safari atualizados.'); return; }
   try { stream = await abrirCamara(); }
-  catch (e) { aviso(/Permission|NotAllowed/i.test(e.name + e.message) ? 'Autorize o acesso à câmara e ao microfone para fazer a live (cadeado ao lado do endereço).' : 'Não foi possível abrir a câmara: ' + esc(e.message)); return; }
+  catch (e) { aviso(/Permission|NotAllowed/i.test(e.name + e.message) ? 'Autorize o acesso à câmara e ao microfone para fazer a live (cadeado ao lado do endereço).' : 'Não foi possível abrir a câmara. Feche outras apps que estejam a usar a câmara e tente outra vez.'); return; }
   $('previewVideo').srcObject = stream;
   $('tituloLive').value = $('tituloLive').value || ('Live de ' + (me.full_name || 'empresa'));
   $('preparar').style.display = 'block';
@@ -277,7 +277,7 @@ async function comecarLive() {
     $('preparar').style.display = 'none'; pararCamara();
     aviso(/row-level security/i.test(error.message)
       ? (FC.naApp() ? FC.txtSemMensalidade('') : 'Só empresas com a mensalidade em dia podem fazer Live. <a href="mensalidade.html">Pagar mensalidade</a>')
-      : 'Não foi possível começar: ' + esc(error.message));
+      : 'Não foi possível começar: ' + esc(FC.traduzirErro(error)));
     return;
   }
   liveAtual = { id: data.id, titulo, autor: me };

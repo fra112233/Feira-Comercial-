@@ -206,7 +206,7 @@ function traduzir(err) {
   if (m.includes('email not confirmed')) return 'Ainda não confirmou o seu e-mail. Abra a mensagem que lhe enviámos no registo. <button type="button" onclick="reenviarConfirmacao()">Reenviar e-mail de confirmação</button>';
   if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return 'Demasiadas tentativas. Aguarde um minuto e tente de novo.';
   if (m.includes('network') || m.includes('failed to fetch')) return 'Sem ligação à internet. Verifique a rede e tente de novo.';
-  return esc((err && err.message) || 'Não foi possível entrar. Tente de novo.');
+  return esc(err ? FC.traduzirErro(err) : 'Não foi possível entrar. Tente de novo.');
 }
 
 async function reenviarConfirmacao() {

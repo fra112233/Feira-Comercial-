@@ -136,7 +136,7 @@ window.FCP = (function () {
       if (!navigator.geolocation) { erro(new Error('O navegador não permite obter a localização.')); return; }
       navigator.geolocation.getCurrentPosition(
         pos => ok({ latitude: +pos.coords.latitude.toFixed(6), longitude: +pos.coords.longitude.toFixed(6) }),
-        () => erro(new Error('Não foi possível obter a localização. Verifica se deste permissão.')),
+        () => erro(new Error('Não foi possível obter a localização. Verifique se deu permissão para usar a localização e se o GPS está ligado.')),
         { enableHighAccuracy: true, timeout: 15000 }
       );
     });

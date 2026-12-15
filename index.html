@@ -765,7 +765,7 @@ try { if (localStorage.getItem('lightMode') === 'true') {
         <!-- Empresa com mensalidade a terminar ou terminada -->
         <div class="post-compose" id="aviso-mensalidade" style="display:none">
             <div style="display:flex;align-items:center;gap:12px;">
-                <div style="font-size:26px;line-height:1">💳</div>
+                <div style="font-size:26px;line-height:1" id="aviso-mensalidade-icone">💳</div>
                 <div style="flex:1;min-width:0;font-size:14px;line-height:1.4;" id="aviso-mensalidade-txt"></div>
                 <a class="publish-btn" style="opacity:1;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center" href="mensalidade.html">Pagar</a>
             </div>
@@ -888,7 +888,7 @@ try { if (localStorage.getItem('lightMode') === 'true') {
         </div>
         <div class="chat-messages" id="chat-messages"></div>
         <div class="chat-input-row">
-            <input type="text" class="chat-input" id="chat-input" maxlength="5000" placeholder="Escreve uma mensagem..." onkeypress="if(event.key==='Enter') sendChatMsg()">
+            <input type="text" class="chat-input" id="chat-input" maxlength="5000" placeholder="Escreva uma mensagem..." onkeypress="if(event.key==='Enter') sendChatMsg()">
             <button class="chat-send-btn" onclick="sendChatMsg()"><i class="fas fa-paper-plane"></i></button>
         </div>
     </div>
@@ -977,7 +977,14 @@ function aplicarMe(me) {
     document.getElementById('link-mensalidade').style.display = currentUser.empresa && !FC.naApp() ? '' : 'none';
     // Google Play e App Store: nada sobre pagamentos dentro da app (os lembretes vão por e-mail, WhatsApp e site)
     const aviso = currentUser.empresa && !FC.naApp() && (!mens.ativa || (mens.dias !== null && mens.dias <= 5));
-    document.getElementById('aviso-mensalidade').style.display = aviso ? '' : 'none';
+    // na app: a empresa que não pode publicar vê um aviso neutro (sem falar de pagamentos), para não ficar sem saber porque falta a caixa de publicar
+    const avisoApp = currentUser.empresa && FC.naApp() && !currentUser.podePublicar;
+    document.getElementById('aviso-mensalidade').style.display = (aviso || avisoApp) ? '' : 'none';
+    if (avisoApp) {
+        document.getElementById('aviso-mensalidade-icone').textContent = 'ℹ️';
+        document.getElementById('aviso-mensalidade-txt').innerHTML = '<b>' + FC.t('Publicações em pausa') + '</b><br><span style="color:var(--text-secondary);font-size:13px;">' +
+            FC.t(FC.TXT_INDISPONIVEL_APP) + ' ' + FC.t('Pode continuar a ver, comentar e conversar com os seus clientes.') + '</span>';
+    }
     if (aviso) {
         const comoPagar = mens.ativa ? 'Pague ' + FC.valorMensalidade() + ' MT por ' + FC.meiosPagamento() + ' para continuar a publicar.'
                                      : 'Pague ' + FC.valorMensalidade() + ' MT para não ficar sem acesso a publicações, anúncios e Live.';
@@ -1096,7 +1103,13 @@ async function carregarPosts() {
             if (filtroFeed === 'ofertas') filtroFeed = 'todos';
             return carregarPosts();
         }
-        console.error('Erro ao carregar posts:', error.message); return;
+        console.error('Erro ao carregar posts:', error.message);
+        // não deixar o "A carregar…" para sempre: se já há publicações no ecrã ficam; senão, explica e deixa tentar outra vez
+        if (!posts.length) {
+            const feedEl = document.getElementById('feed');
+            if (feedEl) feedEl.innerHTML = `<div class="feed-vazio"><i class="fas fa-wifi"></i><b>${FC.t('Não foi possível carregar as publicações')}</b><p style="font-size:13px;margin-top:6px;">${FC.t(FC.traduzirErro(error))}</p><button type="button" class="btn-tentar" onclick="this.disabled=true;carregarPosts()" style="margin-top:12px;padding:9px 18px;border-radius:999px;border:1px solid var(--border-color);background:var(--bg-tertiary);color:var(--text-primary);font-weight:600;cursor:pointer">${FC.t('Tentar outra vez')}</button></div>`;
+        }
+        return;
     }
     // comentários já abertos continuam carregados (só se pedem quando se abrem)
     const velhos = new Map(posts.map(p => [p.id, p]));
@@ -1199,7 +1212,7 @@ async function guardarOfertaPost() {
     const b = document.getElementById('mo-ok'); b.disabled = true;
     const { error } = await supabaseClient.from('posts').update(dados).eq('id', id).eq('user_id', currentUser.id);
     b.disabled = false;
-    if (error) { FCMedia.aviso('Não foi possível', (error.message || '').replace(/^.*?: /, '') || 'Tente outra vez.', { erro: true }); return; }
+    if (error) { FCMedia.aviso('Não foi possível', FC.traduzirErro(error), { erro: true }); return; }
     fecharModalOferta();
     const p = posts.find(x => x.id === id);
     if (p) { p.ofertaPreco = preco; p.ofertaAntes = antes; p.ofertaAte = dados.oferta_ate; const el = document.getElementById('post-' + id); if (el) el.outerHTML = renderPostCard(p, true); }
@@ -2226,7 +2239,9 @@ function renderPosts() {
     if (posts.length === 0) {
         const semProv = filtroFeed === 'perto' && !(FC.me && FC.me.province);
         const vazio = {
-            todos: ['fa-newspaper', 'Sem publicações ainda', 'Começa por partilhar algo!'],
+            todos: (currentUser.empresa || currentUser.equipa)
+                ? ['fa-newspaper', 'Ainda não há publicações', 'Seja dos primeiros: publique um produto com foto e preço na caixa acima.']
+                : ['fa-newspaper', 'Ainda não há publicações', 'As publicações das empresas aparecem aqui. Entretanto, <a href="lojas.html">veja as lojas</a> ou <a href="amigos.html">encontre pessoas e empresas para seguir</a>.'],
             perto: semProv ? ['fa-location-dot', 'Diga-nos onde está', 'Indique a sua província em <a href="perfil.html#editar">Editar perfil</a> para ver as empresas perto de si.']
                            : ['fa-location-dot', 'Ainda sem publicações perto de si', 'Ainda não há empresas da sua província a publicar. Veja "Para si".'],
             ofertas: ['fa-bolt', 'Sem ofertas a decorrer', 'Quando uma empresa lançar uma oferta relâmpago, aparece aqui com o tempo que falta.'],
@@ -2327,7 +2342,7 @@ function renderPostCard(p, isMe) {
         <div class="comment-section" id="comm-${p.id}">
             <div id="comment-list-${p.id}">${renderComments(p.comments, p.id)}</div>
             <div class="comment-input-row">
-                <input type="text" class="comment-input" id="ci-${p.id}" maxlength="2000" placeholder="Escreve um comentário..." onkeypress="if(event.key==='Enter') addComment(${p.id})">
+                <input type="text" class="comment-input" id="ci-${p.id}" maxlength="2000" placeholder="Escreva um comentário..." onkeypress="if(event.key==='Enter') addComment(${p.id})">
                 <button class="send-btn" onclick="addComment(${p.id})"><i class="fas fa-paper-plane"></i></button>
             </div>
         </div>

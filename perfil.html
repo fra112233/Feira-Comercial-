@@ -1963,7 +1963,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
                     <div class="comment-input-area">
                         <img src="${FC.u(avatar)}" class="avatar-sm" alt="Avatar" >
                         <div class="comment-input-wrapper">
-                            <input type="text" class="comment-input" id="comment-input-${postId}" maxlength="2000" placeholder="Escreve um comentário..." onkeydown="if(event.key==='Enter') submitComment('${postId}')">
+                            <input type="text" class="comment-input" id="comment-input-${postId}" maxlength="2000" placeholder="Escreva um comentário..." onkeydown="if(event.key==='Enter') submitComment('${postId}')">
                             <button class="comment-send-btn" onclick="submitComment('${postId}')" title="Enviar comentário">
                                 <i class="fas fa-paper-plane"></i>
                             </button>
@@ -2332,10 +2332,10 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
     async function submitPost() {
         const txt = document.getElementById('postTxt').value.trim();
         if (!txt && !tempFile) {
-            alert('Escreve algo ou adiciona uma foto/vídeo!');
+            alert('Escreva algo ou adicione uma foto ou um vídeo.');
             return;
         }
-        if (!meuId) { alert('Sessão expirada. Entra novamente.'); return; }
+        if (!meuId) { alert('A sua sessão terminou. Entre outra vez na sua conta.'); return; }
         if (typeof perfilAtual !== 'undefined' && perfilAtual && !FC.podeComoEmpresa(perfilAtual)) { alert('Só as contas de empresa podem fazer publicações no feed. Partilhe nos Stories, na página inicial.'); return; }
 
         const botao = document.querySelector('[onclick="submitPost()"]');
@@ -2472,7 +2472,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
             timestamp: new Date(data.created_at).getTime()
         });
         input.value = '';
-        input.placeholder = 'Escreve um comentário...';
+        input.placeholder = 'Escreva um comentário...';
         delete input.dataset.replyTo;
         renderComentariosPost(p);
     }
