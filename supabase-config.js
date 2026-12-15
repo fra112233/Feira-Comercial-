@@ -1220,9 +1220,16 @@ FC.meiosPagamento = function () {
   if (!l.length) return 'transferência bancária';
   return l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' ou ' + l[l.length - 1];
 };
-FC.valorMensalidade = function () {
-  const v = parseInt((FC._config || {}).mensalidade_valor, 10);
-  return v > 0 ? v : 100;
+FC.valorMensalidade = function (cfg) {
+  const v = parseInt((cfg || FC._config || {}).mensalidade_valor, 10);
+  return v > 0 ? v : 130;
+};
+// preço de N meses: pacote com desconto (preco_3_meses, preco_6_meses, preco_12_meses) ou N × mensalidade.
+// O servidor calcula o mesmo valor (preco_mensalidade) — este é só para mostrar.
+FC.precoMeses = function (n, cfg) {
+  const c = cfg || FC._config || {};
+  const p = parseInt(c['preco_' + n + '_meses'], 10);
+  return p > 0 ? p : FC.valorMensalidade(c) * n;
 };
 FC.carregarConfig = async function () {
   if (FC._config) return FC._config;

@@ -39,6 +39,7 @@
   font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; line-height: 1.2; }
 .meses button small { display: block; font-weight: 500; color: var(--sub); font-size: 11.5px; }
 .meses button.sel { border-color: var(--ouro); background: rgba(243,198,78,.1); }
+.meses button .poupa { display: block; font-style: normal; color: #4ade80; font-size: 10.5px; font-weight: 700; margin-top: 2px; }
 .metodos { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 16px; }
 .metodos button { padding: 12px; border-radius: 12px; border: 1.5px solid var(--linha); background: var(--campo); color: var(--texto);
   font: inherit; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -175,7 +176,7 @@
               <input id="comprovativo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
             </label>
           </div>
-          <div class="total"><span>Total a pagar</span><b id="totalTxt">100 MT</b></div>
+          <div class="total"><span>Total a pagar</span><b id="totalTxt">130 MT</b></div>
           <button class="btn" id="btnEnviar" style="width:100%"><span class="girar"></span><i class="fas fa-paper-plane" id="icEnviar"></i><span id="txtEnviar">Já paguei, enviar</span></button>
           <p style="color:var(--sub);font-size:12.5px;margin-top:10px;text-align:center">A equipa confirma o pagamento e a mensalidade é renovada. Recebe a confirmação nesta página.<br>Dúvidas? Escreva para <a href="mailto:suporte@feira-comercial.com?subject=Mensalidade">suporte@feira-comercial.com</a></p>
         </form>
@@ -213,7 +214,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-let me = null, cfg = {}, meses = 1, metodo = 'banco', preco = 100;
+let me = null, cfg = {}, meses = 1, metodo = 'banco', preco = 130;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const dataPt = d => new Date(d).toLocaleDateString('pt-PT', { day: '2-digit', month: 'long', year: 'numeric' });
 const mt = v => Number(v).toLocaleString('pt-PT') + ' MT';
@@ -327,7 +328,7 @@ function linhaDado(rotulo, valor, copiarValor, grande) {
 }
 
 function desenharInstrucoes() {
-  const total = preco * meses;
+  const total = FC.precoMeses(meses, cfg);
   $('totalTxt').textContent = mt(total);
   const banco = metodo === 'banco';
   $('campoComprovativo').style.display = banco ? '' : 'none';
@@ -441,7 +442,7 @@ $('form').addEventListener('submit', async e => {
     }
     $('codigo').value = ''; $('comprovativo').value = ''; $('comprovativo').dispatchEvent(new Event('change'));
     $('aviso').className = 'aviso';
-    mostrarEnviado({ valor: preco * meses, meses, metodo, codigo });
+    mostrarEnviado({ valor: FC.precoMeses(meses, cfg), meses, metodo, codigo });
     carregarHistorico(codigo);
   } catch (err) { avisoErro(traduzir(err)); }
   finally { btn.classList.remove('carregando'); btn.disabled = false; $('icEnviar').style.display = ''; $('txtEnviar').textContent = 'Já paguei, enviar'; }
@@ -489,10 +490,11 @@ function paginaSoNoSite() {
   $('conteudo').style.display = 'block';
   if (me.phone) $('telefone').value = me.phone;
   cfg = await FC.carregarConfig();
-  preco = Number(cfg.mensalidade_valor) || 100;
+  preco = FC.valorMensalidade(cfg);
   $('precoTxt').textContent = preco.toLocaleString('pt-PT');
   document.querySelectorAll('#meses button').forEach(b => {
-    const n = Number(b.dataset.m); b.querySelector('small').textContent = mt(preco * n);
+    const n = Number(b.dataset.m), total = FC.precoMeses(n, cfg), poupa = preco * n - total;
+    b.querySelector('small').innerHTML = esc(mt(total)) + (poupa > 0 ? '<em class="poupa">' + esc(FC.t('poupa') + ' ' + mt(poupa)) + '</em>' : '');
   });
   desenharEstado();
   desenharMetodos();

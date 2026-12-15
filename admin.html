@@ -311,7 +311,7 @@ body.com-grupos #toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
           <label>Email<input name="recibo_email" maxlength="120" type="email"></label>
           <label>IVA<select name="iva_ativo"><option value="nao">Desligado (recibo sem IVA)</option><option value="sim">Ligado (factura/recibo com IVA)</option></select></label>
           <label>Taxa de IVA (%)<input name="iva_taxa" maxlength="5" inputmode="decimal"></label>
-          <label>A mensalidade já inclui IVA?<select name="iva_incluido"><option value="sim">Sim (o IVA sai dos 100 MT)</option><option value="nao">Não (o IVA soma-se ao valor)</option></select></label>
+          <label>A mensalidade já inclui IVA?<select name="iva_incluido"><option value="sim">Sim (o IVA sai do valor da mensalidade)</option><option value="nao">Não (o IVA soma-se ao valor)</option></select></label>
           <label>Cor do carimbo<select name="carimbo_cor"><option value="azul">Azul (carimbo clássico)</option><option value="dourado">Dourado (cor da marca)</option></select></label>
           <button class="btn btn-ok" type="submit"><i class="fas fa-floppy-disk"></i> Guardar</button>
         </form>
