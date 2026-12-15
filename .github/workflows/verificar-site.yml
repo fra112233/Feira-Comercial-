@@ -6,6 +6,11 @@ name: Verificar site
 
 on:
   workflow_dispatch:
+    inputs:
+      com_sessao:
+        description: 'Também entrar com contas de teste (pessoa e empresa) e tirar capturas'
+        type: boolean
+        default: true
   schedule:
     - cron: '41 2 * * *'
   push:
@@ -15,6 +20,10 @@ on:
       - '*.js'
       - 'ferramentas/verificar-site/**'
       - '.github/workflows/verificar-site.yml'
+
+permissions:
+  contents: write     # guardar as capturas na branch "capturas"
+  id-token: write     # identifica este robô perante a função sessao-teste (sem palavra-passe nenhuma)
 
 jobs:
   verificar:
@@ -37,9 +46,16 @@ jobs:
       - name: Abrir todas as páginas
         working-directory: ferramentas/verificar-site
         env:
-          FC_EMAIL: ${{ secrets.FC_TESTE_EMAIL }}
-          FC_SENHA: ${{ secrets.FC_TESTE_SENHA }}
+          FC_COM_SESSAO: ${{ github.event_name == 'workflow_dispatch' && inputs.com_sessao && '1' || '' }}
         run: node verificar.mjs
+      - name: Guardar as capturas na branch "capturas"
+        if: always() && github.event_name == 'workflow_dispatch'
+        run: |
+          [ -d ferramentas/verificar-site/capturas ] && [ "$(ls ferramentas/verificar-site/capturas)" ] || exit 0
+          cd ferramentas/verificar-site/capturas
+          git init -q -b capturas && git add -A
+          git -c user.name=verificador -c user.email=verificador@users.noreply.github.com commit -q -m "Capturas ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" capturas
       - uses: actions/upload-artifact@v5
         if: always()
         with:
