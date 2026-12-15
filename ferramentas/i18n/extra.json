@@ -244,7 +244,7 @@
 "Esconder": "Hide",
 "Escondido": "Hidden",
 "Escreva": "Type",
-"Escreva APAGAR na segunda caixa para confirmar.": "Type APAGAR in the second box to confirm.",
+"Escreva APAGAR na segunda caixa para confirmar.": "Type DELETE in the second box to confirm.",
 "Escreva a morada.": "Type the address.",
 "Escreva a resposta.": "Write the reply.",
 "Escreva algo (opcional)": "Write something (optional)",
@@ -851,7 +851,7 @@
 "Entre na sua conta da Feira Comercial.": "Sign in to your Feira Comercial account.",
 "Abra o Menu ☰ e escolha \"Privacidade e segurança\".": "Open Menu ☰ and choose \"Privacy and security\".",
 "Em \"Apagar a minha conta\", toque em \"Apagar a minha conta\".": "Under \"Delete my account\", tap \"Delete my account\".",
-"Escreva a sua palavra-passe e a palavra APAGAR para confirmar. A conta é apagada logo a seguir.": "Type your password and the word APAGAR to confirm. The account is deleted right away.",
+"Escreva a sua palavra-passe e a palavra APAGAR para confirmar. A conta é apagada logo a seguir.": "Type your password and the word DELETE to confirm. The account is deleted right away.",
 "Entrar e apagar a conta": "Sign in and delete the account",
 "O que é apagado e o que fica": "What is deleted and what is kept",
 "Apagados: o perfil, as publicações, as fotos e os vídeos, os stories, as mensagens, os produtos, os anúncios, as avaliações, os gostos e os comentários, as candidaturas e os CVs, e as notificações.": "Deleted: the profile, posts, photos and videos, stories, messages, products, ads, reviews, likes and comments, job applications and CVs, and notifications.",
@@ -1268,5 +1268,7 @@
 "O que tem hoje para os seus clientes?": "What do you have for your customers today?",
 "Oficial": "Official",
 "Administrador": "Administrator",
-"Pode ver todos os anúncios e contactar as empresas.": "You can see all ads and contact the businesses."
+"Pode ver todos os anúncios e contactar as empresas.": "You can see all ads and contact the businesses.",
+"podem publicar anúncios. Pode ver todos os anúncios e contactar as empresas.": "can post ads. You can see all ads and contact the businesses.",
+"Só": "Only"
 }

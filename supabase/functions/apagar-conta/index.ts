@@ -1,7 +1,7 @@
 // Feira Comercial — apagar a minha conta (definitivo).
 //
 // POST {confirmar: "APAGAR", senha: "..."} com a sessão do utilizador (Authorization: Bearer <token>).
-// Por segurança confirma a palavra-passe aqui no servidor (uma sessão roubada não chega),
+// Por segurança confirma a palavra-passe aqui no servidor (uma sessão roubada não chega; máx. 5 erros por hora),
 // e não apaga contas da equipa.
 // Apaga as fotos/vídeos da pessoa e depois a conta; a base de dados apaga o resto em
 // cadeia (publicações, mensagens, gostos…). Os pagamentos ficam (migração 026).
@@ -20,16 +20,13 @@ const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 });
 const BALDES = ["avatars", "media", "ads_media", "videos", "chat-media"];
 
-// confirma a palavra-passe sem tocar na sessão do utilizador
-async function senhaCerta(email: string, senha: string) {
-  if (!email || !senha) return false;
-  const anon = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data, error } = await anon.auth.signInWithPassword({ email, password: senha });
-  if (error || !data.session) return false;
-  await anon.auth.signOut({ scope: "local" }).catch(() => {});
-  return true;
+// confirma a palavra-passe na base de dados (migração 092). Antes fazia-se um início de sessão aqui,
+// mas o captcha (Turnstile) recusa inícios de sessão sem captcha e ninguém conseguia apagar a conta.
+async function senhaCerta(uid: string, senha: string): Promise<string> {
+  if (!uid || !senha) return "errada";
+  const { data, error } = await sb.rpc("senha_certa", { p_uid: uid, p_senha: senha });
+  if (error) { console.error("senha_certa", error.message); throw error; }
+  return String(data);
 }
 
 async function apagarPasta(balde: string, uid: string) {
@@ -54,9 +51,9 @@ Deno.serve(async (req: Request) => {
     const corpo = await req.json().catch(() => ({}));
     if (corpo.confirmar !== "APAGAR") return json({ erro: "Falta a confirmação." }, 400);
 
-    if (!(await senhaCerta(user.email || "", String(corpo.senha || "")))) {
-      return json({ erro: "A palavra-passe não está certa." }, 403);
-    }
+    const senha = await senhaCerta(user.id, String(corpo.senha || ""));
+    if (senha === "bloqueado") return json({ erro: "Muitas tentativas com a palavra-passe errada. Espere uma hora e tente outra vez." }, 429);
+    if (senha !== "ok") return json({ erro: "A palavra-passe não está certa." }, 403);
 
     // sem a migração 026 os pagamentos seriam apagados em cadeia: não avançar
     const { error: e026 } = await sb.from("pagamentos").select("empresa_nome").limit(0);

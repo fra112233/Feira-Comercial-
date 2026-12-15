@@ -128,7 +128,7 @@
       <div id="formApagar" style="display:none">
         <div style="margin-top:12px">
           <div class="campo"><label for="apSenha">A sua palavra-passe</label><input id="apSenha" type="password" autocomplete="current-password"></div>
-          <div class="campo"><label for="apConf">Escreva <b>APAGAR</b> para confirmar</label><input id="apConf" autocomplete="off" autocapitalize="characters"></div>
+          <div class="campo"><label for="apConf" data-en="Type <b>DELETE</b> to confirm">Escreva <b>APAGAR</b> para confirmar</label><input id="apConf" autocomplete="off" autocapitalize="characters"></div>
           <button type="button" class="btn btn-perigo" id="btnApagar"><i class="fas fa-trash"></i> Apagar a conta para sempre</button>
           <button type="button" class="btn btn-sec" id="btnCancelarApagar" style="margin-left:6px">Cancelar</button>
           <div id="apEstado" style="margin-top:8px"></div>
@@ -321,7 +321,7 @@ $('btnDados').onclick = async () => {
 $('btnApagar').onclick = async () => {
   const senha = $('apSenha').value, conf = $('apConf').value.trim().toUpperCase();
   if (!senha) { msg('apEstado', 'Escreva a sua palavra-passe.'); return; }
-  if (conf !== 'APAGAR') { msg('apEstado', 'Escreva APAGAR na segunda caixa para confirmar.'); return; }
+  if (conf !== 'APAGAR' && conf !== 'DELETE') { msg('apEstado', FC.t('Escreva APAGAR na segunda caixa para confirmar.')); return; }
   if (!confirm('Última confirmação: apagar a conta e tudo o que publicou? Não pode ser desfeito.')) return;
   const b = $('btnApagar'); b.disabled = true; msg('apEstado', 'A apagar…', true);
   try {

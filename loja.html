@@ -144,13 +144,13 @@ h2.sec { font-size: 18px; margin: 28px 0 12px; }
   $('logo').src = (FC.u && FC.u(m.logo)) ? m.logo : ('https://ui-avatars.com/api/?name=' + encodeURIComponent(m.nome || 'E') + '&background=random&color=fff&size=192');
   $('nome').textContent = m.nome || 'Empresa';
   $('nome').setAttribute('data-selo', m.id);
-  $('setor').textContent = m.setor || '';
+  $('setor').textContent = m.setor ? FC.tLista(m.setor) : '';
   $('ctaTxt').textContent = 'Para falar com ' + (m.nome || 'esta empresa') + ', encomendar ou segui-la, crie a sua conta grátis na Feira Comercial — leva 1 minuto.';
 
   const meta = [];
-  if (m.cidade || m.provincia) meta.push('<span><i class="fas fa-location-dot"></i>' + esc([m.cidade, m.provincia].filter(Boolean).join(', ')) + '</span>');
+  if (m.cidade || m.provincia) meta.push('<span><i class="fas fa-location-dot"></i>' + esc([m.cidade, m.provincia && FC.t(m.provincia)].filter(Boolean).join(', ')) + '</span>');
   const av = m.avaliacao || {};
-  if (av.total > 0) meta.push('<span><span class="estrelas">' + '★'.repeat(Math.round(av.media)) + '☆'.repeat(5 - Math.round(av.media)) + '</span> ' + String(av.media).replace('.', ',') + ' (' + av.total + ' avaliaç' + (av.total == 1 ? 'ão' : 'ões') + ')</span>');
+  if (av.total > 0) meta.push('<span><span class="estrelas">' + '★'.repeat(Math.round(av.media)) + '☆'.repeat(5 - Math.round(av.media)) + '</span> ' + String(av.media).replace('.', ',') + ' <span>' + FC.t('(' + av.total + ' avaliaç' + (av.total == 1 ? 'ão' : 'ões') + ')') + '</span></span>');
   meta.push('<span><i class="fas fa-users"></i>' + (m.seguidores || 0) + (m.seguidores == 1 ? ' seguidor' : ' seguidores') + '</span>');
   if (m.horario && window.FCP && FCP.estadoAgora) {
     try { const e = FCP.estadoAgora(m.horario); if (e) meta.push('<span class="aberto ' + (e.aberto ? 'sim' : 'nao') + '">' + esc(e.texto) + '</span>'); } catch (x) {}
