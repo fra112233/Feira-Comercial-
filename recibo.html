@@ -252,6 +252,9 @@ function ajustar() {
 let _aj; window.addEventListener('resize', () => { clearTimeout(_aj); _aj = setTimeout(ajustar, 150); });
 
 (async function () {
+  // recibos de mensalidade: só no site (regras da Google Play e da App Store)
+  if (FC.naApp()) { document.querySelector('.barra .pdf').remove(); document.querySelector('.dica').remove();
+    $('conteudo').innerHTML = '<div class="estado">' + FC.t('Esta página não está disponível na app.') + '</div>'; return; }
   const id = Number(new URLSearchParams(location.search).get('id'));
   const session = await FC.requireAuth();
   if (!session) return;

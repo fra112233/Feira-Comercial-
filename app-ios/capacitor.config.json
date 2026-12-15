@@ -5,7 +5,10 @@
   "server": {
     "url": "https://www.feira-comercial.com/index.html?fc_app=ios",
     "errorPath": "erro.html",
-    "allowNavigation": ["www.feira-comercial.com", "feira-comercial.com", "bljnkwrhqnpawclybqrw.supabase.co"]
+    "allowNavigation": [
+      "www.feira-comercial.com",
+      "feira-comercial.com"
+    ]
   },
   "ios": {
     "appendUserAgent": "FeiraComercialApp/ios",
@@ -28,7 +31,11 @@
       "backgroundColor": "#0B0B0C"
     },
     "PushNotifications": {
-      "presentationOptions": ["badge", "sound", "alert"]
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
     }
   }
 }

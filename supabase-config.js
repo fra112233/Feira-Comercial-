@@ -90,7 +90,8 @@ if (FC.naApp()) {
   document.documentElement.classList.add('fc-app', 'fc-app-' + FC.naApp());
   // nenhum link ou botão para páginas de pagamento dentro da app
   const css = document.createElement('style');
-  css.textContent = '.fc-app a[href*="mensalidade.html"],.fc-app a[href*="pagar.html"],.fc-app [data-pagar],.fc-app .so-site{display:none!important}';
+  // e no iPhone: imprimir e descarregar ficheiros não funcionam dentro da app (.sem-ios)
+  css.textContent = '.fc-app a[href*="mensalidade.html"],.fc-app a[href*="pagar.html"],.fc-app a[href*="recibo.html"],.fc-app [data-pagar],.fc-app .so-site,.fc-app-ios .sem-ios{display:none!important}';
   document.head.appendChild(css);
 }
 // mensagem neutra para a app quando a conta de empresa não pode publicar (sem falar de pagamentos)

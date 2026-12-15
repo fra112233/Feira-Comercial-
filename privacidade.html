@@ -297,8 +297,8 @@ $('btnDados').onclick = async () => {
   let r = $('relatorio');
   if (!r) {
     r = document.createElement('div'); r.id = 'relatorio';
-    r.innerHTML = '<div class="barra"><b>Os meus dados</b><button class="pdf" type="button" id="relPdf"><i class="fas fa-file-pdf"></i> Guardar em PDF</button>' +
-      '<button class="fx" type="button" id="relFicheiro"><i class="fas fa-download"></i> Descarregar</button><button class="fx" type="button" id="relFechar" aria-label="Fechar"><i class="fas fa-times"></i></button></div><div id="relDoc"></div>';
+    r.innerHTML = '<div class="barra"><b>Os meus dados</b><button class="pdf sem-ios" type="button" id="relPdf"><i class="fas fa-file-pdf"></i> Guardar em PDF</button>' +
+      '<button class="fx sem-ios" type="button" id="relFicheiro"><i class="fas fa-download"></i> Descarregar</button><button class="fx" type="button" id="relFechar" aria-label="Fechar"><i class="fas fa-times"></i></button></div><div id="relDoc"></div>';
     document.body.appendChild(r);
     $('relFechar').onclick = () => { r.classList.remove('aberto'); document.body.style.overflow = ''; };
     $('relPdf').onclick = () => window.print();
