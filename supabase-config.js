@@ -1370,6 +1370,7 @@ FC._impressaoAparelho = async function () {
 FC.registarAparelho = async function (uid) {
   try {
     if (!uid || !window.crypto || !crypto.getRandomValues) return;
+    if (navigator.webdriver) return;      // navegador automático (a verificação diária do site): não é um aparelho de verdade
     const chave = 'fc_ap_quando_' + uid;
     let ultimo = 0;
     try { ultimo = Number(localStorage.getItem(chave) || 0); } catch (e) {}
