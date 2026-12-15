@@ -1,0 +1,50 @@
+# Feira Comercial — verificação automática do site publicado (todas as páginas, modo site e modo app).
+# Corre sozinha 10 minutos depois de cada alteração ao site e todos os dias às 04:41.
+# Resultados: Actions → "Verificar site" → resumo com os erros e avisos.
+name: Verificar site
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 2 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '*.html'
+      - '*.js'
+      - 'ferramentas/verificar-site/**'
+      - '.github/workflows/verificar-site.yml'
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Esperar que o Vercel publique a versão nova
+        if: github.event_name == 'push'
+        run: sleep 120
+      - name: Instalar o navegador
+        working-directory: ferramentas/verificar-site
+        run: |
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: Abrir todas as páginas
+        working-directory: ferramentas/verificar-site
+        env:
+          FC_EMAIL: ${{ secrets.FC_TESTE_EMAIL }}
+          FC_SENHA: ${{ secrets.FC_TESTE_SENHA }}
+        run: node verificar.mjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: verificar-site-${{ github.run_number }}
+          path: |
+            ferramentas/verificar-site/resultado.json
+            ferramentas/verificar-site/capturas/
+          if-no-files-found: ignore
+          retention-days: 14
