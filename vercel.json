@@ -113,10 +113,6 @@
     {
       "source": "/p/:id",
       "destination": "/api/publicacao?id=:id"
-    },
-    {
-      "source": "/bitweb",
-      "destination": "/bitweb.html"
     }
   ]
 }
