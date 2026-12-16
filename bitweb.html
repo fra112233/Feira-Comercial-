@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BITWEB, SU, LDA | Tecnologia feita em Maputo</title>
+<link rel="canonical" href="https://www.feira-comercial.com/bitweb">
+<meta name="description" content="A BITWEB, SU, LDA é uma empresa moçambicana de tecnologia, com sede em Maputo. Cria e gere plataformas digitais, como a Feira Comercial, aplicações e sites, e fornece equipamento e assistência informática.">
+<meta name="theme-color" content="#16213E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BITWEB">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="BITWEB, SU, LDA — tecnologia feita em Maputo">
+<meta property="og:description" content="Empresa moçambicana de tecnologia: plataformas digitais, aplicações, sites e equipamento informático. Criadora da Feira Comercial.">
+<meta property="og:url" content="https://www.feira-comercial.com/bitweb">
+<meta property="og:image" content="https://www.feira-comercial.com/images/feira-comercial-destaque.jpg">
+<link rel="icon" href="favicon.ico">
+<link rel="preload" href="fontes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.feira-comercial.com/bitweb#bitweb","name":"BITWEB","legalName":"BITWEB – Sociedade Unipessoal, Limitada","alternateName":"BITWEB, SU, LDA","url":"https://www.feira-comercial.com/bitweb","taxID":"402324023","foundingDate":"2026-11-25","email":"contacto@feira-comercial.com","telephone":"+258877663748","address":{"@type":"PostalAddress","streetAddress":"Bairro George Dimitrov, Distrito Municipal KaMubukwana","addressLocality":"Maputo","addressCountry":"MZ"},"founder":{"@type":"Person","name":"Francisco Narciso Machaieie"},"brand":{"@type":"Brand","name":"Feira Comercial","url":"https://www.feira-comercial.com/"}}</script>
+<style>
+/* letras alojadas no próprio site (licença SIL Open Font): rápidas em redes lentas e sem terceiros */
+@font-face { font-family: 'Bricolage Grotesque'; src: url(fontes/bricolage-grotesque.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible'; src: url(fontes/atkinson-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible'; src: url(fontes/atkinson-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+:root {
+  --tinta: #16213E;      /* texto e faixa escura */
+  --papel: #F5F7FA;      /* fundo */
+  --azul: #1F4FD1;       /* ligações e botão principal */
+  --verde: #00866E;
+  --amarelo: #F4C20D;
+  --vermelho: #D2283A;
+  --linha: #D9DEE8;
+  --suave: #52607A;      /* texto secundário */
+  --titulos: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --corpo: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--papel); color: var(--tinta); font: 17px/1.6 var(--corpo); -webkit-font-smoothing: antialiased; }
+a { color: var(--azul); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 3px; border-radius: 6px; }
+.largura { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+/* ── barra de cima ── */
+.barra { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; }
+.marca { display: flex; align-items: center; gap: 10px; color: var(--tinta); text-decoration: none; font: 800 24px/1 var(--titulos); letter-spacing: -.02em; }
+.marca svg { width: 26px; height: 26px; }
+.nav { display: flex; align-items: center; gap: 22px; }
+.nav a { color: var(--tinta); text-decoration: none; font-size: 15px; }
+.nav a:hover { color: var(--azul); }
+.idioma { font: 700 13px var(--corpo); color: var(--tinta); background: none; border: 1.5px solid var(--linha); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.idioma:hover { border-color: var(--tinta); }
+@media (max-width: 760px) { .nav a { display: none; } }
+
+/* ── abertura: o texto e o mosaico de bits (losangos das capulanas) ── */
+.abertura { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 56px; align-items: center; padding: 48px 0 72px; }
+.abertura h1 { font: 800 clamp(38px, 6vw, 68px)/1.02 var(--titulos); letter-spacing: -.035em; max-width: 13ch; }
+.abertura p { margin-top: 22px; font-size: 19px; color: var(--suave); max-width: 52ch; }
+.botoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.btn { display: inline-flex; align-items: center; padding: 13px 22px; border-radius: 10px; font: 700 16px var(--corpo); text-decoration: none; }
+.btn-1 { background: var(--azul); color: #fff; }
+.btn-1:hover { background: #1940ad; }
+.btn-2 { color: var(--tinta); border: 1.5px solid var(--tinta); }
+.btn-2:hover { background: var(--tinta); color: #fff; }
+.painel { background: var(--tinta); border-radius: 28px; padding: 34px; aspect-ratio: 1; display: grid; place-items: center; }
+.mosaico { width: 100%; height: auto; }
+.mosaico rect { opacity: 0; animation: acender .5s ease-out forwards; animation-delay: calc(var(--i) * 45ms); }
+@keyframes acender { from { opacity: 0; transform: scale(.6); transform-origin: center; transform-box: fill-box; } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mosaico rect { animation: none; opacity: 1; } }
+@media (max-width: 820px) {
+  .abertura { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 16px; }
+  .painel { aspect-ratio: auto; padding: 18px; max-width: 240px; border-radius: 20px; }
+}
+
+/* ── secções ── */
+section.bloco { padding: 72px 0; border-top: 1px solid var(--linha); }
+.bloco h2 { font: 700 clamp(28px, 3.6vw, 40px)/1.1 var(--titulos); letter-spacing: -.025em; margin-bottom: 14px; }
+.bloco .entrada { color: var(--suave); max-width: 60ch; }
+
+/* projeto: Feira Comercial */
+.projeto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; margin-top: 36px; align-items: start; }
+.projeto img { width: 100%; height: auto; border-radius: 18px; display: block; }
+.projeto h3 { font: 700 28px/1.15 var(--titulos); letter-spacing: -.02em; }
+.projeto p { margin-top: 12px; }
+.factos { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin-top: 22px; font-size: 15px; }
+.factos dt { color: var(--suave); }
+.factos dd { font-weight: 700; }
+.funcoes { list-style: none; margin-top: 22px; display: grid; gap: 10px; }
+.funcoes li { padding-left: 22px; position: relative; }
+.funcoes li::before { content: ''; position: absolute; left: 0; top: .5em; width: 9px; height: 9px; border-radius: 2px; background: var(--verde); }
+.projeto .btn { margin-top: 26px; }
+@media (max-width: 820px) { .projeto { grid-template-columns: minmax(0, 1fr); gap: 26px; } }
+
+/* serviços: cada área marcada por um "bit" de cor */
+.servicos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 56px; margin-top: 36px; }
+.servico { display: grid; grid-template-columns: 14px 1fr; gap: 0 16px; }
+.servico::before { content: ''; width: 14px; height: 14px; border-radius: 3px; background: var(--c); margin-top: 8px; }
+.servico h3 { font: 700 21px/1.25 var(--titulos); letter-spacing: -.01em; }
+.servico p { grid-column: 2; color: var(--suave); margin-top: 6px; }
+@media (max-width: 700px) { .servicos { grid-template-columns: minmax(0, 1fr); } }
+
+/* a empresa: ficha como a certidão */
+.ficha { margin-top: 30px; background: #fff; border: 1px solid var(--linha); border-radius: 18px; overflow: hidden; }
+.ficha div { display: grid; grid-template-columns: minmax(150px, 230px) 1fr; gap: 16px; padding: 15px 24px; }
+.ficha div + div { border-top: 1px solid var(--linha); }
+.ficha dt { color: var(--suave); font-size: 15px; }
+.ficha dd { font-weight: 700; }
+@media (max-width: 600px) { .ficha div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* contacto: faixa escura */
+.contacto { background: var(--tinta); color: #fff; border-radius: 28px; padding: 48px; margin: 8px 0 40px; }
+.contacto h2 { font: 700 clamp(28px, 3.6vw, 40px)/1.1 var(--titulos); letter-spacing: -.025em; }
+.contactos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; margin-top: 30px; }
+.contactos dt { color: #A9B4CC; font-size: 15px; }
+.contactos dd { font-weight: 700; margin-top: 4px; overflow-wrap: anywhere; }
+.contactos a { color: #fff; }
+.aviso { margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.18); color: #C9D2E3; font-size: 15px; max-width: 64ch; }
+.aviso b { color: var(--amarelo); }
+@media (max-width: 760px) { .contacto { padding: 32px 24px; } .contactos { grid-template-columns: minmax(0, 1fr); } }
+
+footer { padding: 10px 0 40px; color: var(--suave); font-size: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+</style>
+</head>
+<body>
+
+<div class="largura">
+  <header class="barra">
+    <a class="marca" href="#topo" aria-label="BITWEB">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><rect x="0" y="0" width="7" height="7" rx="1.5" fill="#1F4FD1"/><rect x="9.5" y="0" width="7" height="7" rx="1.5" fill="#00866E"/><rect x="19" y="0" width="7" height="7" rx="1.5" fill="#F4C20D"/><rect x="0" y="9.5" width="7" height="7" rx="1.5" fill="#00866E"/><rect x="19" y="9.5" width="7" height="7" rx="1.5" fill="#D2283A"/><rect x="0" y="19" width="7" height="7" rx="1.5" fill="#F4C20D"/><rect x="9.5" y="19" width="7" height="7" rx="1.5" fill="#D2283A"/><rect x="19" y="19" width="7" height="7" rx="1.5" fill="#1F4FD1"/></svg>
+      <span data-no-i18n>bitweb</span>
+    </a>
+    <nav class="nav" aria-label="Secções">
+      <a href="#projeto">Projetos</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#empresa">A empresa</a>
+      <a href="#contacto">Contacto</a>
+      <button type="button" class="idioma" id="idioma" onclick="FCI18N.alternar()" data-no-i18n>EN</button>
+    </nav>
+  </header>
+
+  <main id="topo">
+    <section class="abertura">
+      <div>
+        <h1>Tecnologia feita em Maputo para o comércio moçambicano.</h1>
+        <p>A BITWEB é uma empresa moçambicana de tecnologia. Criamos e gerimos plataformas digitais, aplicações e sites, e fornecemos equipamento e assistência informática.</p>
+        <div class="botoes">
+          <a class="btn btn-1" href="#projeto">Ver o nosso projeto</a>
+          <a class="btn btn-2" href="#contacto">Falar connosco</a>
+        </div>
+      </div>
+      <div class="painel">
+<svg class="mosaico" viewBox="0 0 284 284" role="img" aria-label="Padrão de bits inspirado nas capulanas"><rect x="0" y="0" width="20" height="20" rx="3" fill="#00866E" style="--i:22"/><rect x="24" y="0" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:20"/><rect x="48" y="0" width="20" height="20" rx="3" fill="#ffffff" style="--i:18"/><rect x="96" y="0" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="120" y="0" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="144" y="0" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="168" y="0" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="216" y="0" width="20" height="20" rx="3" fill="#ffffff" style="--i:18"/><rect x="240" y="0" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:20"/><rect x="264" y="0" width="20" height="20" rx="3" fill="#00866E" style="--i:22"/><rect x="0" y="24" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:20"/><rect x="24" y="24" width="20" height="20" rx="3" fill="#ffffff" style="--i:18"/><rect x="72" y="24" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="96" y="24" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="120" y="24" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="144" y="24" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="168" y="24" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="192" y="24" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="240" y="24" width="20" height="20" rx="3" fill="#ffffff" style="--i:18"/><rect x="264" y="24" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:20"/><rect x="0" y="48" width="20" height="20" rx="3" fill="#ffffff" style="--i:18"/><rect x="48" y="48" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="72" y="48" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="96" y="48" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="168" y="48" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="192" y="48" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="216" y="48" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="264" y="48" width="20" height="20" rx="3" fill="#ffffff" style="--i:18"/><rect x="24" y="72" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="48" y="72" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="72" y="72" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="120" y="72" width="20" height="20" rx="3" fill="#D2283A" style="--i:6"/><rect x="144" y="72" width="20" height="20" rx="3" fill="#D2283A" style="--i:6"/><rect x="192" y="72" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="216" y="72" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="240" y="72" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="0" y="96" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="24" y="96" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="48" y="96" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="96" y="96" width="20" height="20" rx="3" fill="#D2283A" style="--i:6"/><rect x="120" y="96" width="20" height="20" rx="3" fill="#F4C20D" style="--i:4"/><rect x="144" y="96" width="20" height="20" rx="3" fill="#F4C20D" style="--i:4"/><rect x="168" y="96" width="20" height="20" rx="3" fill="#D2283A" style="--i:6"/><rect x="216" y="96" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="240" y="96" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="264" y="96" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="0" y="120" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="24" y="120" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="72" y="120" width="20" height="20" rx="3" fill="#D2283A" style="--i:6"/><rect x="96" y="120" width="20" height="20" rx="3" fill="#F4C20D" style="--i:4"/><rect x="120" y="120" width="20" height="20" rx="3" fill="#00866E" style="--i:2"/><rect x="144" y="120" width="20" height="20" rx="3" fill="#00866E" style="--i:2"/><rect x="168" y="120" width="20" height="20" rx="3" fill="#F4C20D" style="--i:4"/><rect x="192" y="120" width="20" height="20" rx="3" fill="#D2283A" style="--i:6"/><rect x="240" y="120" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="264" y="120" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="0" y="144" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="24" y="144" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="72" y="144" width="20" height="20" rx="3" fill="#D2283A" style="--i:6"/><rect x="96" y="144" width="20" height="20" rx="3" fill="#F4C20D" style="--i:4"/><rect x="120" y="144" width="20" height="20" rx="3" fill="#00866E" style="--i:2"/><rect x="144" y="144" width="20" height="20" rx="3" fill="#00866E" style="--i:2"/><rect x="168" y="144" width="20" height="20" rx="3" fill="#F4C20D" style="--i:4"/><rect x="192" y="144" width="20" height="20" rx="3" fill="#D2283A" style="--i:6"/><rect x="240" y="144" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="264" y="144" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="0" y="168" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="24" y="168" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="48" y="168" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="96" y="168" width="20" height="20" rx="3" fill="#D2283A" style="--i:6"/><rect x="120" y="168" width="20" height="20" rx="3" fill="#F4C20D" style="--i:4"/><rect x="144" y="168" width="20" height="20" rx="3" fill="#F4C20D" style="--i:4"/><rect x="168" y="168" width="20" height="20" rx="3" fill="#D2283A" style="--i:6"/><rect x="216" y="168" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="240" y="168" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="264" y="168" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="24" y="192" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="48" y="192" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="72" y="192" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="120" y="192" width="20" height="20" rx="3" fill="#D2283A" style="--i:6"/><rect x="144" y="192" width="20" height="20" rx="3" fill="#D2283A" style="--i:6"/><rect x="192" y="192" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="216" y="192" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="240" y="192" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="0" y="216" width="20" height="20" rx="3" fill="#ffffff" style="--i:18"/><rect x="48" y="216" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="72" y="216" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="96" y="216" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="168" y="216" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="192" y="216" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="216" y="216" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="264" y="216" width="20" height="20" rx="3" fill="#ffffff" style="--i:18"/><rect x="0" y="240" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:20"/><rect x="24" y="240" width="20" height="20" rx="3" fill="#ffffff" style="--i:18"/><rect x="72" y="240" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="96" y="240" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="120" y="240" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="144" y="240" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:10"/><rect x="168" y="240" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="192" y="240" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="240" y="240" width="20" height="20" rx="3" fill="#ffffff" style="--i:18"/><rect x="264" y="240" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:20"/><rect x="0" y="264" width="20" height="20" rx="3" fill="#00866E" style="--i:22"/><rect x="24" y="264" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:20"/><rect x="48" y="264" width="20" height="20" rx="3" fill="#ffffff" style="--i:18"/><rect x="96" y="264" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="120" y="264" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="144" y="264" width="20" height="20" rx="3" fill="#00866E" style="--i:12"/><rect x="168" y="264" width="20" height="20" rx="3" fill="#F4C20D" style="--i:14"/><rect x="216" y="264" width="20" height="20" rx="3" fill="#ffffff" style="--i:18"/><rect x="240" y="264" width="20" height="20" rx="3" fill="#1F4FD1" style="--i:20"/><rect x="264" y="264" width="20" height="20" rx="3" fill="#00866E" style="--i:22"/></svg>
+      </div>
+    </section>
+
+    <section class="bloco" id="projeto">
+      <h2>O nosso projeto principal</h2>
+      <p class="entrada">Desenhámos, programámos e gerimos a Feira Comercial do princípio ao fim: o site, as aplicações e a proteção dos utilizadores.</p>
+      <div class="projeto">
+        <img src="images/feira-comercial-destaque.jpg" width="1024" height="500" alt="Feira Comercial: lojas, produtos, vagas e ofertas de Moçambique" loading="lazy">
+        <div>
+          <h3>Feira Comercial</h3>
+          <p>A rede social de negócios que liga empresas e clientes em Moçambique. As empresas criam a sua montra e as pessoas descobrem produtos, ofertas e vagas, e conversam diretamente com quem vende.</p>
+          <dl class="factos">
+            <dt>Disponível em</dt><dd>Site, Android e iPhone</dd>
+            <dt>Idiomas</dt><dd>Português e inglês</dd>
+            <dt>Estado</dt><dd>Em lançamento</dd>
+          </dl>
+          <ul class="funcoes">
+            <li>Montras de empresas com produtos, preços e ofertas</li>
+            <li>Conversa direta entre clientes e empresas</li>
+            <li>Vídeos e transmissões ao vivo</li>
+            <li>Vagas de emprego, com os CVs guardados em privado</li>
+            <li>Proteção contra burlas: avisos no chat, verificação de números e lojas confirmadas pela equipa</li>
+          </ul>
+          <a class="btn btn-2" href="about.html">Conhecer a Feira Comercial</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="bloco" id="servicos">
+      <h2>O que fazemos</h2>
+      <p class="entrada">Trabalhamos com empresas que querem vender mais e estar presentes na internet, do equipamento ao software.</p>
+      <div class="servicos">
+        <div class="servico" style="--c:#1F4FD1"><h3>Plataformas, aplicações e sites</h3><p>Software à medida: sites, aplicações para Android e iPhone e plataformas de comércio eletrónico.</p></div>
+        <div class="servico" style="--c:#00866E"><h3>Publicidade e marketing digital</h3><p>Anúncios, promoção de produtos e serviços de destaque para empresas.</p></div>
+        <div class="servico" style="--c:#F4C20D"><h3>Formação e consultoria</h3><p>Ajudamos empresas a criar a sua presença na internet e a vender online.</p></div>
+        <div class="servico" style="--c:#D2283A"><h3>Alojamento e dados</h3><p>Alojamento e processamento de dados e de conteúdos digitais.</p></div>
+        <div class="servico" style="--c:#16213E"><h3>Equipamento informático</h3><p>Venda, importação e representação de computadores, telemóveis, acessórios, equipamento de rede e consumíveis.</p></div>
+        <div class="servico" style="--c:#7A8AA8"><h3>Instalação e assistência técnica</h3><p>Montagem, instalação e manutenção de equipamentos informáticos e de redes.</p></div>
+      </div>
+    </section>
+
+    <section class="bloco" id="empresa">
+      <h2>A empresa</h2>
+      <p class="entrada">A BITWEB é uma sociedade unipessoal por quotas, registada na Conservatória das Entidades Legais, em Maputo.</p>
+      <dl class="ficha">
+        <div><dt>Denominação</dt><dd data-no-i18n>BITWEB – Sociedade Unipessoal, Limitada (BITWEB, SU, LDA)</dd></div>
+        <div><dt>NUIT</dt><dd data-no-i18n>402324023</dd></div>
+        <div><dt>Número da entidade legal</dt><dd data-no-i18n>105089628</dd></div>
+        <div><dt>Data de constituição</dt><dd>25 de novembro de 2026</dd></div>
+        <div><dt>Sede</dt><dd>Bairro George Dimitrov, Distrito Municipal KaMubukwana, Cidade de Maputo, Moçambique</dd></div>
+        <div><dt>Capital social</dt><dd data-no-i18n>10 000,00 MT</dd></div>
+        <div><dt>Administrador</dt><dd data-no-i18n>Francisco Narciso Machaieie</dd></div>
+      </dl>
+    </section>
+
+    <section class="contacto" id="contacto">
+      <h2>Fale connosco</h2>
+      <dl class="contactos">
+        <div><dt>E-mail</dt><dd><a href="mailto:contacto@feira-comercial.com" data-no-i18n>contacto@feira-comercial.com</a></dd></div>
+        <div><dt>Telefone</dt><dd><a href="tel:+258877663748" data-no-i18n>+258 87 766 3748</a></dd></div>
+        <div><dt>Morada</dt><dd>Bairro George Dimitrov, KaMubukwana, Maputo</dd></div>
+      </dl>
+      <p class="aviso"><b>Proteja-se de burlas:</b> a BITWEB nunca pede códigos, PIN ou palavras-passe, e não envia links de pagamento por SMS ou WhatsApp.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span data-no-i18n>© 2026 BITWEB, SU, LDA</span>
+    <span>Maputo, Moçambique</span>
+  </footer>
+</div>
+
+<script>
+  // botão de idioma: mostra o idioma para onde se muda
+  (function () { var b = document.getElementById('idioma'); if (b && window.FCI18N && FCI18N.lang === 'en') b.textContent = 'PT'; })();
+</script>
+</body>
+</html>
