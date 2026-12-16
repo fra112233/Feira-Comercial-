@@ -1715,6 +1715,7 @@
 "Todos os setores": "All sectors",
 "Tolerância zero": "Zero tolerance",
 "Toque em": "Tap",
+"Toque outra vez para ecrã inteiro": "Tap again for full screen",
 "Toque para ouvir": "Tap to listen",
 "Toque para ver no feed": "Tap to see in the feed",
 "Toque para ver o perfil": "Tap to see the profile",

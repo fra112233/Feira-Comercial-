@@ -308,6 +308,11 @@
             border: none; background: rgba(0,0,0,.62); color: #fff; font-size: 15px; line-height: 1; cursor: pointer;
             display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
         .video-wrapper .som-btn:active { transform: scale(.92); }
+        /* ecrã inteiro num toque (publicações com um só vídeo: o toque no vídeo toca-o aqui mesmo) */
+        .video-wrapper .ecra-btn { position: absolute; right: 10px; top: 10px; z-index: 2; width: 34px; height: 34px; border-radius: 50%;
+            border: none; background: rgba(0,0,0,.55); color: #fff; font-size: 14px; line-height: 1; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; }
+        .video-wrapper .ecra-btn:active { transform: scale(.92); }
         .video-wrapper .som-dica { position: absolute; right: 54px; bottom: 16px; z-index: 2; background: rgba(0,0,0,.62); color: #fff;
             font-size: 12px; line-height: 1; padding: 6px 10px; border-radius: 999px; pointer-events: none; white-space: nowrap;
             animation: somDica 4s ease forwards; }
@@ -2327,7 +2332,8 @@ function renderPostCard(p, isMe) {
                 ${p.media.slice(0, 4).map(m => m.type === 'video'
                     ? `<div class="video-wrapper" data-postid="${p.id}">
                            <video src="${FC.u(m.url)}" class="media-item" muted loop playsinline preload="metadata"></video>
-                           <div class="pause-overlay"><i class="fas fa-expand"></i></div>
+                           <div class="pause-overlay"><i class="fas ${p.media.length === 1 ? 'fa-play' : 'fa-expand'}"></i></div>
+                           ${p.media.length === 1 ? '<button type="button" class="ecra-btn" aria-label="Ver em ecrã inteiro" title="Ver em ecrã inteiro"><i class="fas fa-expand"></i></button>' : ''}
                            <button type="button" class="som-btn" aria-label="Ligar o som" title="Ligar o som"><i class="fas fa-volume-xmark"></i></button>
                        </div>`
                     : `<img src="${FC.u(m.url)}" class="media-item" loading="lazy" onclick="openLightbox(this, ${p.id})">`
@@ -2658,7 +2664,11 @@ const _obsVideos = ('IntersectionObserver' in window) ? new IntersectionObserver
         const v = e.target;
         const wrapper = v.closest('.video-wrapper');
         if (e.isIntersecting && !(wrapper && wrapper.classList.contains('paused')) && !poupaDados()) tocarVideo(v);
-        else v.pause();
+        else {
+            v.pause();
+            // saiu do ecrã: o vídeo que a pessoa pôs a tocar volta ao normal (sem som, em repetição)
+            if (!e.isIntersecting && wrapper && wrapper.dataset.meu === '1') { wrapper.dataset.meu = ''; v.loop = true; v.muted = !somLigado; iconeSom(v); }
+        }
     });
 }, { threshold: 0.5 }) : null;
 
@@ -2695,8 +2705,39 @@ function toggleVideo(wrapper) {
     }
 }
 
-// Toque no vídeo do feed: abre em ecrã inteiro (com som e controlos).
-// Botão do som: liga/desliga o som sem abrir. Deslizar o feed não conta como toque.
+// Toque no vídeo do feed.
+// Publicação com UM vídeo: 1.º toque → toca aqui mesmo, do início e com som (sem abrir nada);
+//   toque enquanto toca → abre em ecrã inteiro; quando acaba, um toque volta a tocar aqui.
+// Publicação com vários vídeos/fotos: o toque abre em ecrã inteiro (como antes).
+// Botão ⤢ → ecrã inteiro; botão do som → liga/desliga o som. Deslizar o feed não conta como toque.
+function tocarAqui(wrapper, v) {
+    if (v.ended || wrapper.dataset.meu !== '1') { try { v.currentTime = 0; } catch (e) {} }
+    wrapper.dataset.meu = '1';
+    v.loop = false;                       // toca uma vez; no fim aparece ↻ para ver de novo
+    silenciarOutros(v);
+    v.muted = false;
+    v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+    iconeSom(v);
+    wrapper.classList.remove('paused');
+    const i = wrapper.querySelector('.pause-overlay i'); if (i) i.className = 'fas fa-expand';
+    if (window.FC && FC.toque) FC.toque('leve');
+    // na primeira vez: explica que outro toque abre em ecrã inteiro
+    try {
+        if (!sessionStorage.getItem('fc_ecra_dica')) {
+            sessionStorage.setItem('fc_ecra_dica', '1');
+            const d = document.createElement('span'); d.className = 'som-dica'; d.style.cssText = 'left:10px;right:auto;bottom:auto;top:16px';
+            d.textContent = FC.t('Toque outra vez para ecrã inteiro'); wrapper.appendChild(d); setTimeout(() => d.remove(), 4200);
+        }
+    } catch (e) {}
+}
+// vídeo que a pessoa pôs a tocar chegou ao fim: mostra ↻ (um toque volta a tocar aqui)
+document.addEventListener('ended', e => {
+    const v = e.target; if (!v || v.tagName !== 'VIDEO') return;
+    const w = v.closest('#feed .video-wrapper'); if (!w || w.dataset.meu !== '1') return;
+    w.classList.add('paused');
+    const i = w.querySelector('.pause-overlay i'); if (i) i.className = 'fas fa-rotate-right';
+}, true);
+
 let _toqueIni = null;
 document.addEventListener('touchstart', e => {
     const t = e.touches[0]; _toqueIni = { x: t.clientX, y: t.clientY, t: Date.now() };
@@ -2712,6 +2753,13 @@ function _videoDelegate(e) {
     e.stopPropagation();
     if (e.target.closest('.som-btn')) { alternarSom(wrapper); return; }
     const v = wrapper.querySelector('video');
+    const sozinho = !!wrapper.closest('.gallery-grid.single');
+    if (v && sozinho && !e.target.closest('.ecra-btn')) {
+        const aTocarPorMim = wrapper.dataset.meu === '1' && !v.paused && !v.ended;
+        if (!aTocarPorMim) { tocarAqui(wrapper, v); return; }
+    }
+    _lbDe = (v && wrapper.dataset.meu === '1' && !v.ended) ? v.currentTime : 0;   // ecrã inteiro continua do mesmo ponto
+    if (v) { v.pause(); if (wrapper.dataset.meu === '1') { wrapper.classList.add('paused'); const i = wrapper.querySelector('.pause-overlay i'); if (i) i.className = 'fas fa-play'; } }
     const postId = Number(wrapper.dataset.postid);
     if (v) abrirVisualizador(isNaN(postId) ? wrapper.dataset.postid : postId, v.getAttribute('src'), 'video');
 }
@@ -2780,6 +2828,7 @@ function mobileSearchHandler(valor) {
 // ─────────────────────────────────────
 // Visualizador de ecrã inteiro: fotos E vídeos da publicação, com setas / deslizar
 let lbPostId = null;
+let _lbDe = 0;   // segundo onde o vídeo estava no feed (ao abrir em ecrã inteiro)
 function abrirVisualizador(postId, url, tipo) {
     const p = posts.find(x => x.id === postId);
     lbPostId = p ? p.id : null;
@@ -2803,6 +2852,11 @@ function mostrarItemLb() {
         img.style.display = 'none'; img.removeAttribute('src');
         vid.style.display = '';
         if (vid.getAttribute('src') !== m.url) vid.src = m.url;
+        if (_lbDe) {
+            const t = _lbDe; _lbDe = 0;
+            if (vid.readyState >= 1) { try { vid.currentTime = t; } catch (e) {} }
+            else vid.addEventListener('loadedmetadata', () => { try { vid.currentTime = t; } catch (e) {} }, { once: true });
+        }
         vid.muted = false;
         vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
     } else {
