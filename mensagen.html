@@ -1330,6 +1330,7 @@ async function tentarEnviar(p, modo = '') {
             data = r.data;
         }
         p._emCurso = false;
+        FC.toque('leve');
         esquecerPendente(p, true);
         if (p._local) data._local = p._local;         // a voz continua a tocar do telemóvel, sem descarregar
         if (data.receiver_id === activeContactId) {

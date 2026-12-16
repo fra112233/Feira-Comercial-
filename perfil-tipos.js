@@ -416,7 +416,8 @@ async function alternarSeguirPerfil() {
   sigoEste = !sigoEste;
   desenharBotaoSeguir();
   contarSeguidores();
-  showToast(sigoEste ? 'Agora segues ' + (perfilAtual ? perfilAtual.full_name : '') : 'Deixaste de seguir');
+  showToast(sigoEste ? FC.t('Agora segue') + ' ' + (perfilAtual ? perfilAtual.full_name : '') : FC.t('Deixou de seguir'));
+  FC.toque(sigoEste ? 'sucesso' : 'leve');
 }
 
 // ---------- bloquear / desbloquear a partir do perfil ----------

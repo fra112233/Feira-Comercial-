@@ -2108,6 +2108,7 @@ async function publicarJob(job) {
             if (error) throw error;
         } finally { soltar(); }
         job.estado = 'feito';
+        FC.toque('sucesso');
         desenharFila();
         await carregarPosts();          // a publicação verdadeira entra no feed…
         tirarPublicacaoLocal(job);      // …e a provisória sai
@@ -2518,6 +2519,7 @@ async function setReact(id, type) {
     antes.reacoesTop = p.reacoesTop;
     p.reacoesTop = estimarTop(p, antes.myReaction);
     atualizarAcoesPost(p);                    // só o botão desta publicação — nada pisca
+    if (p.myReaction) FC.toque('leve');
 
     const pedido = p.myReaction
         ? supabaseClient.from('likes').upsert({ post_id: id, user_id: currentUser.id, reaction: type }, { onConflict: 'post_id,user_id' })
@@ -2553,6 +2555,7 @@ async function gravarComentario(postId, text, parentId) {
     const { error } = await supabaseClient.from('comments')
         .insert({ post_id: postId, user_id: currentUser.id, content: text, parent_id: parentId || null });
     if (error) { alert('Não foi possível comentar: ' + FC.traduzirErro(error)); return false; }
+    FC.toque('leve');
     await carregarComentarios(postId);
     const el = document.getElementById(`comm-${postId}`);
     if (el) el.style.display = 'block';

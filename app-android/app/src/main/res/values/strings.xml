@@ -5,4 +5,8 @@
         [{ \"relation\": [\"delegate_permission/common.handle_all_urls\"],
            \"target\": { \"namespace\": \"web\", \"site\": \"https://www.feira-comercial.com\" } }]
     </string>
+    <!-- atalhos do ícone da app (em inglês: values-en/strings.xml) -->
+    <string name="atalhoMensagens">Mensagens</string>
+    <string name="atalhoProdutos">Procurar produtos</string>
+    <string name="atalhoVerificar">Verificar um número</string>
 </resources>

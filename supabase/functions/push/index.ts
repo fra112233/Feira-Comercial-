@@ -158,14 +158,15 @@ async function tokenApns() {
   return apnsJwt.token;
 }
 
-async function enviarApns(aparelhos: Nativo[], aviso: { title: string; body: string; tag: string; url: string }) {
+async function enviarApns(aparelhos: Nativo[], aviso: { title: string; body: string; tag: string; url: string; badge?: number }) {
   const ios = aparelhos.filter((a) => a.plataforma === "ios");
   if (!ios.length || !apnsAtivo()) return { enviados: 0, removidos: 0 };
   let enviados = 0;
   const mortos: number[] = [];
   const jwt = await tokenApns();
   const corpo = JSON.stringify({
-    aps: { alert: { title: aviso.title, body: aviso.body }, sound: "default", "thread-id": aviso.tag },
+    // badge: número no ícone da app = mensagens + avisos por ler (a app limpa-o quando é aberta)
+    aps: { alert: { title: aviso.title, body: aviso.body }, sound: "default", "thread-id": aviso.tag, ...(aviso.badge ? { badge: Math.min(aviso.badge, 99) } : {}) },
     url: aviso.url,
   });
   await Promise.all(ios.map(async (a) => {
@@ -196,8 +197,17 @@ async function enviarApns(aparelhos: Nativo[], aviso: { title: string; body: str
   return { enviados, removidos: mortos.length };
 }
 
+// mensagens + avisos por ler (para o número no ícone da app iPhone)
+async function porLer(uid: string): Promise<number> {
+  const [{ count: m }, { count: n }] = await Promise.all([
+    sb.from("messages").select("id", { count: "exact", head: true }).eq("receiver_id", uid).is("read_at", null).eq("deleted", false).eq("cleared_by_receiver", false),
+    sb.from("notificacoes").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("lida", false),
+  ]);
+  return (m ?? 0) + (n ?? 0);
+}
+
 // envia para os navegadores e para a app iPhone, e soma os resultados
-async function enviarTudo(cfg: Cfg, subs: Sub[], nativos: Nativo[], aviso: { title: string; body: string; icon: string; tag: string; url: string; count: number }) {
+async function enviarTudo(cfg: Cfg, subs: Sub[], nativos: Nativo[], aviso: { title: string; body: string; icon: string; tag: string; url: string; count: number; badge?: number }) {
   const [web, app] = await Promise.all([
     subs.length ? enviar(cfg, subs, JSON.stringify(aviso)) : Promise.resolve({ enviados: 0, removidos: 0 }),
     enviarApns(nativos, aviso),
@@ -273,6 +283,7 @@ async function avisoAtividade(cfg: Cfg, id: number) {
     url,
     count: count ?? 1,
   };
+  if (nativos?.length) (aviso as { badge?: number }).badge = await porLer(n.user_id);
   return json({ ok: true, ...(await enviarTudo(cfg, (subs ?? []) as Sub[], (nativos ?? []) as Nativo[], aviso)) });
 }
 
@@ -311,6 +322,7 @@ Deno.serve(async (req: Request) => {
       tag: "msg-" + m.sender_id,
       url: "/mensagen.html?para=" + m.sender_id,
       count: count ?? 1,
+      badge: nativos?.length ? await porLer(m.receiver_id) : 0,
     };
 
     return json({ ok: true, ...(await enviarTudo(cfg, (subs ?? []) as Sub[], (nativos ?? []) as Nativo[], aviso)) });

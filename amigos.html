@@ -358,7 +358,7 @@ function render(){
   const titulo = document.getElementById('secTitulo');
   const btnMais = document.getElementById('verMais');
   let lista, vazio;
-  if (currentTab === 'seguindo') { lista = filtrarLocal(perfisSeguindo); vazio = 'Ainda não segues ninguém. Vai a "Descobrir".'; }
+  if (currentTab === 'seguindo') { lista = filtrarLocal(perfisSeguindo); vazio = 'Ainda não segue ninguém. Veja sugestões em "Descobrir".'; }
   else if (currentTab === 'seguidores') { lista = filtrarLocal(perfisSeguidores); vazio = 'Ainda ninguém o segue.'; }
   else { lista = perfis; vazio = termoPesquisa() ? 'Nenhum perfil encontrado.' : 'Por agora não há sugestões. Experimente pesquisar um nome, setor ou cidade.'; }
 
@@ -458,7 +458,7 @@ async function alternarSeguir(id, btn){
     seguindo.delete(id);
     perfisSeguindo = perfisSeguindo.filter(p => p.id !== id);
     if (contagens.has(id)) contagens.set(id, Math.max(0, contagens.get(id) - 1));
-    toast(FC.t('Deixaste de seguir') + ' ' + nome);
+    toast(FC.t('Deixou de seguir') + ' ' + nome); FC.toque('leve');
   } else {
     btn.disabled = true;
     const voltar = seguidores.has(id);
@@ -467,7 +467,7 @@ async function alternarSeguir(id, btn){
     seguindo.add(id);
     if (u && !perfisSeguindo.some(p => p.id === id)) perfisSeguindo.unshift(u);
     if (!error && contagens.has(id)) contagens.set(id, contagens.get(id) + 1);
-    toast((voltar ? FC.t('Agora seguem-se um ao outro:') : FC.t('Agora segues')) + ' ' + nome);
+    toast((voltar ? FC.t('Agora seguem-se um ao outro:') : FC.t('Agora segue')) + ' ' + nome); FC.toque('sucesso');
   }
   atualizarBadges();
   render();

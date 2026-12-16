@@ -17,6 +17,7 @@ public struct CapacitorView: UIViewControllerRepresentable {
 ///   onde o gesto de deslizar é usado pela própria página)
 class FeiraBridgeViewController: CAPBridgeViewController {
     private var observadorUrl: NSKeyValueObservation?
+    private var observadorAtalho: NSObjectProtocol?
     private let atualizar = UIRefreshControl()
     private let semAtualizar = ["mensagen", "videos", "live", "admin", "pagar", "mensalidade"]
 
@@ -29,6 +30,15 @@ class FeiraBridgeViewController: CAPBridgeViewController {
         atualizar.tintColor = UIColor(red: 243 / 255, green: 198 / 255, blue: 78 / 255, alpha: 1)
         atualizar.addTarget(self, action: #selector(recarregar), for: .valueChanged)
         web.scrollView.refreshControl = atualizar
+
+        // atalhos do ícone da app (ver SceneDelegate.swift): abrir a página escolhida
+        observadorAtalho = NotificationCenter.default.addObserver(forName: AtalhosApp.abrir, object: nil, queue: .main) { [weak self] nota in
+            if let url = nota.object as? URL { self?.webView?.load(URLRequest(url: url)) }
+        }
+        if let url = AtalhosApp.pendente {
+            AtalhosApp.pendente = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in self?.webView?.load(URLRequest(url: url)) }
+        }
 
         observadorUrl = web.observe(\.url, options: [.new]) { [weak self] web, _ in
             guard let self = self else { return }
@@ -48,5 +58,8 @@ class FeiraBridgeViewController: CAPBridgeViewController {
         }
     }
 
-    deinit { observadorUrl?.invalidate() }
+    deinit {
+        observadorUrl?.invalidate()
+        if let o = observadorAtalho { NotificationCenter.default.removeObserver(o) }
+    }
 }

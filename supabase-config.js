@@ -94,6 +94,56 @@ if (FC.naApp()) {
   css.textContent = '.fc-app a[href*="mensalidade.html"],.fc-app a[href*="pagar.html"],.fc-app a[href*="recibo.html"],.fc-app [data-pagar],.fc-app .so-site,.fc-app-ios .sem-ios{display:none!important}';
   document.head.appendChild(css);
 }
+// iPhone (Safari e app): campos com letra menor que 16 px fazem o ecrã aumentar sozinho ao tocar
+// e ficar ampliado; com 16 px isso não acontece (o aspeto quase não muda)
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '@supports (-webkit-touch-callout: none){input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:max(16px,1em)!important}}';
+  document.head.appendChild(st);
+})();
+
+// toque discreto (vibração curta) ao reagir, enviar, publicar e seguir — só nas apps
+FC.toque = function (tipo) {
+  try {
+    const H = FC.plugin && FC.plugin('Haptics');
+    if (H) {
+      if (tipo === 'sucesso') H.notification({ type: 'SUCCESS' });
+      else if (tipo === 'erro') H.notification({ type: 'ERROR' });
+      else H.impact({ style: tipo === 'medio' ? 'MEDIUM' : 'LIGHT' });
+      return;
+    }
+    if (FC.naApp() && navigator.vibrate) navigator.vibrate(tipo === 'sucesso' ? [12, 40, 12] : 10);
+  } catch (e) {}
+};
+
+// sem internet: aviso fixo e calmo; quando a ligação volta, o que tinha falhado tenta outra vez sozinho
+(function () {
+  let faixa = null;
+  function mostrar(online) {
+    if (!document.body) return;
+    if (!faixa) {
+      faixa = document.createElement('div');
+      faixa.setAttribute('role', 'status');
+      faixa.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:99999;' +
+        'max-width:92vw;padding:10px 16px;border-radius:999px;font:600 14px/1.3 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:opacity .3s';
+      document.body.appendChild(faixa);
+    }
+    if (online) {
+      faixa.style.background = '#14532d'; faixa.style.color = '#dcfce7';
+      faixa.textContent = '✓ ' + FC.t('A ligação voltou');
+      setTimeout(() => { if (navigator.onLine && faixa) { faixa.style.opacity = '0'; setTimeout(() => { if (faixa && navigator.onLine) { faixa.remove(); faixa = null; } }, 350); } }, 2200);
+      // botões "Tentar outra vez" que estejam no ecrã
+      document.querySelectorAll('.btn-tentar').forEach(b => { if (b.offsetParent !== null && !b.disabled) b.click(); });
+    } else {
+      faixa.style.opacity = '1'; faixa.style.background = '#1f2937'; faixa.style.color = '#f9fafb';
+      faixa.textContent = '📶 ' + FC.t('Sem internet. Pode continuar a ver o que já abriu; o resto atualiza quando a ligação voltar.');
+    }
+  }
+  window.addEventListener('offline', () => mostrar(false));
+  window.addEventListener('online', () => mostrar(true));
+  if (navigator.onLine === false) document.addEventListener('DOMContentLoaded', () => mostrar(false));
+})();
+
 // mensagem neutra para a app quando a conta de empresa não pode publicar (sem falar de pagamentos)
 FC.TXT_INDISPONIVEL_APP = 'Esta função não está disponível para a sua conta de empresa neste momento.';
 FC.txtSemMensalidade = function (textoSite) {

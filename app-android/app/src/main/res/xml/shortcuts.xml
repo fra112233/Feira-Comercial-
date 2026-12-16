@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Atalhos: tocar e manter o ícone da Feira Comercial no ecrã do telemóvel.
+     Abrem páginas da própria app (modo app: ?fc_app=android). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="mensagens" android:enabled="true" android:icon="@drawable/atalho_mensagens"
+        android:shortcutShortLabel="@string/atalhoMensagens" android:shortcutLongLabel="@string/atalhoMensagens">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.feiracomercial.app"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://www.feira-comercial.com/mensagen.html?fc_app=android" />
+    </shortcut>
+    <shortcut android:shortcutId="produtos" android:enabled="true" android:icon="@drawable/atalho_produtos"
+        android:shortcutShortLabel="@string/atalhoProdutos" android:shortcutLongLabel="@string/atalhoProdutos">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.feiracomercial.app"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://www.feira-comercial.com/produtos.html?fc_app=android" />
+    </shortcut>
+    <shortcut android:shortcutId="verificar" android:enabled="true" android:icon="@drawable/atalho_verificar"
+        android:shortcutShortLabel="@string/atalhoVerificar" android:shortcutLongLabel="@string/atalhoVerificar">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.feiracomercial.app"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://www.feira-comercial.com/verificar-numero.html?fc_app=android" />
+    </shortcut>
+</shortcuts>

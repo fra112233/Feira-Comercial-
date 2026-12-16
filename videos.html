@@ -238,7 +238,7 @@ async function carregarMais(primeiroId) {
 function desenharVazio() {
   document.getElementById('feed').innerHTML = `
     <div class="vazio"><i class="fas fa-clapperboard"></i>
-      <b style="color:#fff;font-size:18px;">${separador === 'seguir' ? 'Ainda não há vídeos de quem segues' : 'Ainda não há vídeos'}</b>
+      <b style="color:#fff;font-size:18px;">${separador === 'seguir' ? 'Ainda não há vídeos de quem segue' : 'Ainda não há vídeos'}</b>
       <span>${separador === 'seguir' ? 'Siga pessoas e empresas em Amigos, ou veja "Para si".' : 'Seja o primeiro a mostrar o seu negócio em vídeo!'}</span>
       <button class="btn-ouro" onclick="abrirPublicar()"><i class="fas fa-plus"></i> Publicar vídeo</button></div>`;
 }
@@ -435,7 +435,7 @@ async function seguir(uid, btn) {
     const v = videos.find(x => x.id === Number(s.dataset.id));
     if (v && v.user_id === uid) { const b = s.querySelector('.seguir'); if (b) b.remove(); }
   });
-  toast('Agora segues esta conta');
+  toast('Agora segue esta conta'); FC.toque('sucesso');
 }
 
 async function partilhar(id) {

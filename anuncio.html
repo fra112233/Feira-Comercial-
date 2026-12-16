@@ -384,7 +384,7 @@ function render() {
   const feed = document.getElementById('feedContainer');
   if (!anuncios.length) {
     feed.innerHTML = `<div class="vazio"><i class="fas fa-bullhorn"></i>
-      ${tipoAtual === 'meus' ? 'Ainda não publicaste anúncios.' : 'Ainda não há anúncios aqui.'}
+      ${tipoAtual === 'meus' ? 'Ainda não publicou anúncios.' : 'Ainda não há anúncios aqui.'}
       ${souEmpresa ? '<br><small>Publique o primeiro no botão «Publicar anúncio», lá em cima.</small>' : ''}</div>`;
     return;
   }
