@@ -203,7 +203,7 @@ function mostrar(r) {
       '<th style="width:9%">No.<i>A</i></th><th>Descrição<i>(1)</i></th><th style="width:10%">Qtd<i>(2)</i></th>' +
       '<th style="width:17%">Preço unitário<i>(3)</i></th><th style="width:17%">Valor (MZN)<i>(4)=(2)×(3)</i></th>' +
     '</tr></thead><tbody>' +
-      '<tr><td class="c">1</td><td>Mensalidade Feira Comercial — conta de empresa (publicações, anúncios e Live)</td>' +
+      '<tr><td class="c">1</td><td>Mensalidade Feira Comercial: conta de empresa (publicações, anúncios e Live)</td>' +
       '<td class="c">' + String(meses).padStart(2, '0') + '</td><td class="n">' + mt(unit) + '</td><td class="n">' + mt(base) + '</td></tr>' +
       vazias +
     '</tbody></table>' +
@@ -212,7 +212,7 @@ function mostrar(r) {
         linhaCampo('Método:', '', METODO[r.metodo] || r.metodo) +
         linhaCampo('Referência:', '', r.referencia) +
         linhaCampo('Recebido em:', '', data(r.confirmado_em)) +
-        (r.metodo === 'banco' && e.banco_nome ? linhaCampo('Banco:', '', e.banco_nome + (e.banco_titular ? ' — ' + e.banco_titular : '')) : '') +
+        (r.metodo === 'banco' && e.banco_nome ? linhaCampo('Banco:', '', e.banco_nome + (e.banco_titular ? ' · ' + e.banco_titular : '')) : '') +
         '<span class="selo">PAGO</span>' +
       '</div>' +
       '<div class="totais">' +
@@ -231,7 +231,7 @@ function mostrar(r) {
       (r.assinatura && /^data:image\/png;base64,/.test(r.assinatura) ? '<img class="assinatura" src="' + r.assinatura + '" alt="Assinatura">' : '') +
       carimbo(e) +
       esc(e.recibo_nome || 'Feira Comercial') + '<i>(Assinatura autorizada)</i></div></div>' +
-    '<div class="rodape">Documento processado por computador · ' + numero + ' · Feira Comercial — www.feira-comercial.com</div>' +
+    '<div class="rodape">Documento processado por computador · ' + numero + ' · Feira Comercial · www.feira-comercial.com</div>' +
   '</div></div>';
   ajustar();
 }

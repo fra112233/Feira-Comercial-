@@ -226,7 +226,7 @@ async function carregarReacoes() {
   if (error) { caixa.innerHTML = '<p class="vazio">Não foi possível carregar as reações. Tente outra vez mais tarde.</p>'; console.warn(error.message); return; }
   const v = (data || []).filter(l => l.post);
   if (!v.length) {
-    caixa.innerHTML = '<p class="vazio">Ainda sem reações neste período. Publique fotos reais dos produtos, com o preço — são as publicações que mais recebem gostos.</p>';
+    caixa.innerHTML = '<p class="vazio">Ainda sem reações neste período. Publique fotos reais dos produtos, com o preço: são as publicações que mais recebem gostos.</p>';
     return;
   }
   // 1) por reação

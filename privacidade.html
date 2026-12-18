@@ -305,7 +305,7 @@ $('btnDados').onclick = async () => {
     $('relPdf').onclick = () => window.print();
     $('relFicheiro').onclick = () => {
       const estilo = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
-      const doc = '<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Os meus dados — Feira Comercial</title><style>' +
+      const doc = '<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Os meus dados | Feira Comercial</title><style>' +
         estilo + ' body{background:#f4f4f5;margin:0} #relatorio{display:block;position:static}</style></head><body><div id="relatorio"><div id="relDoc">' + relatorioHtml + '</div></div></body></html>';
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));

@@ -86,6 +86,8 @@ window.FCP = (function () {
     pais.addEventListener('change', trocar);
     trocar();
   }
+  // o país conta como filtro só se foi a pessoa a escolhê-lo
+  function paisEscolhido(sel) { return !!(sel && sel.value && sel.dataset.auto !== '1'); }
   function lerRegiao(pais, prov, reg) { return (ehMZ(pais.value) ? prov.value : reg.value.trim()) || null; }
 
   // filtros "País" + "Província / Região" (Amigos, Produtos, Lojas, Anúncios)
@@ -97,7 +99,8 @@ window.FCP = (function () {
       const r = await supabaseClient.rpc('locais_perfis', { p_empresas: !!empresas });
       if (!r.error && Array.isArray(r.data)) dados = r.data;
     } catch (e) {}
-    if (!dados.length) dados = [{ pais: 'MZ', n: 0, regioes: [] }];
+    // ainda ninguém com conta pública (ex.: Lojas sem lojas): o filtro de país não serve para nada
+    selPais.style.display = dados.length || inicial.pais ? '' : 'none';
     const contas = {}; dados.forEach(d => { contas[d.pais] = d.n; });
     if (inicial.pais && !contas[inicial.pais]) contas[inicial.pais] = 0;
     selPais.innerHTML = opcoesPaises(inicial.pais || '', 'Todos os países', Object.keys(contas), contas);
@@ -115,8 +118,9 @@ window.FCP = (function () {
     };
     encherProv(inicial.prov);
     // só um país com contas: escolhe-o logo (as províncias ficam à mão, como antes)
-    if (!inicial.pais && Object.keys(contas).length === 1) { selPais.value = Object.keys(contas)[0]; encherProv(inicial.prov); }
-    selPais.addEventListener('change', () => { encherProv(''); aoMudar && aoMudar(); });
+    // (escolhido por nós, não pela pessoa: "Nenhuma loja encontrada com esta pesquisa" não se aplica)
+    if (!inicial.pais && Object.keys(contas).length === 1) { selPais.value = Object.keys(contas)[0]; selPais.dataset.auto = '1'; encherProv(inicial.prov); }
+    selPais.addEventListener('change', () => { delete selPais.dataset.auto; encherProv(''); aoMudar && aoMudar(); });
   }
 
   function opcoes(lista, atual, vazio) {
@@ -237,7 +241,7 @@ window.FCP = (function () {
     });
   }
 
-  return { PROVINCIAS, PAISES, nomePais, opcoesPaises, paisDoAparelho, ehMZ, meuPais, local, ligarLocal, lerRegiao, filtrosLocal,
+  return { PROVINCIAS, PAISES, nomePais, opcoesPaises, paisDoAparelho, ehMZ, meuPais, local, ligarLocal, lerRegiao, filtrosLocal, paisEscolhido,
            SETORES, GENEROS, DIAS, esc, opcoes, horarioPadrao, camposHorario, alternarDia,
            lerHorario, estadoAgora, horarioEmLinhas, numeroWhatsApp, linkSite, mapaEmbed, linkComoChegar,
            obterLocalizacao };

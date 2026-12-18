@@ -72,7 +72,7 @@ h1.tit { font-size: 26px; margin: 22px 0 6px; }
   <button class="btn btn-sec" id="mais" type="button">Ver mais lojas</button>
 
   <div class="cta" id="cta">
-    <p>Para falar com uma loja, seguir as suas ofertas ou abrir a sua própria loja, crie a sua conta grátis — leva 1 minuto.</p>
+    <p>Para falar com uma loja, seguir as suas ofertas ou abrir a sua própria loja, crie a sua conta grátis. Leva 1 minuto.</p>
     <a class="btn" href="Formulario.html"><i class="fas fa-user-plus"></i> Criar conta grátis</a>
   </div>
 </main>
@@ -119,7 +119,7 @@ h1.tit { font-size: 26px; margin: 22px 0 6px; }
     $('lista').insertAdjacentHTML('beforeend', lojas.map(cartao).join(''));
     const vazio = !$('lista').children.length;
     $('estado').style.display = vazio ? '' : 'none';
-    if (vazio) $('estado').textContent = ($('q').value.trim() || $('pais').value || $('prov').value)
+    if (vazio) $('estado').textContent = ($('q').value.trim() || FCP.paisEscolhido($('pais')) || $('prov').value)
       ? FC.t('Nenhuma loja encontrada com esta pesquisa.')
       : FC.t('Ainda não há lojas públicas. Seja a primeira: crie a sua conta de empresa.');
     $('mais').style.display = lojas.length === POR_PAGINA ? 'block' : 'none';

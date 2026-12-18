@@ -231,7 +231,7 @@ body.com-grupos #toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
         .cx-esc{display:flex;gap:8px;padding:10px;border-top:1px solid var(--linha)}
         .cx-esc textarea{flex:1;min-height:44px;max-height:140px;resize:vertical;border-radius:12px;border:1px solid var(--linha);background:var(--campo);color:var(--texto);font:inherit;padding:10px 12px}
       </style>
-      <p class="cx-info"><i class="fas fa-circle-info"></i> Aqui lê e responde às conversas da conta oficial <b>Equipa Feira Comercial</b> — sem trocar de conta. As respostas saem em nome da Equipa, com o selo oficial.</p>
+      <p class="cx-info"><i class="fas fa-circle-info"></i> Aqui lê e responde às conversas da conta oficial <b>Equipa Feira Comercial</b>, sem trocar de conta. As respostas saem em nome da Equipa, com o selo oficial.</p>
       <div class="cx-lista" id="cxLista"><p class="vazio">A carregar…</p></div>
       <div class="cx-conv" id="cxConv">
         <div class="cx-cab"><button type="button" onclick="fecharConversaEquipa()" aria-label="Voltar"><i class="fas fa-arrow-left"></i></button><img id="cxFoto" alt=""><b id="cxNome"></b><a id="cxPerfil" class="btn btn-sec" style="padding:7px 12px;font-size:13px" href="#">Perfil</a></div>
@@ -249,7 +249,7 @@ body.com-grupos #toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
         <button type="button" class="sel" data-n="7">Últimos 7 dias</button>
         <button type="button" data-n="30">Últimos 30 dias</button>
       </div>
-      <p style="color:var(--sub);font-size:13.5px;margin:0 0 10px;line-height:1.5">Quem chegou há pouco. Uma mensagem pessoal sua faz a pessoa sentir-se bem recebida — o botão abre o chat com um texto pronto que pode mudar antes de enviar.</p>
+      <p style="color:var(--sub);font-size:13.5px;margin:0 0 10px;line-height:1.5">Quem chegou há pouco. Uma mensagem pessoal sua faz a pessoa sentir-se bem recebida. O botão abre o chat com um texto pronto que pode mudar antes de enviar.</p>
       <div class="lista" id="listaNovas"><p class="vazio">A carregar…</p></div>
     </section>
 
@@ -264,7 +264,7 @@ body.com-grupos #toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
     </section>
 
     <section id="aba-suspeitos" style="display:none">
-      <p style="color:var(--sub);font-size:13.5px;margin:0 0 10px;line-height:1.5">Contas com sinais de burla, da mais arriscada para a menos arriscada: conta nova a falar com muita gente, mensagens a pedir pagamento adiantado ou códigos, números de contas suspensas, denúncias e bloqueios. A nota é só uma ajuda — veja as conversas antes de suspender. As mensagens só se abrem com um motivo, que fica registado.</p>
+      <p style="color:var(--sub);font-size:13.5px;margin:0 0 10px;line-height:1.5">Contas com sinais de burla, da mais arriscada para a menos arriscada: conta nova a falar com muita gente, mensagens a pedir pagamento adiantado ou códigos, números de contas suspensas, denúncias e bloqueios. A nota é só uma ajuda: veja as conversas antes de suspender. As mensagens só se abrem com um motivo, que fica registado.</p>
       <div class="filtros" id="filtrosSusp">
         <button type="button" class="sel" data-d="7">Últimos 7 dias</button>
         <button type="button" data-d="30">Últimos 30 dias</button>
@@ -856,7 +856,7 @@ async function carregarVerif(silencioso) {
   $('listaVerif').innerHTML = verifs.map((v, i) => {
     const pend = v.estado === 'pendente';
     const par = v.parecer
-      ? '<div class="nota" style="margin-top:10px">' + (v.parecer === 'real' ? '✅ <b>Parece real</b>' : '⚠️ <b>Suspeito</b>') + ' — ' + esc(v.parecer_por_nome || 'Equipa') + ', ' + quando(v.parecer_em) + (v.parecer_nota ? '<br>“' + esc(v.parecer_nota) + '”' : '') + '</div>' : '';
+      ? '<div class="nota" style="margin-top:10px">' + (v.parecer === 'real' ? '✅ <b>Parece real</b>' : '⚠️ <b>Suspeito</b>') + ' · ' + esc(v.parecer_por_nome || 'Equipa') + ', ' + quando(v.parecer_em) + (v.parecer_nota ? '<br>“' + esc(v.parecer_nota) + '”' : '') + '</div>' : '';
     return '<article class="reg">' +
       '<div class="cab"><a class="quem" href="perfil.html?id=' + esc(v.empresa_id) + '" style="color:inherit"><img src="' + esc(avatar({ avatar_url: v.avatar_url, full_name: v.nome })) + '" alt=""><div style="min-width:0"><b>' + esc(v.nome || 'Sem nome') + '</b>' +
         '<small>' + esc([v.city, v.province].filter(Boolean).join(', ') || 'sem local') + '</small></div></a>' +
@@ -868,7 +868,7 @@ async function carregarVerif(silencioso) {
         '<div><span>Publicações</span><b>' + v.n_pubs + '</b></div>' +
       '</div>' +
       (v.lat != null ? '<div class="nota" style="margin-top:10px">📍 <b>Onde a foto da loja foi tirada:</b> ' + esc(v.endereco || 'sem morada') +
-        ' <small style="color:var(--sub)">(±' + esc(v.precisao) + ' m)</small> — <a href="https://www.google.com/maps?q=' + encodeURIComponent(v.lat + ',' + v.lng) + '" target="_blank" rel="noopener">Ver no mapa</a>' +
+        ' <small style="color:var(--sub)">(±' + esc(v.precisao) + ' m)</small> · <a href="https://www.google.com/maps?q=' + encodeURIComponent(v.lat + ',' + v.lng) + '" target="_blank" rel="noopener">Ver no mapa</a>' +
         (v.precisao > 500 ? '<br>⚠️ GPS pouco preciso: confirme a morada na chamada.' : '') + '</div>'
         : (pend ? '<div class="nota" style="margin-top:10px">📍 Pedido antigo, sem localização.</div>' : '')) +
       (pend ? '<div style="display:flex;gap:12px;margin-top:12px">' + mini(v.documento, 'Documento') + mini(v.foto, 'Loja') + '</div>' : '') +
@@ -1069,7 +1069,7 @@ async function verConversas(id, prefixo) {
     '<div style="text-align:right"><button type="button" class="btn btn-sec" style="padding:6px 10px;font-size:12.5px" onclick="abrirConversa(\'' + id + '\', \'' + o.outro + '\')"><i class="fas fa-eye"></i> Abrir</button></div></div>').join('');
 }
 async function abrirConversa(a, b) {
-  const motivo = prompt('Motivo para abrir esta conversa (fica registado).\nEx.: "Denúncia de 13/10 — disputa de pagamento".', 'Denúncia: ');
+  const motivo = prompt('Motivo para abrir esta conversa (fica registado).\nEx.: "Denúncia de 13/10, disputa de pagamento".', 'Denúncia: ');
   if (motivo === null) return;
   const { data, error } = await supabaseClient.rpc('admin_conversa', { p_a: a, p_b: b, p_motivo: motivo });
   if (error) { toast('Erro: ' + esc(FC.traduzirErro(error))); return; }
@@ -1333,8 +1333,8 @@ function desenharMensalidades() {
         '<div><span>Contacto</span><b>' + (tel ? esc(tel) : '—') + '</b></div>' +
         '<div><span>Responsável</span><b>' + esc(m.responsavel_nome || 'Ninguém') + '</b></div>' +
       '</div>' +
-      (m.pagamento_pendente ? '<div class="nota"><i class="fas fa-hourglass-half"></i> Já enviou um pagamento — confirme-o em Pagamentos antes de cobrar.</div>' : '') +
-      (m.ultima_nota ? '<div class="nota"><i class="fas fa-note-sticky"></i> ' + esc(m.ultima_nota) + ' — ' + esc(m.contactado_por || 'equipa') + ', ' + quando(m.ultimo_contacto) + '</div>' : '') +
+      (m.pagamento_pendente ? '<div class="nota"><i class="fas fa-hourglass-half"></i> Já enviou um pagamento: confirme-o em Pagamentos antes de cobrar.</div>' : '') +
+      (m.ultima_nota ? '<div class="nota"><i class="fas fa-note-sticky"></i> ' + esc(m.ultima_nota) + ' · ' + esc(m.contactado_por || 'equipa') + ', ' + quando(m.ultimo_contacto) + '</div>' : '') +
       '<div class="conta-acoes">' +
         '<button type="button" class="btn btn-ok" onclick="cobrarPorMensagem(\'' + m.id + '\')"><i class="fas fa-comment-dollar"></i> Mensagem</button>' +
         (tel ? '<button type="button" class="btn btn-sec" onclick="cobrarPorWhatsApp(\'' + m.id + '\')"><i class="fab fa-whatsapp"></i> WhatsApp</button>' +

@@ -39,7 +39,7 @@
     [/^Reenviar em (\d+) ?s$/, 'Resend in $1 s'],
     [/^Membro desde (.+)$/, 'Member since $1'],
     [/^Ver perfil de (.+)$/, 'View profile of $1'],
-    [/^Para falar com (.+), encomendar ou segui-la, crie a sua conta grátis na Feira Comercial — leva 1 minuto\.$/, function (m, a) { return 'To talk to ' + (a === 'esta empresa' ? 'this business' : a) + ', order or follow it, create your free Feira Comercial account — it takes 1 minute.'; }],
+    [/^Para falar com (.+), encomendar ou segui-la, crie a sua conta grátis na Feira Comercial\. Leva 1 minuto\.$/, function (m, a) { return 'To talk to ' + (a === 'esta empresa' ? 'this business' : a) + ', order or follow it, create your free Feira Comercial account. It takes 1 minute.'; }],
     [/^(\d+)\+? produtos?$/, function (m, n) { return m.replace(/produtos?$/, n === '1' ? 'product' : 'products'); }],
     [/^(\d+) de (\d+)$/, '$1 of $2'],
     [/^Seguir 3 empresas \((\d)\/3\)$/, 'Follow 3 businesses ($1/3)'],

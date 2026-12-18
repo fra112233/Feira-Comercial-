@@ -125,7 +125,7 @@ async function procurar(novo) {
   $('grelha').insertAdjacentHTML('beforeend', lista.map(cartao).join(''));
   const total = $('grelha').children.length;
   $('res').textContent = total ? (total + (lista.length === POR_PAGINA ? '+' : '') + (total === 1 ? ' produto' : ' produtos')) : '';
-  const comFiltros = $('q').value.trim() || $('pais').value || $('prov').value || $('min').value || $('max').value;
+  const comFiltros = $('q').value.trim() || FCP.paisEscolhido($('pais')) || $('prov').value || $('min').value || $('max').value;
   if (!total) $('grelha').innerHTML = '<p class="vazio" style="grid-column:1/-1">' + (comFiltros
     ? FC.t('Nenhum produto encontrado. Experimente outra palavra ou tire os filtros.')
     : FC.t('Ainda não há produtos. Quando as empresas adicionarem produtos com preço, aparecem aqui.')) + '</p>';
