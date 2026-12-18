@@ -1419,10 +1419,54 @@ FC._impressaoAparelho = async function () {
     return [...new Uint8Array(h)].map(v => v.toString(16).padStart(2, '0')).join('').slice(0, 32);
   } catch (e) { return null; }
 };
+/* Europa (UE/EEE, Reino Unido e Suíça): a regra europeia dos "cookies" (ePrivacy, art. 5(3)) pede
+   consentimento antes de guardar o código no aparelho e de ler as suas características. Fora da
+   Europa a proteção anti-burla funciona como antes. A escolha fica neste aparelho e muda-se em
+   Privacidade e segurança. */
+FC.PAISES_EUROPA = ('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH').split(' ');
+FC.naEuropa = function () {
+  const c = (FC.me && FC.me.country) || '';
+  if (c) return FC.PAISES_EUROPA.indexOf(c) > -1;
+  try {
+    const fuso = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    return /^(Europe|Atlantic\/(Madeira|Azores|Canary|Reykjavik))/.test(fuso) && !/Moscow|Istanbul|Minsk|Kiev|Kyiv|Volgograd|Samara|Ulyanovsk|Kirov|Astrakhan|Saratov|Simferopol|Kaliningrad|Chisinau|Belgrade|Sarajevo|Skopje|Podgorica|Tirane/.test(fuso);
+  } catch (e) { return false; }
+};
+FC.consentimentoAparelho = function () { try { return localStorage.getItem('fc_consent_aparelho'); } catch (e) { return null; } };
+FC.definirConsentimentoAparelho = function (sim) {
+  try { localStorage.setItem('fc_consent_aparelho', sim ? 'sim' : 'nao'); } catch (e) {}
+  if (!sim) {   // recusou: apaga o código guardado neste aparelho
+    try { localStorage.removeItem('fc_ap'); } catch (e) {}
+    try { document.cookie = 'fc_ap=; max-age=0; path=/'; } catch (e) {}
+  }
+};
+FC.pedirConsentimentoAparelho = function (uid) {
+  if (document.getElementById('fc-consent')) return;
+  const t = s => FC.t(s);
+  const d = document.createElement('div');
+  d.id = 'fc-consent'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-live', 'polite');
+  d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99990;max-width:520px;margin:0 auto;background:#18191a;color:#f5f5f5;border:1px solid rgba(243,198,78,.5);border-radius:16px;padding:16px;font:14px/1.5 Inter,system-ui,sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.45)';
+  d.innerHTML = '<b style="display:block;font-size:15px;margin-bottom:6px">🛡️ ' + t('Proteção contra burlas neste aparelho') + '</b>' +
+    '<span>' + t('Para travar burlas e contas falsas, a Feira Comercial pode guardar um código neste aparelho e um resumo das suas características (tipo de ecrã, idioma, fuso horário). Não guarda fotos, contactos nem localização.') + '</span> ' +
+    '<a href="politicas.html#privacidade" style="color:#f3c64e">' + t('Saber mais') + '</a>' +
+    '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">' +
+    '<button type="button" data-sim style="flex:1;min-width:120px;padding:10px 14px;border:none;border-radius:10px;background:linear-gradient(135deg,#f3c64e,#d9a52e);color:#111;font:700 14px inherit;font-family:inherit;cursor:pointer">' + t('Aceitar') + '</button>' +
+    '<button type="button" data-nao style="flex:1;min-width:120px;padding:10px 14px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:none;color:inherit;font:600 14px inherit;font-family:inherit;cursor:pointer">' + t('Recusar') + '</button></div>';
+  d.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const sim = b.hasAttribute('data-sim');
+    FC.definirConsentimentoAparelho(sim);
+    d.remove();
+    if (sim && uid) FC.registarAparelho(uid);
+  };
+  document.body.appendChild(d);
+};
 FC.registarAparelho = async function (uid) {
   try {
     if (!uid || !window.crypto || !crypto.getRandomValues) return;
     if (navigator.webdriver) return;      // navegador automático (a verificação diária do site): não é um aparelho de verdade
+    // Europa: só com consentimento (ver FC.naEuropa)
+    if (FC.naEuropa() && FC.consentimentoAparelho() !== 'sim') { if (!FC.consentimentoAparelho()) FC.pedirConsentimentoAparelho(uid); return; }
     const chave = 'fc_ap_quando_' + uid;
     let ultimo = 0;
     try { ultimo = Number(localStorage.getItem(chave) || 0); } catch (e) {}
