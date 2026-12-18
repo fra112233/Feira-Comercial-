@@ -135,7 +135,7 @@ window.FCX = (function () {
       '<div class="fcx-campo"><label>Foto</label><img class="fcx-foto-prev" id="fcxFotoPrev" src="' + (p.foto_url ? FC.u(p.foto_url) : 'data:,') + '" alt="" style="' + (p.foto_url ? '' : 'display:none') + '">' +
         '<input type="file" id="fcxFoto" accept="image/*"></div>' +
       '<div class="fcx-campo"><label for="fcxNome">Nome do produto</label><input id="fcxNome" maxlength="80" value="' + esc(p.nome || '') + '" placeholder="Ex.: Ténis Nike Air, tamanho 42"></div>' +
-      '<div class="fcx-campo"><label for="fcxPreco">Preço (MT) — deixe vazio para "sob consulta"</label><input id="fcxPreco" type="number" inputmode="numeric" min="0" step="1" value="' + (p.preco != null ? Math.round(p.preco) : '') + '"></div>' +
+      '<div class="fcx-campo"><label for="fcxPreco">Preço em MT (deixe vazio para "sob consulta")</label><input id="fcxPreco" type="number" inputmode="numeric" min="0" step="1" value="' + (p.preco != null ? Math.round(p.preco) : '') + '"></div>' +
       '<div class="fcx-campo"><label for="fcxDesc">Descrição (opcional)</label><textarea id="fcxDesc" rows="3" maxlength="500" placeholder="Tamanhos, cores, entrega…">' + esc(p.descricao || '') + '</textarea></div>' +
       '<button class="fcx-btn" type="button" id="fcxGuardar" style="width:100%;justify-content:center;padding:12px"><i class="fas fa-check"></i> Guardar</button>' +
       '</div></div>';

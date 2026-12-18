@@ -91,7 +91,7 @@ h2.sec { font-size: 18px; margin: 28px 0 12px; }
     <div class="partilhada" id="partilhada" style="display:none"></div>
 
     <div class="cta">
-      <p id="ctaTxt">Para falar com esta empresa, encomendar ou segui-la, crie a sua conta grátis na Feira Comercial — leva 1 minuto.</p>
+      <p id="ctaTxt">Para falar com esta empresa, encomendar ou segui-la, crie a sua conta grátis na Feira Comercial. Leva 1 minuto.</p>
       <a class="btn" id="btnCriar" href="Formulario.html"><i class="fas fa-user-plus"></i> Criar conta grátis</a>
       <a class="btn btn-sec" id="btnEntrar" href="Portal.html"><i class="fas fa-right-to-bracket"></i> Já tenho conta</a>
     </div>
@@ -139,13 +139,13 @@ h2.sec { font-size: 18px; margin: 28px 0 12px; }
 
   document.title = (m.nome || 'Montra') + ' | Feira Comercial';
   const desc = document.querySelector('meta[name=description]');
-  if (desc) desc.content = (m.nome || '') + (m.setor ? ' · ' + m.setor : '') + (m.cidade ? ' · ' + m.cidade : '') + ' — montra na Feira Comercial.';
+  if (desc) desc.content = (m.nome || '') + (m.setor ? ' · ' + m.setor : '') + (m.cidade ? ' · ' + m.cidade : '') + '. Montra na Feira Comercial.';
 
   $('logo').src = (FC.u && FC.u(m.logo)) ? m.logo : ('https://ui-avatars.com/api/?name=' + encodeURIComponent(m.nome || 'E') + '&background=random&color=fff&size=192');
   $('nome').textContent = m.nome || 'Empresa';
   $('nome').setAttribute('data-selo', m.id);
   $('setor').textContent = m.setor ? FC.tLista(m.setor) : '';
-  $('ctaTxt').textContent = 'Para falar com ' + (m.nome || 'esta empresa') + ', encomendar ou segui-la, crie a sua conta grátis na Feira Comercial — leva 1 minuto.';
+  $('ctaTxt').textContent = 'Para falar com ' + (m.nome || 'esta empresa') + ', encomendar ou segui-la, crie a sua conta grátis na Feira Comercial. Leva 1 minuto.';
 
   const meta = [];
   if (m.cidade || m.provincia || (m.pais && m.pais !== 'MZ')) meta.push('<span><i class="fas fa-location-dot"></i>' + esc(FCP.local(m)) + '</span>');

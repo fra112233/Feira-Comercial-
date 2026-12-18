@@ -235,7 +235,7 @@
             <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
             <div id="strength-label"></div>
             <button type="button" class="gen-btn" onclick="gerarSenha()">✨ Gerar palavra-passe forte (copiar)</button>
-            <small class="hint">Letras e números. Sem símbolos obrigatórios — escolha algo que consiga memorizar.</small>
+            <small class="hint">Letras e números. Não são precisos símbolos: escolha algo que consiga memorizar.</small>
         </div>
 
         <!-- Confirmar -->
@@ -476,7 +476,7 @@
 
         if (v.length < MIN_PW) {
             fill.classList.add('weak');
-            label.textContent = 'Muito curta — use pelo menos ' + MIN_PW + ' caracteres';
+            label.textContent = 'Muito curta. Use pelo menos ' + MIN_PW + ' caracteres';
             label.style.color = 'var(--error)';
             pwEl.classList.add('invalid'); pwEl.classList.remove('valid');
             return false;

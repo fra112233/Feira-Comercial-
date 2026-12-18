@@ -518,7 +518,7 @@ FC._notifTextos = {
   numero_no_perfil: '🚫 número da lista de burlas num perfil:',
   mesmo_aparelho: '📱 usa o mesmo aparelho de uma conta suspensa:',
   cobranca: 'foi-lhe atribuída para cobrar a mensalidade 💰',
-  gosto: 'gostou da sua publicação', gosto_retirado: 'retirou a reação da sua publicação', candidatura: 'candidatou-se à sua vaga 📥', anuncio_revisao: '— o seu anúncio foi escondido para revisão 🔍', comentario: 'comentou a sua publicação', resposta: 'respondeu ao seu comentário',
+  gosto: 'gostou da sua publicação', gosto_retirado: 'retirou a reação da sua publicação', candidatura: 'candidatou-se à sua vaga 📥', anuncio_revisao: '· o seu anúncio foi escondido para revisão 🔍', comentario: 'comentou a sua publicação', resposta: 'respondeu ao seu comentário',
   seguir: 'começou a segui-lo', publicacao: 'fez uma publicação nova', video: 'publicou um vídeo novo',
   gosto_video: 'gostou do seu vídeo', gosto_story: 'gostou do seu story ❤️', comentario_video: 'comentou o seu vídeo', live: 'está em direto agora 🔴',
   avaliacao: 'avaliou a sua empresa', resposta_avaliacao: 'respondeu à sua avaliação',
@@ -526,9 +526,9 @@ FC._notifTextos = {
   marco_publicacao: '🎉 Parabéns! A sua primeira publicação está no ar.',
   marco_seguidor: '🎉 Parabéns! Tem o seu primeiro seguidor.',
   marco_mensagem: '💬 Recebeu a sua primeira mensagem. Responda depressa!',
-  gratis_fim: '— os seus dias grátis acabaram ⏰', mensalidade_fim: '— a sua mensalidade terminou ⏰',
+  gratis_fim: '· os seus dias grátis acabaram ⏰', mensalidade_fim: '· a sua mensalidade terminou ⏰',
   oferta_guardado: 'pôs em oferta algo que guardou ⚡', oferta_loja: 'fez uma oferta para si ⚡',
-  resumo_semanal: '— o seu resumo da semana 📰', lojas_hoje: 'publicou hoje 🛍️'
+  resumo_semanal: '· o seu resumo da semana 📰', lojas_hoje: 'publicou hoje 🛍️'
 };
 FC._notifIcones = {
   gosto: 'fa-heart', gosto_retirado: 'fa-heart-crack', candidatura: 'fa-file-lines', anuncio_revisao: 'fa-eye-slash', gosto_video: 'fa-heart', gosto_story: 'fa-heart', comentario: 'fa-comment', comentario_video: 'fa-comment', resposta: 'fa-reply',

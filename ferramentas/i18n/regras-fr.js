@@ -27,7 +27,7 @@
     [/^Reenviar em (\d+) ?s$/, 'Renvoyer dans $1 s'],
     [/^Membro desde (.+)$/, 'Membre depuis $1'],
     [/^Ver perfil de (.+)$/, 'Voir le profil de $1'],
-    [/^Para falar com (.+), encomendar ou segui-la, crie a sua conta grátis na Feira Comercial — leva 1 minuto\.$/, function (m, a) { return 'Pour parler à ' + (a === 'esta empresa' ? 'cette entreprise' : a) + ', commander ou la suivre, créez votre compte gratuit sur Feira Comercial — cela prend 1 minute.'; }],
+    [/^Para falar com (.+), encomendar ou segui-la, crie a sua conta grátis na Feira Comercial\. Leva 1 minuto\.$/, function (m, a) { return 'Pour parler à ' + (a === 'esta empresa' ? 'cette entreprise' : a) + ', commander ou la suivre, créez votre compte gratuit sur Feira Comercial. Cela prend 1 minute.'; }],
     [/^(\d+)\+? produtos?$/, function (m, n) { return m.replace(/produtos?$/, n === '1' ? 'produit' : 'produits'); }],
     [/^(\d+) de (\d+)$/, '$1 sur $2'],
     [/^Seguir 3 empresas \((\d)\/3\)$/, 'Suivre 3 entreprises ($1/3)'],

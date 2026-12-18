@@ -143,7 +143,7 @@ ol.passos { margin: 14px 0 0 20px; display: grid; gap: 6px; color: #d4d4d8; }
         '<div class="campo" style="margin-top:0"><label for="meses">' + T('Quantos meses quer pagar?') + '</label>' +
           '<select id="meses">' + [1, 3, 6, 12].map(n => {
             const tot = FC.precoMeses(n, info.config || {}, info.precos), poupa = preco * n - tot;
-            return '<option value="' + n + '">' + n + ' ' + T(n === 1 ? 'mês' : 'meses') + ' — ' + mt(tot) + (poupa > 0 ? ' (' + T('poupa') + ' ' + mt(poupa) + ')' : '') + '</option>';
+            return '<option value="' + n + '">' + n + ' ' + T(n === 1 ? 'mês' : 'meses') + ': ' + mt(tot) + (poupa > 0 ? ' (' + T('poupa') + ' ' + mt(poupa) + ')' : '') + '</option>';
           }).join('') + '</select></div>' +
         '<div class="total"><span>' + T('Total a pagar') + '</span><b id="total"></b></div>' +
         (info.fundador && info.precos && Number(info.precos['1']) < preco

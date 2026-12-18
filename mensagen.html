@@ -696,7 +696,7 @@ function previewDe(m) {
 function applyMyIdentity() {
     const lbl = document.getElementById('myNameLabel');
     if (lbl) lbl.textContent = ME.name;
-    document.title = 'Mensagens — ' + ME.name;
+    document.title = 'Mensagens · ' + ME.name;
     const myBtn = document.getElementById('myAvatarBtn');
     if (myBtn) myBtn.innerHTML = avatarHtml(ME.avatar);
 }
@@ -902,7 +902,7 @@ async function carregarBloqueios() {
 
 function atualizarTitulo() {
     const n = [...conversas.values()].reduce((s, c) => s + (c.unread || 0), 0);
-    document.title = (n ? `(${n}) ` : '') + 'Mensagens — ' + ME.name;
+    document.title = (n ? `(${n}) ` : '') + 'Mensagens · ' + ME.name;
 }
 
 let pesquisaPerfis = [];
