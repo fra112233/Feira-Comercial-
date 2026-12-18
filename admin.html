@@ -73,6 +73,13 @@
 .resp textarea { min-height: 80px; resize: vertical; margin-top: 10px; }
 .resp .linha { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
 .resp select { width: auto; }
+.guia { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 16px 18px; margin-bottom: 12px; font-size: 14px; line-height: 1.55; }
+.guia h3 { margin: 0 0 8px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.guia p { margin: 6px 0; color: var(--sub); }
+.guia ol, .guia ul { margin: 6px 0; padding-left: 20px; } .guia li { margin: 4px 0; }
+.guia .nivel { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.guia .leve { background: rgba(250,204,21,.15); color: #fde047; } .guia .grave { background: rgba(251,146,60,.16); color: #fdba74; } .guia .mgrave { background: rgba(248,113,113,.18); color: #fca5a5; }
+.guia .modelo { background: var(--campo); border: 1px dashed var(--linha); border-radius: 10px; padding: 10px 12px; margin: 6px 0; font-size: 13.5px; }
 .vazio { color: var(--sub); font-size: 14px; padding: 18px; text-align: center; background: var(--cartao); border: 1px dashed var(--linha); border-radius: 16px; }
 #semAcesso, #conteudo { display: none; }
 /* Hoje + grupos */
@@ -140,6 +147,7 @@ body.com-grupos #toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
       <button type="button" data-aba="verificacoes"><i class="fas fa-crown"></i> Verificações <span class="cont" id="cVerif">0</span></button>
       <button type="button" data-aba="paradas"><i class="fas fa-store-slash"></i> Lojas paradas <span class="cont" id="cParadas">0</span></button>
       <button type="button" data-aba="contas"><i class="fas fa-users-gear"></i> Contas</button>
+      <button type="button" data-aba="sancoes"><i class="fas fa-scale-balanced"></i> Guia de sanções</button>
       <button type="button" data-aba="recibos"><i class="fas fa-receipt"></i> Dados dos recibos</button>
     </div>
 
@@ -298,6 +306,84 @@ body.com-grupos #toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
         <button type="button" data-fc="suspensa">Suspensas</button>
       </div>
       <div class="lista" id="listaContas"><p class="vazio">A carregar…</p></div>
+    </section>
+
+    <section id="aba-sancoes" style="display:none">
+      <p style="color:var(--sub);font-size:13.5px;margin:0 0 10px;line-height:1.5">Rascunho interno da Equipa (os utilizadores não veem esta página). As regras públicas estão na secção 3.2 dos <a href="politicas.html#infracoes" style="color:var(--ouro)">Termos</a>; aqui está como as aplicar, sempre da mesma maneira.</p>
+
+      <div class="guia">
+        <h3><i class="fas fa-list-check"></i> Antes de decidir</h3>
+        <ol>
+          <li><b>Ver as provas:</b> a denúncia, a publicação e o perfil. Se for preciso, abra as conversas em Contas → Conversas (o motivo fica registado).</li>
+          <li><b>Ver o histórico:</b> avisos e suspensões anteriores (Contas → Suspensas e Caixa da Equipa).</li>
+          <li><b>Confirmar que não é engano:</b> denúncia falsa, concorrente a prejudicar outra loja, mal-entendido.</li>
+          <li><b>Escolher o nível</b> pela tabela abaixo. Na dúvida entre dois níveis, escolha o mais leve, <b>exceto</b> quando há risco para outras pessoas (burla, menores, violência).</li>
+          <li><b>Escrever o motivo</b> que a pessoa vai ler: claro, educado, com a regra violada e o prazo para contestar. Use os modelos no fim.</li>
+        </ol>
+      </div>
+
+      <div class="guia">
+        <h3><span class="nivel leve">Leve</span> Aviso</h3>
+        <p><b>Exemplos:</b> publicação fora do tema, mensagens repetidas (spam), preço ou informação desatualizados, linguagem imprópria sem insultos.</p>
+        <ol>
+          <li>Esconda ou apague o conteúdo.</li>
+          <li>Envie um aviso pela conta da Equipa (modelo 1). <b>Não suspenda.</b></li>
+          <li>3 avisos em 90 dias: trate como <b>grave</b>.</li>
+        </ol>
+      </div>
+
+      <div class="guia">
+        <h3><span class="nivel grave">Grave</span> Suspensão temporária</h3>
+        <p><b>Exemplos:</b> insultos, assédio, ameaças, discriminação, informação falsa ou enganosa, perfil falso, publicidade enganosa, produto proibido, denúncias falsas de propósito, avisos repetidos.</p>
+        <ol>
+          <li>Apague o conteúdo.</li>
+          <li>Em Contas → <b>Suspender</b>, escolha <b>1</b> (primeira vez: 7 dias) ou <b>2</b> (já foi suspensa antes: 30 dias). O motivo já vem com as datas (modelo 2).</li>
+          <li>Terceira infração grave: <b>banimento</b> (nível muito grave).</li>
+          <li>Quando o prazo acaba, a conta aparece em Contas → Suspensas com <b>⏰ O prazo acabou</b>. Reative-a nesse dia. A suspensão não termina sozinha.</li>
+        </ol>
+      </div>
+
+      <div class="guia">
+        <h3><span class="nivel mgrave">Muito grave</span> Banimento definitivo</h3>
+        <p><b>Exemplos:</b> burla ou tentativa de burla, pedir códigos SMS, PIN ou palavras-passe, fingir ser a Feira Comercial ou outra empresa, armas, drogas ou outros produtos ilegais, abuso ou exploração de menores, violência, ataques informáticos, usar a conta de outra pessoa.</p>
+        <ol>
+          <li><b>Antes de suspender, guarde as provas:</b> capturas de ecrã da conversa, do perfil, dos números e dos comprovativos, com a data.</li>
+          <li>Em Contas → <b>Suspender</b>, escolha <b>3</b> (modelo 3).</li>
+          <li>Os números de telefone e M-Pesa da conta ficam proibidos sozinhos com a suspensão (Suspeitos → Números proibidos). Junte lá outros números que a pessoa tenha usado.</li>
+          <li>Se for loja verificada, retire a coroa.</li>
+          <li>Avise as vítimas quando o painel o propuser.</li>
+          <li><b>Crime</b> (burla, armas, drogas, violência): apresente queixa à PRM ou ao SERNIC com as provas. Se a pessoa estiver noutro país, às autoridades desse país.</li>
+          <li><b>Menores:</b> prioridade máxima. Não descarregue, não guarde e não reencaminhe as imagens. Bana logo, guarde só a ligação e os dados da conta, e contacte a PRM e a PGR no mesmo dia.</li>
+        </ol>
+      </div>
+
+      <div class="guia">
+        <h3><i class="fas fa-store"></i> Empresas</h3>
+        <ul>
+          <li>Com a suspensão, a loja sai de Lojas e Produtos e os anúncios deixam de aparecer.</li>
+          <li>Infração grave ou muito grave: retire também a coroa de loja verificada.</li>
+          <li>A mensalidade já paga <b>não é devolvida</b> quando a suspensão é por infração (Termos, 3.2).</li>
+        </ul>
+      </div>
+
+      <div class="guia">
+        <h3><i class="fas fa-scale-balanced"></i> Contestações</h3>
+        <ul>
+          <li>Chegam pelo livro de reclamações (Tarefas → Reclamações). A pessoa tem 30 dias.</li>
+          <li>Se possível, quem revê não deve ser quem decidiu.</li>
+          <li>Responda sempre, em 30 dias no máximo. Se a pessoa tiver razão, reative a conta e peça desculpa.</li>
+        </ul>
+      </div>
+
+      <div class="guia">
+        <h3><i class="fas fa-message"></i> Modelos de mensagem</h3>
+        <p><b>1. Aviso (leve)</b></p>
+        <div class="modelo">Olá. Removemos a sua publicação porque [motivo]. Isto é um aviso: se voltar a acontecer, a conta pode ser suspensa. As regras estão na secção 3.2 dos Termos da Feira Comercial.</div>
+        <p><b>2. Suspensão (grave)</b></p>
+        <div class="modelo">A sua conta está suspensa até [data] por: [motivo]. Infração grave (secção 3.2 dos Termos). Pode contestar pelo livro de reclamações até [data + 30 dias].</div>
+        <p><b>3. Banimento (muito grave)</b></p>
+        <div class="modelo">A sua conta foi banida de forma definitiva por: [motivo]. Infração muito grave (secção 3.2 dos Termos). Pode contestar pelo livro de reclamações até [data + 30 dias].</div>
+      </div>
     </section>
 
     <section id="aba-recibos" style="display:none">
@@ -538,8 +624,8 @@ async function guardarReclamacao(id) {
 }
 
 // ─── navegação ───
-const ABAS = ['hoje', 'pagamentos', 'mensalidades', 'caixa', 'reclamacoes', 'crescimento', 'erros', 'suspeitos', 'novas', 'verificacoes', 'paradas', 'contas', 'recibos'];
-const GRUPOS = { hoje: ['hoje'], tarefas: ['pagamentos', 'mensalidades', 'caixa', 'reclamacoes'], pessoas: ['suspeitos', 'novas', 'verificacoes', 'paradas', 'contas'], numeros: ['crescimento', 'erros'], definicoes: ['recibos'] };
+const ABAS = ['hoje', 'pagamentos', 'mensalidades', 'caixa', 'reclamacoes', 'crescimento', 'erros', 'suspeitos', 'novas', 'verificacoes', 'paradas', 'contas', 'sancoes', 'recibos'];
+const GRUPOS = { hoje: ['hoje'], tarefas: ['pagamentos', 'mensalidades', 'caixa', 'reclamacoes'], pessoas: ['suspeitos', 'novas', 'verificacoes', 'paradas', 'contas', 'sancoes'], numeros: ['crescimento', 'erros'], definicoes: ['recibos'] };
 const grupoDe = aba => Object.keys(GRUPOS).find(g => GRUPOS[g].includes(aba));
 const ultimaAba = {};
 function abrirAba(aba, semCarregar) {
@@ -969,7 +1055,9 @@ function aparelhoDe(ua) {
   return so + ' · ' + nav;
 }
 function desenharContas() {
-  const lista = contas.filter(c => !filtroConta ? true : filtroConta === 'suspensa' ? c.bloqueado : c.type === filtroConta);
+  const acabou = c => c.bloqueado && fimSuspensao(c.bloqueio_motivo) && fimSuspensao(c.bloqueio_motivo) < new Date();
+  const lista = contas.filter(c => !filtroConta ? true : filtroConta === 'suspensa' ? c.bloqueado : c.type === filtroConta)
+    .sort((a, b) => acabou(b) - acabou(a));
   if (!lista.length) { $('listaContas').innerHTML = '<p class="vazio">Nenhuma conta encontrada.</p>'; return; }
   $('listaContas').innerHTML = lista.map(c => {
     const emp = c.type === 'empresa', oficial = c.role === 'admin' || c.role === 'equipa';
@@ -987,6 +1075,7 @@ function desenharContas() {
                '<div><span>Pagamentos</span><b>✔ ' + c.pagamentos_confirmados + ' · ✖ ' + c.pagamentos_recusados + '</b></div>' : '') +
       '</div>' +
       (c.bloqueado && c.bloqueio_motivo ? '<div class="nota"><i class="fas fa-ban"></i> Motivo da suspensão: ' + esc(c.bloqueio_motivo) +
+        (fimSuspensao(c.bloqueio_motivo) && fimSuspensao(c.bloqueio_motivo) < new Date() ? '<br><b style="color:#fdba74">⏰ O prazo da suspensão acabou: reative a conta.</b>' : '') +
         // revisão automática pelo aparelho: o dono da conta só vê a frase neutra; a equipa vê o motivo verdadeiro
         (/^Em revisão de segurança\./.test(c.bloqueio_motivo) ? '<br><b>Motivo real:</b> aberta num aparelho já usado por uma conta suspensa (o dono da conta não vê isto).' : '') + '</div>' : '') +
       '<div class="conta-acoes">' +
@@ -1105,11 +1194,35 @@ async function abrirConversa(a, b) {
   document.body.appendChild(ov);
 }
 
+// ─── sanções (ver Pessoas → Guia de sanções e Termos 3.2) ───
+// Grave: 7 dias (1.ª vez) ou 30 dias (repetida); muito grave: banimento. O motivo leva as datas,
+// e a lista de Contas avisa quando o prazo acaba (a suspensão não termina sozinha).
+function dataPT(d) { return d.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+function escolherSancao(nome, padrao, motivoBase) {
+  const n = (prompt('Suspender ' + nome + '\n\nQue infração é? (Pessoas → Guia de sanções)\n1 = Grave, primeira vez: 7 dias\n2 = Grave, repetida: 30 dias\n3 = Muito grave: banimento definitivo\n\nAs infrações leves não se suspendem: apague o conteúdo e envie um aviso.', padrao || '1') || '').trim();
+  if (!n) return null;
+  if (!['1', '2', '3'].includes(n)) { toast('Escreva 1, 2 ou 3.'); return null; }
+  const hoje = new Date(), contestar = dataPT(new Date(hoje.getTime() + 30 * 864e5));
+  const oque = motivoBase || '[escreva o que aconteceu]';
+  const modelo = n === '3'
+    ? 'A sua conta foi banida de forma definitiva por: ' + oque + '. Infração muito grave (secção 3.2 dos Termos). Pode contestar pelo livro de reclamações até ' + contestar + '.'
+    : 'A sua conta está suspensa até ' + dataPT(new Date(hoje.getTime() + (n === '1' ? 7 : 30) * 864e5)) + ' por: ' + oque + '. Infração grave (secção 3.2 dos Termos). Pode contestar pelo livro de reclamações até ' + contestar + '.';
+  const motivo = prompt('Motivo que a pessoa vai ler. Confirme as datas e explique o que aconteceu:', modelo);
+  if (motivo === null) return null;
+  if (!motivo.trim() || motivo.includes('[escreva')) { toast('Escreva o motivo antes de suspender.'); return null; }
+  return motivo.trim();
+}
+// "suspensa até 25/12/2026" no motivo: data em que a Equipa deve reativar
+function fimSuspensao(motivo) {
+  const m = /suspensa até (\d{2})\/(\d{2})\/(\d{4})/.exec(motivo || '');
+  return m ? new Date(+m[3], +m[2] - 1, +m[1], 23, 59) : null;
+}
+
 async function suspender(id, sim) {
   const c = contas.find(x => x.id === id); if (!c) return;
   let motivo = null;
   if (sim) {
-    motivo = prompt('Suspender ' + (c.full_name || 'esta conta') + '?\n\nA conta deixa de poder publicar, comentar, fazer stories, vídeos, anúncios, lives e enviar mensagens (exceto à equipa).\n\nMotivo (a pessoa vai vê-lo):', 'Violação das regras da plataforma.');
+    motivo = escolherSancao(c.full_name || 'esta conta', '1');
     if (motivo === null) return;
   } else if (!confirm('Reativar a conta de ' + (c.full_name || 'esta conta') + '?')) return;
   const { error } = await supabaseClient.rpc('admin_suspender', { p_uid: id, p_suspender: sim, p_motivo: motivo });
@@ -1155,7 +1268,8 @@ document.querySelectorAll('#filtrosSusp button').forEach(b => b.onclick = () => 
 });
 async function suspenderSuspeito(id) {
   const s = suspeitos.find(x => x.id === id); const nome = (s && s.nome) || 'esta conta';
-  const motivo = prompt('Suspender ' + nome + '?\n\nA conta deixa de poder publicar e enviar mensagens (exceto à equipa). Os números M-Pesa/telefone dela ficam proibidos.\n\nMotivo (a pessoa vai vê-lo):', 'Suspeita de burla.');
+  // suspeito de burla: por defeito muito grave (os números M-Pesa/telefone dela ficam proibidos)
+  const motivo = escolherSancao(nome, '3', 'sinais de burla (pedidos de pagamento adiantado ou de códigos)');
   if (motivo === null) return;
   const { error } = await supabaseClient.rpc('admin_suspender', { p_uid: id, p_suspender: true, p_motivo: motivo });
   if (error) { toast('Erro: ' + esc(FC.traduzirErro(error))); return; }
