@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
   const nProd = m && Array.isArray(m.produtos) ? m.produtos.length : 0;
   const descricao = m
     ? (partes ? partes + estrelas + ' — ' : '') + (nProd ? nProd + (nProd === 1 ? ' produto' : ' produtos') + ' com preço. ' : '') + 'Veja a montra e fale com a loja na Feira Comercial.'
-    : 'A rede social de pessoas e empresas que chegou a Moçambique.';
+    : 'A rede social de pessoas e empresas.';
   const imagem = m && /^https:\/\//.test(m.logo || '') ? m.logo : SITE + '/images/partilha.png';
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');

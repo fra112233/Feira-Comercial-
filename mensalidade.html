@@ -117,7 +117,7 @@
 
 <main class="pagina">
   <span class="etiqueta"><i class="fas fa-credit-card"></i> Empresas</span>
-  <h1 class="titulo" data-en="Business <em>subscription</em>">Mensalidade da <em>empresa</em></h1>
+  <h1 class="titulo" data-en="Business <em>subscription</em>" data-fr="Abonnement de <em>l'entreprise</em>" data-es="Suscripción de la <em>empresa</em>">Mensalidade da <em>empresa</em></h1>
   <p class="intro" id="intro">A carregar…</p>
   <div class="fundador" id="fundador" style="display:none"></div>
 
@@ -211,7 +211,7 @@
   </div>
 </main>
 
-<footer class="rodape"><div class="rodape-in"><span>© Feira Comercial · Moçambique</span>
+<footer class="rodape"><div class="rodape-in"><span>© Feira Comercial</span>
   <nav><a href="politicas.html">Termos</a><a class="so-site" href="reclamacao.html?tipo=problema&assunto=Pagamento%20da%20mensalidade">Problema com um pagamento?</a><a href="mailto:suporte@feira-comercial.com">suporte@feira-comercial.com</a></nav></div></footer>
 
 <script>
@@ -231,7 +231,7 @@ async function carregarConvites() {
   $('convContas').textContent = data.contas || 0;
   $('convPremios').textContent = data.premios || 0;
   $('convGanhos').textContent = data.dias || 0;
-  $('convWa').href = 'https://wa.me/?text=' + encodeURIComponent('Olá! Estou a vender na Feira Comercial, a rede social de negócios que chegou a Moçambique. Crie a conta da sua empresa pelo meu link e teste grátis: ' + link);
+  $('convWa').href = 'https://wa.me/?text=' + encodeURIComponent('Olá! Estou a vender na Feira Comercial, a rede social de negócios que liga pessoas e empresas. Crie a conta da sua empresa pelo meu link e teste grátis: ' + link);
   $('convites').style.display = '';
   if (location.hash === '#convites') $('convites').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }

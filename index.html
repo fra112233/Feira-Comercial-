@@ -4,16 +4,16 @@
     <meta charset="UTF-8">
 <script src="i18n.js"></script>
 <link rel="canonical" href="https://www.feira-comercial.com/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.feira-comercial.com/#org", "name": "Feira Comercial", "url": "https://www.feira-comercial.com/", "logo": "https://www.feira-comercial.com/images/partilha.png", "email": "contacto@feira-comercial.com", "areaServed": "MZ", "contactPoint": [{"@type": "ContactPoint", "contactType": "customer support", "email": "suporte@feira-comercial.com", "availableLanguage": "Portuguese"}]}, {"@type": "WebSite", "@id": "https://www.feira-comercial.com/#site", "name": "Feira Comercial", "alternateName": ["Feira Comercial Moçambique", "feira-comercial.com"], "url": "https://www.feira-comercial.com/", "inLanguage": "pt", "publisher": {"@id": "https://www.feira-comercial.com/#org"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.feira-comercial.com/#org", "name": "Feira Comercial", "url": "https://www.feira-comercial.com/", "logo": "https://www.feira-comercial.com/images/partilha.png", "email": "contacto@feira-comercial.com", "contactPoint": [{"@type": "ContactPoint", "contactType": "customer support", "email": "suporte@feira-comercial.com", "availableLanguage": ["Portuguese", "English", "French", "Spanish"]}]}, {"@type": "WebSite", "@id": "https://www.feira-comercial.com/#site", "name": "Feira Comercial", "alternateName": ["Feira Comercial Moçambique", "feira-comercial.com"], "url": "https://www.feira-comercial.com/", "inLanguage": "pt", "publisher": {"@id": "https://www.feira-comercial.com/#org"}}]}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Feira Comercial — Rede social de pessoas e empresas em Moçambique</title>
-<meta name="description" content="Feira Comercial é a rede social de negócios que chegou a Moçambique: as empresas mostram produtos e promoções, e os clientes descobrem, seguem e falam com quem vende.">
+    <title>Feira Comercial — Rede social de pessoas e empresas</title>
+<meta name="description" content="Feira Comercial é a rede social de negócios que liga pessoas e empresas: as empresas mostram produtos e promoções, e os clientes descobrem, seguem e falam com quem vende.">
 <meta name="theme-color" content="#0b0b0c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Feira Comercial">
 <meta property="og:locale" content="pt_PT">
-<meta property="og:title" content="Feira Comercial — Rede social de pessoas e empresas em Moçambique">
-<meta property="og:description" content="Feira Comercial é a rede social de negócios que chegou a Moçambique: as empresas mostram produtos e promoções, e os clientes descobrem, seguem e falam com quem vende.">
+<meta property="og:title" content="Feira Comercial — Rede social de pessoas e empresas">
+<meta property="og:description" content="Feira Comercial é a rede social de negócios que liga pessoas e empresas: as empresas mostram produtos e promoções, e os clientes descobrem, seguem e falam com quem vende.">
 <meta property="og:url" content="https://www.feira-comercial.com/">
 <meta property="og:image" content="https://www.feira-comercial.com/images/partilha.png">
 <meta property="og:image:width" content="1200">
@@ -1100,10 +1100,11 @@ async function carregarPosts() {
     // leve: só os números de gostos/comentários e a MINHA reação (antes vinham todos os gostos e
     // todos os comentários de 60 publicações — ~280 kB por carga; agora ~25 kB)
     const campos = `id, content, media, image_url, created_at, user_id, republicado_de, curtidas_count, comentarios_count${temReacoesTop ? ', reacoes_top' : ''}${temOfertas ? ', oferta_preco, oferta_preco_antigo, oferta_ate' : ''},
-                 autor:perfis!posts_user_id_fkey${perto ? '!inner' : ''}(id, full_name, avatar_url, type, city, province),
+                 autor:perfis!posts_user_id_fkey${perto ? '!inner' : ''}(id, full_name, avatar_url, type, city, province${perto ? ', country' : ''}),
                  meu:likes(reaction)`;
     let q = supabaseClient.from('posts').select(campos).gte('created_at', desde()).eq('meu.user_id', currentUser.id);
-    if (perto) q = q.eq('autor.province', prov);
+    // Perto de mim: mesma província (ou região) e mesmo país
+    if (perto) q = q.eq('autor.province', prov).eq('autor.country', (FC.me && FC.me.country) || 'MZ');
     if (filtro === 'ofertas') q = q.gt('oferta_ate', new Date().toISOString());
     if (filtro === 'guardados') q = q.in('id', [...guardados]);
     const { data, error } = await q.order(filtro === 'ofertas' ? 'oferta_ate' : 'created_at', { ascending: filtro === 'ofertas' }).limit(60);
@@ -1249,8 +1250,8 @@ async function contarOfertasPerto() {
     const prov = (FC.me && FC.me.province) || '';
     if (!prov || !temOfertas || filtroFeed !== 'todos') { el.classList.remove('ver'); return; }
     const { count, error } = await supabaseClient.from('posts')
-        .select('id, autor:perfis!posts_user_id_fkey!inner(province)', { count: 'exact', head: true })
-        .gt('oferta_ate', new Date().toISOString()).eq('autor.province', prov).neq('user_id', currentUser.id);
+        .select('id, autor:perfis!posts_user_id_fkey!inner(province, country)', { count: 'exact', head: true })
+        .gt('oferta_ate', new Date().toISOString()).eq('autor.province', prov).eq('autor.country', (FC.me && FC.me.country) || 'MZ').neq('user_id', currentUser.id);
     if (error || !count || filtroFeed !== 'todos') { el.classList.remove('ver'); return; }
     document.getElementById('perto-ofertas-txt').textContent = count + ' ' + FC.t(count === 1 ? 'oferta perto de si agora' : 'ofertas perto de si agora');
     el.classList.add('ver');

@@ -1,7 +1,7 @@
 {
   "name": "Feira Comercial",
   "short_name": "Feira Comercial",
-  "description": "A rede social de pessoas e empresas em Moçambique. Explore, Exiba, Expanda.",
+  "description": "A rede social de pessoas e empresas. Explore, Exiba, Expanda.",
   "lang": "pt",
   "start_url": "/index.html",
   "scope": "/",
