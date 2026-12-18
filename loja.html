@@ -5,7 +5,7 @@
 <script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Montra | Feira Comercial</title>
-<meta name="description" content="Montra de empresa na Feira Comercial, a rede social de pessoas e empresas em Moçambique: produtos, fotos, horário e avaliações.">
+<meta name="description" content="Montra de empresa na Feira Comercial, a rede social de pessoas e empresas: produtos, fotos, horário e avaliações.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Feira Comercial">
 <meta property="og:title" content="Montra na Feira Comercial">
@@ -148,7 +148,7 @@ h2.sec { font-size: 18px; margin: 28px 0 12px; }
   $('ctaTxt').textContent = 'Para falar com ' + (m.nome || 'esta empresa') + ', encomendar ou segui-la, crie a sua conta grátis na Feira Comercial — leva 1 minuto.';
 
   const meta = [];
-  if (m.cidade || m.provincia) meta.push('<span><i class="fas fa-location-dot"></i>' + esc([m.cidade, m.provincia && FC.t(m.provincia)].filter(Boolean).join(', ')) + '</span>');
+  if (m.cidade || m.provincia || (m.pais && m.pais !== 'MZ')) meta.push('<span><i class="fas fa-location-dot"></i>' + esc(FCP.local(m)) + '</span>');
   const av = m.avaliacao || {};
   if (av.total > 0) meta.push('<span><span class="estrelas">' + '★'.repeat(Math.round(av.media)) + '☆'.repeat(5 - Math.round(av.media)) + '</span> ' + String(av.media).replace('.', ',') + ' <span>' + FC.t('(' + av.total + ' avaliaç' + (av.total == 1 ? 'ão' : 'ões') + ')') + '</span></span>');
   meta.push('<span><i class="fas fa-users"></i>' + (m.seguidores || 0) + (m.seguidores == 1 ? ' seguidor' : ' seguidores') + '</span>');
@@ -183,7 +183,7 @@ h2.sec { font-size: 18px; margin: 28px 0 12px; }
     const ficha = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: m.nome || 'Empresa', url,
       description: (m.bio || m.setor || '').slice(0, 300) || undefined,
       image: (FC.u && FC.u(m.logo)) ? m.logo : undefined,
-      address: (m.cidade || m.provincia) ? { '@type': 'PostalAddress', addressLocality: m.cidade || undefined, addressRegion: m.provincia || undefined, addressCountry: 'MZ' } : undefined,
+      address: (m.cidade || m.provincia) ? { '@type': 'PostalAddress', addressLocality: m.cidade || undefined, addressRegion: m.provincia || undefined, addressCountry: m.pais || 'MZ' } : undefined,
       aggregateRating: av.total > 0 ? { '@type': 'AggregateRating', ratingValue: av.media, reviewCount: av.total } : undefined };
     const ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.textContent = JSON.stringify(ficha).replace(/</g, '\\u003c');
     document.head.appendChild(ld);

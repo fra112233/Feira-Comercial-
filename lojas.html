@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lojas de Moçambique | Feira Comercial</title>
-<meta name="description" content="Procure lojas e empresas de Moçambique na Feira Comercial: produtos com preço, fotos, horário e avaliações. Sem precisar de conta.">
+<title>Lojas e empresas | Feira Comercial</title>
+<meta name="description" content="Procure lojas e empresas na Feira Comercial: produtos com preço, fotos, horário e avaliações. Sem precisar de conta.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Feira Comercial">
-<meta property="og:title" content="Lojas de Moçambique na Feira Comercial">
-<meta property="og:description" content="Procure lojas por nome, setor e província. Veja produtos com preço, fotos e avaliações.">
+<meta property="og:title" content="Lojas e empresas na Feira Comercial">
+<meta property="og:description" content="Procure lojas por nome, setor, país e região. Veja produtos com preço, fotos e avaliações.">
 <meta property="og:image" content="https://www.feira-comercial.com/images/partilha.png">
 <link rel="canonical" href="https://www.feira-comercial.com/lojas.html">
 <link rel="icon" href="favicon.ico">
@@ -57,13 +57,14 @@ h1.tit { font-size: 26px; margin: 22px 0 6px; }
 </header>
 
 <main class="pagina">
-  <h1 class="tit">Lojas de Moçambique</h1>
+  <h1 class="tit">Lojas e empresas</h1>
   <p class="sub">Veja produtos com preço, fotos e avaliações. Não precisa de conta para ver.</p>
 
   <div class="filtros">
     <label class="pesq"><i class="fas fa-magnifying-glass"></i>
       <input type="search" id="q" placeholder="Nome, setor ou cidade" autocomplete="off" enterkeyhint="search" aria-label="Pesquisar lojas"></label>
-    <select id="prov" aria-label="Província"><option value="">Todas as províncias</option></select>
+    <select id="pais" aria-label="País"></select>
+    <select id="prov" aria-label="Província ou região" style="display:none"></select>
   </div>
 
   <div class="grelha" id="lista"></div>
@@ -83,12 +84,11 @@ h1.tit { font-size: 26px; margin: 22px 0 6px; }
   const POR_PAGINA = 24;
   let pagina = 0, pedido = 0, temSessao = false;
 
-  (window.FCP && FCP.PROVINCIAS || []).forEach(p => {
-    const o = document.createElement('option'); o.value = p; o.textContent = p; $('prov').appendChild(o);
-  });
   const qs = new URLSearchParams(location.search);
   if (qs.get('q')) $('q').value = qs.get('q');
-  if (qs.get('provincia')) $('prov').value = qs.get('provincia');
+  // países com lojas (e as suas regiões); lojas.html?pais=PT&provincia=Lisboa abre já filtrado
+  const paisLink = (qs.get('pais') || (qs.get('provincia') ? 'MZ' : '')).toUpperCase();
+  const prontos = FCP.filtrosLocal($('pais'), $('prov'), true, () => carregar(true), { pais: paisLink, prov: qs.get('provincia') || '' });
 
   supabaseClient.auth.getSession().then(({ data }) => {
     temSessao = !!(data && data.session);
@@ -97,7 +97,7 @@ h1.tit { font-size: 26px; margin: 22px 0 6px; }
 
   function cartao(l) {
     const logo = (FC.u && FC.u(l.logo)) ? l.logo : 'https://ui-avatars.com/api/?name=' + encodeURIComponent(l.nome || 'E') + '&background=random&color=fff&size=128';
-    const onde = [l.cidade, l.provincia].filter(Boolean).join(', ');
+    const onde = FCP.local(l);
     return '<a class="loja" href="loja.html?id=' + encodeURIComponent(l.id) + '">' +
       '<img src="' + esc(logo) + '" alt="" loading="lazy">' +
       '<div style="min-width:0"><b data-no-i18n>' + esc(l.nome || 'Empresa') + (l.verificada ? '<i class="fas fa-crown coroa" title="Loja verificada pela Equipa"></i>' : '') + '</b>' +
@@ -112,14 +112,14 @@ h1.tit { font-size: 26px; margin: 22px 0 6px; }
     const meu = ++pedido;
     $('estado').style.display = ''; $('estado').textContent = FC.t('A carregar…'); $('mais').style.display = 'none';
     const { data, error } = await supabaseClient.rpc('lojas_publicas', {
-      p_q: $('q').value.trim() || null, p_provincia: $('prov').value || null, p_limite: POR_PAGINA, p_offset: pagina * POR_PAGINA });
+      p_q: $('q').value.trim() || null, p_pais: $('pais').value || null, p_provincia: $('prov').value || null, p_limite: POR_PAGINA, p_offset: pagina * POR_PAGINA });
     if (meu !== pedido) return;   // chegou uma pesquisa mais recente
     if (error) { $('estado').textContent = FC.t('Não foi possível carregar as lojas. Tente outra vez.'); return; }
     const lojas = data || [];
     $('lista').insertAdjacentHTML('beforeend', lojas.map(cartao).join(''));
     const vazio = !$('lista').children.length;
     $('estado').style.display = vazio ? '' : 'none';
-    if (vazio) $('estado').textContent = ($('q').value.trim() || $('prov').value)
+    if (vazio) $('estado').textContent = ($('q').value.trim() || $('pais').value || $('prov').value)
       ? FC.t('Nenhuma loja encontrada com esta pesquisa.')
       : FC.t('Ainda não há lojas públicas. Seja a primeira: crie a sua conta de empresa.');
     $('mais').style.display = lojas.length === POR_PAGINA ? 'block' : 'none';
@@ -129,7 +129,7 @@ h1.tit { font-size: 26px; margin: 22px 0 6px; }
   $('q').addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(() => carregar(true), 350); });
   $('prov').addEventListener('change', () => carregar(true));
   $('mais').addEventListener('click', () => { pagina++; carregar(false); });
-  carregar(true);
+  prontos.then(() => carregar(true));
 })();
 </script>
 </body>

@@ -30,7 +30,7 @@ module.exports = async (req, res) => {
   const titulo = p ? (nome === 'Feira Comercial' ? nome : nome + ' | Feira Comercial').replace(' | Feira Comercial', (of ? ' · Oferta' : '') + ' | Feira Comercial') : 'Feira Comercial';
   const descricao = p
     ? (of + (texto ? (texto.length > 160 ? texto.slice(0, 157) + '…' : texto) : 'Veja esta publicação na Feira Comercial.'))
-    : 'A rede social de pessoas e empresas de Moçambique.';
+    : 'A rede social de pessoas e empresas.';
   const foto = p && (p.media || []).find(m => m.tipo !== 'video' && /^https:\/\//.test(m.url || ''));
   const imagem = foto ? foto.url : (loja && /^https:\/\//.test(loja.logo || '') ? loja.logo : SITE + '/images/partilha.png');
 

@@ -70,7 +70,8 @@
 
   /* ---------- carimbo (estilo Timestamp): hora, data e localização gravadas na foto ---------- */
   const agora = () => new Date((window.FC && FC.agora) ? FC.agora() : Date.now());   // relógio do servidor, não o do telemóvel
-  const fmt = (d, o) => d.toLocaleString('pt-PT', Object.assign({ timeZone: 'Africa/Maputo' }, o));
+  // na hora de quem está a ver (Moçambique, Europa…); o tradutor troca 'pt-PT' pelo idioma escolhido
+  const fmt = (d, o) => d.toLocaleString('pt-PT', o);
 
   function localizacao() {
     return new Promise((ok, falha) => {

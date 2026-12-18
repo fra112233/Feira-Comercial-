@@ -81,7 +81,7 @@
 
 <main class="pagina">
   <span class="etiqueta"><i class="fas fa-shield-halved"></i> Conta</span>
-  <h1 class="titulo" data-en="Privacy and <em>security</em>">Privacidade e <em>segurança</em></h1>
+  <h1 class="titulo" data-en="Privacy and <em>security</em>" data-fr="Confidentialité et <em>sécurité</em>" data-es="Privacidad y <em>seguridad</em>">Privacidade e <em>segurança</em></h1>
   <p class="intro">Decida quem fala consigo, proteja a sua conta e tenha controlo sobre os seus dados.</p>
 
   <div class="secoes" id="conteudo">
@@ -128,7 +128,7 @@
       <div id="formApagar" style="display:none">
         <div style="margin-top:12px">
           <div class="campo"><label for="apSenha">A sua palavra-passe</label><input id="apSenha" type="password" autocomplete="current-password"></div>
-          <div class="campo"><label for="apConf" data-en="Type <b>DELETE</b> to confirm">Escreva <b>APAGAR</b> para confirmar</label><input id="apConf" autocomplete="off" autocapitalize="characters"></div>
+          <div class="campo"><label for="apConf" data-en="Type <b>DELETE</b> to confirm" data-fr="Écrivez <b>SUPPRIMER</b> pour confirmer" data-es="Escriba <b>BORRAR</b> para confirmar">Escreva <b>APAGAR</b> para confirmar</label><input id="apConf" autocomplete="off" autocapitalize="characters"></div>
           <button type="button" class="btn btn-perigo" id="btnApagar"><i class="fas fa-trash"></i> Apagar a conta para sempre</button>
           <button type="button" class="btn btn-sec" id="btnCancelarApagar" style="margin-left:6px">Cancelar</button>
           <div id="apEstado" style="margin-top:8px"></div>
@@ -140,7 +140,7 @@
   </div>
 </main>
 
-<footer class="rodape"><div class="rodape-in"><span>© Feira Comercial · Moçambique</span>
+<footer class="rodape"><div class="rodape-in"><span>© Feira Comercial</span>
   <nav><a href="politicas.html">Termos</a><a href="password.html">Alterar palavra-passe</a></nav></div></footer>
 
 <script>
@@ -231,11 +231,12 @@ function tabela(cab, linhas) {
 function secao(titulo, n, corpo) { return '<h2><span>' + titulo + '</span>' + (n != null ? '<small>' + n + '</small>' : '') + '</h2>' + corpo; }
 const ROTULOS = [['full_name', 'Nome'], ['username', 'Nome de utilizador'], ['email', 'E-mail'], ['type', 'Tipo de conta'], ['phone', 'Telefone'],
   ['whatsapp', 'WhatsApp'], ['gender', 'Género'], ['sector', 'Setor'], ['bio', 'Descrição'], ['nuit', 'NUIT'], ['morada', 'Morada'],
-  ['city', 'Cidade'], ['province', 'Província'], ['website', 'Site'], ['facebook', 'Facebook'], ['instagram', 'Instagram'],
+  ['city', 'Cidade'], ['province', 'Província / Região'], ['country', 'País'], ['website', 'Site'], ['facebook', 'Facebook'], ['instagram', 'Instagram'],
   ['visibility', 'Perfil na pesquisa'], ['mensagens_de', 'Quem me pode enviar mensagens'], ['assinatura_ate', 'Mensalidade válida até'], ['created_at', 'Membro desde']];
 function valorPerfil(k, v) {
   if (v == null || v === '') return null;
   if (k === 'type') return v === 'empresa' ? 'Empresa' : 'Pessoa';
+  if (k === 'country') { try { return new Intl.DisplayNames(['pt-PT'], { type: 'region' }).of(v); } catch (e) { return v; } }
   if (k === 'visibility') return v === 'privado' ? 'Escondido' : 'Visível';
   if (k === 'mensagens_de') return v === 'seguidos' ? 'Só quem eu sigo' : 'Todas as pessoas';
   if (k === 'assinatura_ate' || k === 'created_at') return dataPt(v);
@@ -321,7 +322,7 @@ $('btnDados').onclick = async () => {
 $('btnApagar').onclick = async () => {
   const senha = $('apSenha').value, conf = $('apConf').value.trim().toUpperCase();
   if (!senha) { msg('apEstado', 'Escreva a sua palavra-passe.'); return; }
-  if (conf !== 'APAGAR' && conf !== 'DELETE') { msg('apEstado', FC.t('Escreva APAGAR na segunda caixa para confirmar.')); return; }
+  if (!['APAGAR', 'DELETE', 'SUPPRIMER', 'BORRAR'].includes(conf)) { msg('apEstado', FC.t('Escreva APAGAR na segunda caixa para confirmar.')); return; }
   if (!confirm('Última confirmação: apagar a conta e tudo o que publicou? Não pode ser desfeito.')) return;
   const b = $('btnApagar'); b.disabled = true; msg('apEstado', 'A apagar…', true);
   try {

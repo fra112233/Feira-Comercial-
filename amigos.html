@@ -172,7 +172,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
       <i class="fas fa-search"></i>
       <input id="searchInput" type="search" placeholder="Nome, @utilizador, setor ou cidade…" aria-label="Pesquisar por nome, @utilizador, setor ou cidade" oninput="agendarPesquisa()">
     </div>
-    <select id="filtroProvincia" class="filtro" onchange="carregarPerfis()"></select>
+    <select id="filtroPais" class="filtro" aria-label="País"></select>
+    <select id="filtroProvincia" class="filtro" aria-label="Província ou região" onchange="carregarPerfis()"></select>
     <select id="filtroSetor" class="filtro" onchange="carregarPerfis()"></select>
   </div>
 
@@ -223,10 +224,10 @@ let aCarregar = false;
 let pedidoAtual = 0;      // ignora respostas de pesquisas antigas
 let semMigracao = false;  // antes da migração 063: pesquisa simples
 const contagens = new Map();   // id → número de seguidores
-const CAMPOS = 'id, full_name, username, type, sector, bio, city, province, avatar_url, created_at';
+const CAMPOS = 'id, full_name, username, type, sector, bio, city, province, country, avatar_url, created_at';
 
 (async function init(){
-  document.getElementById('filtroProvincia').innerHTML = FCP.opcoes(FCP.PROVINCIAS, '', 'Todas as províncias');
+  document.getElementById('filtroProvincia').style.display = 'none';
   document.getElementById('filtroSetor').innerHTML = FCP.opcoes(FCP.SETORES, '', 'Todos os setores');
   const q = new URLSearchParams(location.search).get('q');
   if (q) document.getElementById('searchInput').value = q;
@@ -239,7 +240,9 @@ const CAMPOS = 'id, full_name, username, type, sector, bio, city, province, avat
     currentTab = aba;
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === btnAba));
   }
-  await Promise.all([carregarLigacoes(), carregarPerfis()]);
+  // países e regiões com contas (enche os filtros) e só depois procura, já com o filtro certo
+  const filtros = FCP.filtrosLocal(document.getElementById('filtroPais'), document.getElementById('filtroProvincia'), false, () => carregarPerfis());
+  await Promise.all([carregarLigacoes(), filtros.then(() => carregarPerfis())]);
 })();
 
 function toast(msg){
@@ -301,6 +304,7 @@ function termoPesquisa(){ return document.getElementById('searchInput').value.re
 async function carregarPerfis(mais = false){
   if (!me) return;
   const termo = termoPesquisa();
+  const pais = document.getElementById('filtroPais').value;
   const prov = document.getElementById('filtroProvincia').value;
   const setor = document.getElementById('filtroSetor').value;
   const desde = mais ? perfis.length : 0;
@@ -311,7 +315,7 @@ async function carregarPerfis(mais = false){
   if (!semMigracao) {
     ({ data, error } = await supabaseClient.rpc('descobrir_perfis', {
       p_termo: termo || null, p_provincia: prov || null, p_setor: setor || null, p_tipo: filter || null,
-      p_desde: desde, p_limite: POR_PAGINA }));
+      p_desde: desde, p_limite: POR_PAGINA, p_pais: pais || null }));
     if (error && /descobrir_perfis|function|schema cache|PGRST202/i.test(error.message + ' ' + (error.code || ''))) { semMigracao = true; error = null; data = null; }
   }
   if (semMigracao) {
@@ -319,6 +323,7 @@ async function carregarPerfis(mais = false){
     const limpo = termo.replace(/^@/, '');
     let q = supabaseClient.from('perfis').select(CAMPOS).neq('id', me.id).eq('visibility', 'publico');
     if (limpo) q = q.or(`full_name.ilike.%${limpo}%,username.ilike.%${limpo}%`);
+    if (pais) q = q.eq('country', pais);
     if (prov) q = q.eq('province', prov);
     if (setor) q = q.eq('sector', setor);
     if (filter) q = q.eq('type', filter);
@@ -353,13 +358,15 @@ function setFilter(f, el){
 // filtros também se aplicam às listas "A seguir" e "Seguidores"
 function filtrarLocal(lista){
   const termo = semAcentos(termoPesquisa().replace(/^@/, ''));
+  const pais = document.getElementById('filtroPais').value;
   const prov = document.getElementById('filtroProvincia').value;
   const setor = document.getElementById('filtroSetor').value;
   return lista.filter(u =>
     (!filter || u.type === filter) &&
+    (!pais || (u.country || 'MZ') === pais) &&
     (!prov || u.province === prov) &&
     (!setor || u.sector === setor) &&
-    (!termo || [u.full_name, u.username, u.sector, u.city, u.province].some(c => semAcentos(c).includes(termo))));
+    (!termo || [u.full_name, u.username, u.sector, u.city, u.province, FCP.nomePais(u.country || 'MZ')].some(c => semAcentos(c).includes(termo))));
 }
 
 function render(){
@@ -407,7 +414,7 @@ function cartao(u){
   const empresa = u.type === 'empresa';
   const sigo = seguindo.has(u.id);
   const segueMe = seguidores.has(u.id);
-  const local = [u.city, u.province && FC.t(u.province)].filter(Boolean).join(', ');
+  const local = FCP.local(u);
   const sub = [empresa ? FC.tLista(u.sector) : null, local].filter(Boolean).join(' · ');
   const nSeg = contagens.has(u.id) ? contagens.get(u.id) : (u.seguidores != null ? Number(u.seguidores) : null);
   const porque = motivo(u);

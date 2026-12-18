@@ -1076,7 +1076,7 @@ FC.aplicarSelos = function (raiz) {
     if (!c) return;
     ev.preventDefault(); ev.stopPropagation();
     const id = c.dataset.de, desde = FC._selosDesde.get(id);
-    let quando = ''; try { if (desde) quando = new Date(desde).toLocaleDateString((window.FCI18N && FCI18N.lang) === 'en' ? 'en-GB' : 'pt-PT', { month: 'long', year: 'numeric' }); } catch (e) {}
+    let quando = ''; try { if (desde) quando = new Date(desde).toLocaleDateString(({ en: 'en-GB', fr: 'fr-FR', es: 'es-ES' })[(window.FCI18N && FCI18N.lang)] || 'pt-PT', { month: 'long', year: 'numeric' }); } catch (e) {}
     const d = document.createElement('div'); d.id = 'fc-coroa-info';
     d.innerHTML = '<b>👑 ' + FC.t('Loja verificada') + '</b>' + FC.t('A Equipa Feira Comercial confirmou que esta loja é real.') + (quando ? ' (' + quando + ')' : '');
     document.body.appendChild(d);
@@ -1362,7 +1362,8 @@ FC.boot = async function (opts = {}) {
   if (me && me.idioma && window.FCI18N) {
     const aqui = FCI18N.escolhido && FCI18N.escolhido();
     if (!aqui && me.idioma !== FCI18N.lang) { try { localStorage.setItem('fc_lang', me.idioma); } catch (e) {} location.reload(); return me; }
-    if (aqui && aqui !== me.idioma) FCI18N.guardarNaConta(aqui);
+    // francês e espanhol ficam na conta como "en" (avisos do servidor em inglês)
+    if (aqui && (FCI18N.contaLang ? FCI18N.contaLang(aqui) : aqui) !== me.idioma) FCI18N.guardarNaConta(aqui);
   }
   // avisos push: renova o registo deste aparelho em silêncio, ou convida (uma vez) a ativar
   FC.estadoPush().then(e => { if (e === 'granted') FC.ativarPush(false); else FC.convitePush(); }).catch(() => {});

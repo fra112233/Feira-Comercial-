@@ -6,13 +6,13 @@
 <link rel="canonical" href="https://www.feira-comercial.com/Formulario.html">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Criar Conta | Feira Comercial</title>
-<meta name="description" content="Crie a sua conta grátis na Feira Comercial e ligue-se a pessoas e empresas em Moçambique.">
+<meta name="description" content="Crie a sua conta grátis na Feira Comercial e ligue-se a pessoas e empresas de todo o mundo.">
 <meta name="theme-color" content="#0b0b0c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Feira Comercial">
 <meta property="og:locale" content="pt_PT">
 <meta property="og:title" content="Criar conta na Feira Comercial">
-<meta property="og:description" content="Crie a sua conta grátis na Feira Comercial e ligue-se a pessoas e empresas em Moçambique.">
+<meta property="og:description" content="Crie a sua conta grátis na Feira Comercial e ligue-se a pessoas e empresas de todo o mundo.">
 <meta property="og:url" content="https://www.feira-comercial.com/Formulario.html">
 <meta property="og:image" content="https://www.feira-comercial.com/images/partilha.png">
 <meta property="og:image:width" content="1200">
@@ -277,10 +277,16 @@
             <input type="text" id="morada" placeholder="Av. / Rua, número, bairro">
         </div>
 
+        <div class="group">
+            <label for="pais">País</label>
+            <select id="pais" autocomplete="country"></select>
+        </div>
+
         <div class="row2">
             <div class="group">
-                <label for="provincia">Província</label>
+                <label for="provincia" id="label-provincia">Província</label>
                 <select id="provincia"></select>
+                <input type="text" id="regiao" maxlength="60" placeholder="Ex: Lisboa" style="display:none">
             </div>
             <div class="group">
                 <label for="cidade">Cidade / Distrito</label>
@@ -380,6 +386,15 @@
     // preencher listas
     $('genero').innerHTML    = FCP.opcoes(FCP.GENEROS, '', 'Escolher...');
     $('provincia').innerHTML = FCP.opcoes(FCP.PROVINCIAS, 'Maputo Cidade', 'Escolher...');
+    // país: vem escolhido pelo fuso horário do aparelho (pode mudar)
+    $('pais').innerHTML = FCP.opcoesPaises(FCP.paisDoAparelho());
+    FCP.ligarLocal($('pais'), $('provincia'), $('regiao'), $('label-provincia'));
+    // telefone: em Moçambique o exemplo é +258; nos outros países, com o indicativo do país
+    function exemploTelefone() {
+        const ex = FCP.ehMZ($('pais').value) ? '+258 8X XXX XXXX' : FC.t('Com o indicativo do país, ex.: +351 912 345 678');
+        celEl.placeholder = ex; $('whatsapp').placeholder = ex;
+    }
+    $('pais').addEventListener('change', exemploTelefone); exemploTelefone();
     $('setor').innerHTML     = FCP.opcoes(FCP.SETORES, '', 'Escolher...');
     $('horario').innerHTML   = FCP.camposHorario('reg', FCP.horarioPadrao());
     // veio por um link de publicidade ou convite: já sabemos a origem, não é preciso perguntar
@@ -625,12 +640,14 @@
             const dados = {
                 convidado_por: convite || undefined,
                 full_name: nome,
-                idioma: (window.FCI18N && FCI18N.lang) || 'pt',
+                idioma: (window.FCI18N && FCI18N.contaLang) ? FCI18N.contaLang(FCI18N.lang) : 'pt',
+                idioma_site: (window.FCI18N && FCI18N.lang) || 'pt',
                 origem: (window.FC && FC.origem && FC.origem()) || (convite ? 'convite' : '') || $('origem').value || undefined,
                 type: tipo,
                 phone: celular,
                 morada: $('morada').value.trim(),
-                province: $('provincia').value,
+                country: $('pais').value || 'MZ',
+                province: FCP.lerRegiao($('pais'), $('provincia'), $('regiao')),
                 city: $('cidade').value.trim(),
                 // registo da aceitação (fica nos dados da conta)
                 termos_aceites_em: new Date().toISOString(),

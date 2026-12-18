@@ -53,7 +53,9 @@ function linhaInfo(icone, rotulo, valorHtml) {
 }
 
 function moradaCompleta(p) {
-  return [p.morada, p.city, p.province].filter(Boolean).join(', ');
+  // o país aparece quando não é o mesmo de quem está a ver (ex.: uma loja em Portugal vista de Moçambique)
+  const pais = p.country && !FCP.ehMZ(p.country) || (p.country && p.country !== FCP.meuPais()) ? FCP.nomePais(p.country) : '';
+  return [p.morada, p.city, p.province, pais].filter(Boolean).join(', ');
 }
 
 function botoesContacto(p) {
@@ -264,7 +266,13 @@ function loadEditFormData() {
 
   html += `<div class="form-section-title">${empresa ? 'Localização' : 'Morada'}</div>`;
   html += campo('ed-morada', 'Morada', p.morada, 'text', 'placeholder="Av. / Rua, número, bairro"');
-  html += lista('ed-provincia', 'Província', FCP.PROVINCIAS, p.province);
+  const estilo = 'width:100%;padding:10px;background:var(--bg-tertiary);border:1px solid var(--border-color);border-radius:var(--radius-md);color:var(--text-primary);font-size:14px;';
+  const paisAtual = p.country || 'MZ', mz = FCP.ehMZ(paisAtual);
+  html += `<div class="form-group"><label for="ed-pais">País</label>
+           <select id="ed-pais" style="${estilo}">${FCP.opcoesPaises(paisAtual)}</select></div>`;
+  html += `<div class="form-group"><label for="ed-provincia" id="ed-rot-provincia">Província</label>
+           <select id="ed-provincia" style="${estilo}">${FCP.opcoes(FCP.PROVINCIAS, mz ? p.province : '', 'Escolher...')}</select>
+           <input type="text" id="ed-regiao" maxlength="60" placeholder="Ex: Lisboa" value="${mz ? '' : FCP.esc(p.province || '')}"></div>`;
   html += campo('ed-cidade', 'Cidade / Distrito', p.city);
   if (empresa) {
     html += `<div class="form-group"><label>Ponto no mapa</label>
@@ -277,6 +285,7 @@ function loadEditFormData() {
              <div class="form-group">${FCP.camposHorario('ed', p.opening_hours || FCP.horarioPadrao())}</div>`;
   }
   corpo.innerHTML = html;
+  FCP.ligarLocal(document.getElementById('ed-pais'), document.getElementById('ed-provincia'), document.getElementById('ed-regiao'), document.getElementById('ed-rot-provincia'));
 }
 
 async function savePerfil() {
@@ -290,7 +299,8 @@ async function savePerfil() {
     bio: v('ed-bio') || null,
     phone: v('ed-telefone') || null,
     morada: v('ed-morada') || null,
-    province: v('ed-provincia') || null,
+    country: v('ed-pais') || p.country || 'MZ',
+    province: FCP.lerRegiao(document.getElementById('ed-pais'), document.getElementById('ed-provincia'), document.getElementById('ed-regiao')),
     city: v('ed-cidade') || null
   };
   if (empresa) {

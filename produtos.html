@@ -58,7 +58,7 @@
 
 <main class="pagina">
   <span class="etiqueta"><i class="fas fa-magnifying-glass"></i> Produtos</span>
-  <h1 class="titulo" data-en="Search <em>products</em>">Procurar <em>produtos</em></h1>
+  <h1 class="titulo" data-en="Search <em>products</em>" data-fr="Chercher des <em>produits</em>" data-es="Buscar <em>productos</em>">Procurar <em>produtos</em></h1>
   <p class="intro">Encontre produtos de todas as empresas da Feira Comercial e fale diretamente com quem vende.</p>
 
   <form class="busca" id="formBusca" onsubmit="event.preventDefault(); procurar(true);">
@@ -66,7 +66,8 @@
     <button class="btn" type="submit" aria-label="Procurar"><i class="fas fa-magnifying-glass"></i></button>
   </form>
   <div class="filtros">
-    <select id="prov" aria-label="Província"><option value="">Todas as províncias</option></select>
+    <select id="pais" aria-label="País"></select>
+    <select id="prov" aria-label="Província ou região" style="display:none"></select>
     <input id="min" type="number" inputmode="numeric" min="0" placeholder="Preço mín." aria-label="Preço mínimo">
     <input id="max" type="number" inputmode="numeric" min="0" placeholder="Preço máx." aria-label="Preço máximo">
     <select id="ordem" aria-label="Ordenar">
@@ -97,7 +98,7 @@ function cartao(p) {
   return '<div class="prod"><a class="f" href="' + perfil + '">' + (foto ? '<img src="' + foto + '" alt="" loading="lazy">' : '<i class="fas fa-box-open"></i>') + '</a>' +
     '<div class="t"><b data-no-i18n>' + esc(p.nome) + '</b>' +
     '<div class="p">' + (p.preco != null ? Math.round(p.preco).toLocaleString('pt-PT') + ' MT' : 'Preço sob consulta') + '</div>' +
-    '<a class="loja" href="' + perfil + '"><img src="' + logo + '" alt=""><span data-selo="' + esc(p.empresa_id) + '">' + esc(p.empresa) + (p.cidade ? ' · ' + esc(p.cidade) : '') + '</span></a>' +
+    '<a class="loja" href="' + perfil + '"><img src="' + logo + '" alt=""><span data-selo="' + esc(p.empresa_id) + '">' + esc(p.empresa) + (FCP.local({ cidade: p.cidade, pais: p.pais }) ? ' · ' + esc(FCP.local({ cidade: p.cidade, pais: p.pais })) : '') + '</span></a>' +
     '<div class="acoes">' + (meu ? '' : '<a class="msg" href="mensagen.html?para=' + encodeURIComponent(p.empresa_id) + '&texto=' + encodeURIComponent(texto) + '"><i class="fas fa-comment"></i> Perguntar</a>') +
     '<a class="ver" href="' + perfil + '">Ver loja</a></div>' +
     (meu ? '' : '<a class="den" title="Denunciar este produto" href="' + esc(linkDenuncia(p)) + '"><i class="fas fa-flag"></i> Denunciar</a>') +
@@ -116,7 +117,7 @@ async function procurar(novo) {
   if (novo) { pagina = 0; $('grelha').innerHTML = ''; $('res').textContent = 'A procurar…'; }
   const num = v => (v === '' || v == null || isNaN(Number(v))) ? null : Number(v);
   const { data, error } = await supabaseClient.rpc('procurar_produtos', {
-    p_q: $('q').value.trim(), p_provincia: $('prov').value, p_min: num($('min').value), p_max: num($('max').value),
+    p_q: $('q').value.trim(), p_pais: $('pais').value, p_provincia: $('prov').value, p_min: num($('min').value), p_max: num($('max').value),
     p_ordem: $('ordem').value, p_limite: POR_PAGINA, p_offset: pagina * POR_PAGINA });
   aProcurar = false;
   if (error) { $('res').textContent = /procurar_produtos|function/i.test(error.message || '') ? 'A pesquisa ainda não está disponível. Tente mais tarde.' : FC.traduzirErro(error); return; }
@@ -124,7 +125,7 @@ async function procurar(novo) {
   $('grelha').insertAdjacentHTML('beforeend', lista.map(cartao).join(''));
   const total = $('grelha').children.length;
   $('res').textContent = total ? (total + (lista.length === POR_PAGINA ? '+' : '') + (total === 1 ? ' produto' : ' produtos')) : '';
-  const comFiltros = $('q').value.trim() || $('prov').value || $('min').value || $('max').value;
+  const comFiltros = $('q').value.trim() || $('pais').value || $('prov').value || $('min').value || $('max').value;
   if (!total) $('grelha').innerHTML = '<p class="vazio" style="grid-column:1/-1">' + (comFiltros
     ? FC.t('Nenhum produto encontrado. Experimente outra palavra ou tire os filtros.')
     : FC.t('Ainda não há produtos. Quando as empresas adicionarem produtos com preço, aparecem aqui.')) + '</p>';
@@ -135,7 +136,7 @@ async function procurar(novo) {
 (async function () {
   me = await FC.boot();
   if (!me) return;
-  (window.FCP && FCP.PROVINCIAS || []).forEach(p => $('prov').insertAdjacentHTML('beforeend', '<option value="' + esc(p) + '">' + esc(p) + '</option>'));
+  await FCP.filtrosLocal($('pais'), $('prov'), true, () => procurar(true));
   const q = new URLSearchParams(location.search).get('q'); if (q) $('q').value = q;
   ['prov', 'ordem'].forEach(id => $(id).addEventListener('change', () => procurar(true)));
   let t = null;

@@ -175,7 +175,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 <div class="container">
   <span class="etiqueta"><i class="fas fa-bullhorn"></i> Anúncios</span>
-  <h1 class="titulo-pag" data-en="Promotions, jobs and <em>services</em>">Promoções, vagas e <em>serviços</em></h1>
+  <h1 class="titulo-pag" data-en="Promotions, jobs and <em>services</em>" data-fr="Promotions, emplois et <em>services</em>" data-es="Promociones, empleos y <em>servicios</em>">Promoções, vagas e <em>serviços</em></h1>
   <p class="intro">Anúncios das empresas da Feira Comercial. Fale diretamente com quem anuncia.</p>
 
   <!-- só para empresas: o único sítio para criar um anúncio (antes estava no topo, ao lado do sino) -->
@@ -195,7 +195,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
     </div>
     <div class="filtros">
       <input type="text" id="searchInput" class="search-bar" placeholder="🔍 O que procura hoje?" oninput="agendar()">
-      <select id="filtroProvincia" onchange="carregar()"></select>
+      <select id="filtroPais" aria-label="País"></select>
+      <select id="filtroProvincia" aria-label="Província ou região" onchange="carregar()" style="display:none"></select>
     </div>
   </div>
 
@@ -299,9 +300,9 @@ function abrirModal(id) { document.getElementById(id).classList.add('aberto'); d
 function fecharModal(id) { document.getElementById(id).classList.remove('aberto'); document.body.style.overflow = ''; }
 
 (async function init() {
-  document.getElementById('filtroProvincia').innerHTML = FCP.opcoes(FCP.PROVINCIAS, '', 'Todas as províncias');
   me = await FC.boot();
   if (!me) return;
+  const filtros = FCP.filtrosLocal(document.getElementById('filtroPais'), document.getElementById('filtroProvincia'), true, () => carregar());
   souEmpresa = FC.podeComoEmpresa(me);          // empresas e contas da equipa
   mensalidadeAtiva = FC.podePublicar(me);
   document.getElementById('btnAnunciar').style.display = souEmpresa ? '' : 'none';
@@ -309,6 +310,7 @@ function fecharModal(id) { document.getElementById(id).classList.remove('aberto'
   document.getElementById('avisoPessoa').style.display = souEmpresa ? 'none' : 'block';
   const qs = new URLSearchParams(location.search);
   if (qs.get('meus') && souEmpresa) { tipoAtual = 'meus'; document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.id === 'tabMeus')); }
+  await filtros;
   await carregar();
   const a = qs.get('a');
   if (a) mostrarDetalhes(a);
@@ -328,10 +330,11 @@ async function carregar() {
   if (!me) return;
   const feed = document.getElementById('feedContainer');
   const termo = document.getElementById('searchInput').value.replace(/[%,()]/g, ' ').trim();
+  const pais = document.getElementById('filtroPais').value;
   const prov = document.getElementById('filtroProvincia').value;
 
   let q = supabaseClient.from('vagas_anuncios')
-    .select('*, empresa:perfis!vagas_anuncios_empresa_perfil_fkey' + (prov ? '!inner' : '') + '(id, full_name, avatar_url, province, city, sector, website)')
+    .select('*, empresa:perfis!vagas_anuncios_empresa_perfil_fkey' + ((pais || prov) ? '!inner' : '') + '(id, full_name, avatar_url, province, country, city, sector, website)')
     .order('data_publicacao', { ascending: false })
     .limit(60);
   if (tipoAtual === 'meus') q = q.eq('empresa_id', me.id);
@@ -339,6 +342,7 @@ async function carregar() {
     q = q.eq('ativo', true);
     if (tipoAtual !== 'todos') q = q.eq('tipo', tipoAtual);
   }
+  if (pais) q = q.eq('empresa.country', pais);
   if (prov) q = q.eq('empresa.province', prov);
   if (termo) q = q.or(`titulo.ilike.%${termo}%,descricao.ilike.%${termo}%,localizacao.ilike.%${termo}%`);
 
@@ -348,6 +352,7 @@ async function carregar() {
   const hoje = FC.hojeISO();   // data de hoje aqui (antes era a de Londres: errado entre 00h e 02h)
   anuncios = (data || []).filter(a =>
     (tipoAtual === 'meus' || !a.validade || a.validade >= hoje) &&     // esconde os que já expiraram
+    (!pais || (a.empresa && (a.empresa.country || 'MZ') === pais)) &&
     (!prov || (a.empresa && a.empresa.province === prov)));
   await juntarContactos(anuncios);
   await contarCandidaturas();
@@ -415,7 +420,7 @@ async function mostrarDetalhes(id) {
   let a = anuncios.find(x => x.id === id);
   if (!a) {
     const { data } = await supabaseClient.from('vagas_anuncios')
-      .select('*, empresa:perfis!vagas_anuncios_empresa_perfil_fkey(id, full_name, avatar_url, province, city, sector, website)')
+      .select('*, empresa:perfis!vagas_anuncios_empresa_perfil_fkey(id, full_name, avatar_url, province, country, city, sector, website)')
       .eq('id', id).maybeSingle();
     a = data;
     if (a) await juntarContactos([a]);
@@ -450,7 +455,7 @@ async function mostrarDetalhes(id) {
     ${vaga && !meu ? '<div id="candBox"></div>' : ''}
     <a class="empresa-box" href="perfil.html?id=${e.id}">
       <img src="${esc(logo(e))}" alt="">
-      <div><b data-no-i18n data-selo="${esc(e.id || '')}">${esc(e.full_name || FC.t('Empresa'))}</b><div style="font-size:.8rem;color:var(--text-muted);">${esc([e.sector && FC.tLista(e.sector), e.city, e.province && FC.t(e.province)].filter(Boolean).join(' · '))}</div></div>
+      <div><b data-no-i18n data-selo="${esc(e.id || '')}">${esc(e.full_name || FC.t('Empresa'))}</b><div style="font-size:.8rem;color:var(--text-muted);">${esc([e.sector && FC.tLista(e.sector), FCP.local(e)].filter(Boolean).join(' · '))}</div></div>
       <i class="fas fa-chevron-right" style="margin-left:auto;color:var(--text-muted);"></i>
     </a>
     <div class="acoes-det">

@@ -24,7 +24,7 @@
   var rodape = document.querySelector('footer.rodape');
   if (rodape) {
     rodape.innerHTML =
-      '<div class="rodape-in"><span>© ' + new Date().getFullYear() + ' Feira Comercial · Moçambique</span>' +
+      '<div class="rodape-in"><span>© ' + new Date().getFullYear() + ' Feira Comercial</span>' +
       '<span class="rodape-gestora">A Feira Comercial é gerida pela BITWEB, SU, LDA · NUIT 402324023</span>' +
       '<nav><a href="about.html">Sobre</a><a href="politicas.html">Termos e privacidade</a><a href="reclamacao.html">Reclamações e sugestões</a><a href="verificar-numero.html">Verificar número</a><a href="seguranca.html">Centro de Segurança</a><a href="apagar-conta.html">Apagar a conta</a>' +
       '<a href="Formulario.html">Criar conta</a></nav>' +
