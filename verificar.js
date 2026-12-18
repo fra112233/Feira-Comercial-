@@ -219,7 +219,7 @@
       if (!fich.vrDoc) return erro(T('Tire uma foto do documento.'));
       if (!fich.vrFoto) return erro(T('Tire uma foto da loja ou da banca.'));
       if (!loc) return erro(SEM_GPS);
-      if (tel.replace(/\D/g, '').length < 9) return erro(T('Escreva um telefone com 9 dígitos.'));
+      if (tel.replace(/\D/g, '').length < 9) return erro(T('Escreva um telefone com pelo menos 9 dígitos.'));
       const b = $('vrEnviar'); b.disabled = true; b.textContent = T('A enviar…');
       const enviados = [];
       try {

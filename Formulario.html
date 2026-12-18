@@ -5,7 +5,7 @@
 <script src="i18n.js"></script>
 <link rel="canonical" href="https://www.feira-comercial.com/Formulario.html">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Criar Conta | Feira Comercial</title>
+    <title>Criar conta | Feira Comercial</title>
 <meta name="description" content="Crie a sua conta grátis na Feira Comercial e ligue-se a pessoas e empresas de todo o mundo.">
 <meta name="theme-color" content="#0b0b0c">
 <meta property="og:type" content="website">
@@ -197,7 +197,7 @@
 <a class="fc-marca" href="index.html" title="Feira Comercial"><img src="images/logo-icone.svg" alt="Feira Comercial"><span class="fc-marca-txt"><b>Feira Comercial</b><small>Explore, Exiba, Expanda</small></span></a>
 
 <div class="form-card">
-    <h2>Criar Conta</h2>
+    <h2>Criar conta</h2>
     <p class="subtitle">Só precisamos do essencial. O resto completa no seu perfil.</p>
     <p class="legenda-req"><span class="req">*</span> Obrigatório</p>
 
@@ -234,8 +234,8 @@
             <button type="button" class="pw-toggle" onclick="togglePw('password', this)" title="Mostrar/ocultar">👁</button>
             <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
             <div id="strength-label"></div>
-            <button type="button" class="gen-btn" onclick="gerarSenha()">✨ Gerar senha forte fácil (copiar)</button>
-            <small class="hint">Letras e números. Sem símbolos obrigatórios — escolhe algo que consigas memorizar.</small>
+            <button type="button" class="gen-btn" onclick="gerarSenha()">✨ Gerar palavra-passe forte (copiar)</button>
+            <small class="hint">Letras e números. Sem símbolos obrigatórios — escolha algo que consiga memorizar.</small>
         </div>
 
         <!-- Confirmar -->
@@ -358,7 +358,7 @@
         </div>
 
         <div class="fc-captcha" style="display:flex;justify-content:center;margin:10px 0"></div>
-        <button type="submit" class="submit-btn" id="submitBtn">Criar Conta</button>
+        <button type="submit" class="submit-btn" id="submitBtn">Criar conta</button>
         <p class="faltam" id="faltam"></p>
 
         <div id="submit-status"></div>
@@ -452,7 +452,7 @@
         validateAll();
         // copiar automaticamente para a área de transferência
         navigator.clipboard?.writeText(senha).then(() => {
-            document.getElementById('strength-label').textContent = 'Senha copiada! Guarda-a num sítio seguro. ✅';
+            document.getElementById('strength-label').textContent = 'Palavra-passe copiada! Guarde-a num sítio seguro. ✅';
         });
     }
 
@@ -476,7 +476,7 @@
 
         if (v.length < MIN_PW) {
             fill.classList.add('weak');
-            label.textContent = 'Muito curta — usa pelo menos ' + MIN_PW + ' caracteres';
+            label.textContent = 'Muito curta — use pelo menos ' + MIN_PW + ' caracteres';
             label.style.color = 'var(--error)';
             pwEl.classList.add('invalid'); pwEl.classList.remove('valid');
             return false;
@@ -517,7 +517,7 @@
             [emailEl, 'E-mail', EMAIL_REGEX.test(emailEl.value.trim()), emailEl.value.trim() ? 'E-mail inválido.' : 'Escreva o seu e-mail.'],
             [pwEl, 'Palavra-passe', pwEl.value.length >= MIN_PW, pwEl.value ? 'Mínimo ' + MIN_PW + ' caracteres.' : 'Escolha uma palavra-passe.'],
             [pwConf, 'Confirmar palavra-passe', pwConf.value.length > 0 && pwConf.value === pwEl.value, pwConf.value ? 'Não coincide.' : 'Repita a palavra-passe.'],
-            [celEl, empresa ? 'Telefone' : 'Celular', celEl.value.replace(/\D/g, '').length >= 9, 'Escreva o número (9 dígitos).'],
+            [celEl, empresa ? 'Telefone' : 'Celular', celEl.value.replace(/\D/g, '').length >= 9, 'Escreva o número (pelo menos 9 dígitos).'],
             [$('morada'), 'Morada', $('morada').value.trim().length >= 3, 'Escreva a morada.'],
             empresa ? [$('setor'), 'Setor', $('setor').value !== '', 'Escolha o setor.']
                     : [$('genero'), 'Género', $('genero').value !== '', 'Escolha uma opção.']
@@ -608,7 +608,7 @@
     }
     function setLoading(on) {
         btn.disabled = on;
-        btn.textContent = on ? 'A criar conta...' : 'Criar Conta';
+        btn.textContent = on ? 'A criar conta...' : 'Criar conta';
     }
 
     // ── Submissão ──

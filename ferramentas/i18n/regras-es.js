@@ -57,5 +57,8 @@
     [/^O texto tem uma palavra ofensiva \("(.+?)"\)\. As regras da Feira Comercial não permitem insultos nem palavrões: reescreva, por favor\.$/, 'El texto tiene una palabra ofensiva ("$1"). Las normas de Feira Comercial no permiten insultos ni palabrotas: vuelva a escribirlo, por favor.'],
     [/^(.+) · há (\d+) (min|h|d)$/, '$1 · hace $2 $3'],
     [/^(.+) · agora$/, '$1 · ahora'],
-    [/^· (\d+) mes(es)? · (.+)$/, function (m, n, p, r) { return '· ' + n + (n === '1' ? ' mes · ' : ' meses · ') + api.t(r); }]
+    [/^· (\d+) mes(es)? · (.+)$/, function (m, n, p, r) { return '· ' + n + (n === '1' ? ' mes · ' : ' meses · ') + api.t(r); }],
+    [/^Você e mais (\d+) pessoas?$/, function (m, n) { return 'Usted y ' + n + (n === '1' ? ' persona más' : ' personas más'); }],
+    [/^Conta criada há (\d+) dias\.$/, 'Cuenta creada hace $1 días.'], [/^há (\d+) semanas?$/, 'hace $1 semanas'],
+    [/^(.+) terminou a live$/, '$1 terminó el directo']
   ];

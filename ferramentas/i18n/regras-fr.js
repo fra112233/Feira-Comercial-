@@ -4,10 +4,10 @@
 
   var REGRAS = [
     [/^Os seus dias grátis acabam em (\d+) dias$/, 'Vos jours gratuits se terminent dans $1 jours'],
-    [/^A mensalidade termina em (\d+) dias$/, "L'abonnement se termine dans $1 jours"],
+    [/^A mensalidade termina em (\d+) dias$/, "La mensualité se termine dans $1 jours"],
     [/^Pague (\d+) MT para continuar a mostrar a sua loja\.$/, 'Payez $1 MT pour continuer à montrer votre boutique.'],
-    [/^Faltam (\d+) campos: (.+)$/, function (m, n, l) { return n + ' champs manquants : ' + l.split(', ').map(function (x) { return api.t(x); }).join(', '); }],
-    [/^Falta 1 campo: (.+)$/, function (m, l) { return '1 champ manquant : ' + api.t(l); }],
+    [/^Faltam (\d+) campos: (.+)$/, function (m, n, l) { return n + ' champs manquants : ' + l.split(', ').map(function (x) { return api.t(x); }).join(', '); }],
+    [/^Falta 1 campo: (.+)$/, function (m, l) { return '1 champ manquant : ' + api.t(l); }],
     [/^há (\d+) min$/, 'il y a $1 min'], [/^há (\d+) h$/, 'il y a $1 h'], [/^há (\d+) d$/, 'il y a $1 j'], [/^há (\d+) dias?$/, 'il y a $1 jours'],
     [/^agora mesmo$/, "à l'instant"], [/^agora$/, 'maintenant'],
     [/^(\d+) Gostos?$/, function (m, n) { return n + " J'aime"; }],
@@ -36,7 +36,7 @@
     [/^(\d+) avaliaç(ão|ões)$/, function (m, n) { return n + ' avis'; }],
     [/^(\d+)% vs\. (\d+) dias antes$/, '$1 % par rapport aux $2 jours précédents'],
     [/^Quantas pessoas viram e contactaram (.+)\. Cada pessoa só conta uma vez por visita\.$/, function (m, a) { return 'Combien de personnes ont vu et contacté ' + (a === 'a sua empresa' ? 'votre entreprise' : a) + '. Chaque personne ne compte qu\'une fois par visite.'; }],
-    [/^Resposta pública a (.+):$/, function (m, a) { return 'Réponse publique à ' + (a === 'este cliente' ? 'ce client' : a) + ' :'; }],
+    [/^Resposta pública a (.+):$/, function (m, a) { return 'Réponse publique à ' + (a === 'este cliente' ? 'ce client' : a) + ' :'; }],
     [/^hoje às (\d{1,2}:\d{2})$/, "aujourd'hui à $1"], [/^ontem às (\d{1,2}:\d{2})$/, 'hier à $1'], [/^amanhã às (\d{1,2}:\d{2})$/, 'demain à $1'],
     [/^hoje, (.+), às (\d{1,2}:\d{2})$/, "aujourd'hui, $1, à $2"],
     [/^(.*\d.*?),? às (\d{1,2}:\d{2})$/, '$1 à $2'],
@@ -54,8 +54,11 @@
     [/^Pague (\d+) MT por (.+) para continuar a publicar\.$/, function (m, v, x) { return 'Payez ' + v + ' MT par ' + x.replace('transferência bancária', 'virement bancaire').replace(' ou ', ' ou ') + ' pour continuer à publier.'; }],
     [/^por (.+) para a sua empresa$/, function (m, x) { return 'par ' + x.replace('transferência bancária', 'virement bancaire') + ' pour que votre entreprise'; }],
     [/^Pague (\d+) MT para não ficar sem acesso a publicações, anúncios e Live\.$/, "Payez $1 MT pour garder l'accès aux publications, annonces et Live."],
-    [/^O texto tem uma palavra ofensiva \("(.+?)"\)\. As regras da Feira Comercial não permitem insultos nem palavrões: reescreva, por favor\.$/, "Le texte contient un mot offensant (« $1 »). Les règles de Feira Comercial n'autorisent ni insultes ni grossièretés : veuillez le réécrire."],
+    [/^O texto tem uma palavra ofensiva \("(.+?)"\)\. As regras da Feira Comercial não permitem insultos nem palavrões: reescreva, por favor\.$/, "Le texte contient un mot offensant (« $1 »). Les règles de Feira Comercial n'autorisent ni insultes ni grossièretés : veuillez le réécrire."],
     [/^(.+) · há (\d+) (min|h|d)$/, function (m, a, n, u) { return a + ' · il y a ' + n + ' ' + (u === 'd' ? 'j' : u); }],
     [/^(.+) · agora$/, '$1 · maintenant'],
-    [/^· (\d+) mes(es)? · (.+)$/, function (m, n, p, r) { return '· ' + n + ' mois · ' + api.t(r); }]
+    [/^· (\d+) mes(es)? · (.+)$/, function (m, n, p, r) { return '· ' + n + ' mois · ' + api.t(r); }],
+    [/^Você e mais (\d+) pessoas?$/, function (m, n) { return 'Vous et ' + n + (n === '1' ? ' autre personne' : ' autres personnes'); }],
+    [/^Conta criada há (\d+) dias\.$/, 'Compte créé il y a $1 jours.'], [/^há (\d+) semanas?$/, 'il y a $1 semaines'],
+    [/^(.+) terminou a live$/, '$1 a terminé le live']
   ];
