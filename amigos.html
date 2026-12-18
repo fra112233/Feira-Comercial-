@@ -213,6 +213,7 @@ let perfis = [];          // resultado de "Descobrir" (sugestões ou pesquisa)
 let seguindo = new Set(); // ids que eu sigo
 let seguidores = new Set(); // ids que me seguem
 let perfisSeguindo = [];
+let ligacoesProntas = false;
 let perfisSeguidores = [];
 let currentTab = 'sugestoes';
 let filter = '';
@@ -231,6 +232,13 @@ const CAMPOS = 'id, full_name, username, type, sector, bio, city, province, avat
   if (q) document.getElementById('searchInput').value = q;
   me = await FC.boot();
   if (!me) return;
+  // amigos.html?aba=seguindo / ?aba=seguidores (menu do perfil)
+  const aba = new URLSearchParams(location.search).get('aba');
+  const btnAba = { seguindo: 'tab-seg', seguidores: 'tab-fol' }[aba];
+  if (btnAba) {   // sem desenhar ainda (a lista chega já a seguir), para não piscar "Ainda não segue ninguém"
+    currentTab = aba;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === btnAba));
+  }
   await Promise.all([carregarLigacoes(), carregarPerfis()]);
 })();
 
@@ -267,6 +275,7 @@ async function carregarLigacoes(){
   perfisSeguidores = (b.data || []).map(r => r.p).filter(Boolean);
   seguindo = new Set(perfisSeguindo.map(p => p.id));
   seguidores = new Set(perfisSeguidores.map(p => p.id));
+  ligacoesProntas = true;
   atualizarBadges();
   render();
   // número de seguidores de quem aparece nas listas
@@ -358,6 +367,8 @@ function render(){
   const titulo = document.getElementById('secTitulo');
   const btnMais = document.getElementById('verMais');
   let lista, vazio;
+  // aberto diretamente em "A seguir"/"Seguidores": espera pela lista em vez de dizer que está vazia
+  if (currentTab !== 'sugestoes' && !ligacoesProntas) { grid.innerHTML = '<p style="text-align:center;padding:30px;opacity:.7"><i class="fas fa-spinner fa-spin"></i> ' + FC.t('A carregar…') + '</p>'; titulo.style.display = 'none'; btnMais.style.display = 'none'; return; }
   if (currentTab === 'seguindo') { lista = filtrarLocal(perfisSeguindo); vazio = 'Ainda não segue ninguém. Veja sugestões em "Descobrir".'; }
   else if (currentTab === 'seguidores') { lista = filtrarLocal(perfisSeguidores); vazio = 'Ainda ninguém o segue.'; }
   else { lista = perfis; vazio = termoPesquisa() ? 'Nenhum perfil encontrado.' : 'Por agora não há sugestões. Experimente pesquisar um nome, setor ou cidade.'; }

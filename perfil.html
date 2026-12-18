@@ -284,6 +284,11 @@ body.light-mode .fc-marca-txt b{background:linear-gradient(180deg,#c98d10,#8a5a0
             text-align: center;
         }
 
+        a.sidebar-item { text-decoration: none; }
+        .sidebar-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .sidebar-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+            background: #ef4444; color: #fff; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; }
+
         /* ==================== PROFILE HEADER ==================== */
         .profile-header {
             background: var(--bg-secondary);
@@ -1375,37 +1380,37 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
 <div class="main-container">
     <!-- ==================== SIDEBAR LEFT ==================== -->
     <aside class="sidebar-left">
-        <div class="sidebar-section">
+        <nav class="sidebar-section" aria-label="Menu">
             <div class="sidebar-title">Menu</div>
-            <div class="sidebar-item">
+            <a class="sidebar-item" href="index.html">
                 <i class="fas fa-home"></i> Início
-            </div>
-            <div class="sidebar-item">
+            </a>
+            <a class="sidebar-item" href="produtos.html" title="Procurar produtos e lojas">
                 <i class="fas fa-compass"></i> Explorar
-            </div>
-            <div class="sidebar-item">
-                <i class="fas fa-bell"></i> Notificações
-            </div>
-            <div class="sidebar-item">
-                <i class="fas fa-envelope"></i> Mensagens
-            </div>
-            <div class="sidebar-item">
+            </a>
+            <a class="sidebar-item" href="#" onclick="event.preventDefault(); if (window.FC && FC.abrirNotificacoes) FC.abrirNotificacoes(); else location.href='index.html';">
+                <i class="fas fa-bell"></i> Notificações<span class="sidebar-badge" data-fc-notif style="display:none"></span>
+            </a>
+            <a class="sidebar-item" href="mensagen.html">
+                <i class="fas fa-envelope"></i> Mensagens<span class="sidebar-badge" data-fc-msgs style="display:none"></span>
+            </a>
+            <a class="sidebar-item" href="index.html?f=guardados" title="Publicações que guardou">
                 <i class="fas fa-bookmark"></i> Guardados
-            </div>
-        </div>
+            </a>
+        </nav>
 
-        <div class="sidebar-section">
+        <nav class="sidebar-section" aria-label="Comunidades">
             <div class="sidebar-title">Comunidades</div>
-            <div class="sidebar-item">
+            <a class="sidebar-item" href="amigos.html">
                 <i class="fas fa-users"></i> Amigos
-            </div>
-            <div class="sidebar-item">
+            </a>
+            <a class="sidebar-item" href="amigos.html?aba=seguindo" title="Contas que segue">
                 <i class="fas fa-star"></i> Seguindo
-            </div>
-            <div class="sidebar-item">
+            </a>
+            <a class="sidebar-item" href="perfil.html#gostos" onclick="return abrirFavoritos(event)" title="Publicações de que gostou">
                 <i class="fas fa-heart"></i> Favoritos
-            </div>
-        </div>
+            </a>
+        </nav>
     </aside>
 
     <!-- ==================== MAIN FEED ==================== -->
@@ -1706,6 +1711,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
             modoVisita = alvoId !== meuId;
             // os gostos de cada pessoa são privados: o separador "Gostos" só aparece no meu perfil
             const tg = document.getElementById('tabGostos'); if (tg) tg.style.display = modoVisita ? 'none' : '';
+            abrirGostosDoLink();
             if (!modoVisita) mostrarModoDono();
             if (perfilAtual && perfilAtual.id !== alvoId) perfilAtual = null;
 
@@ -2199,6 +2205,26 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
             if (e.key === 'Escape') closeLightbox();
         }
     });
+
+    // ── Menu do lado esquerdo: "Favoritos" = separador "Gostos" do MEU perfil ──
+    function abrirFavoritos(e) {
+        const b = document.getElementById('tabGostos');
+        // no perfil de outra pessoa o separador está escondido: vai para o meu perfil
+        if (!b || b.style.display === 'none') return true;
+        if (e) e.preventDefault();
+        switchTab('likes', b);
+        b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return false;
+    }
+    // perfil.html#gostos (vindo do menu noutra página ou no perfil de outra pessoa)
+    function abrirGostosDoLink() {
+        if (location.hash !== '#gostos') return;
+        const b = document.getElementById('tabGostos');
+        if (!b || b.style.display === 'none') return;
+        history.replaceState(null, '', location.pathname + location.search);
+        switchTab('likes', b);
+        setTimeout(() => b.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    }
 
     // ==================== TABS ==================== 
     function switchTab(tab, btn) {
