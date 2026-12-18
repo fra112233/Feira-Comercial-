@@ -103,6 +103,13 @@
       <div class="linha-sw"><span>Perfil visível na pesquisa</span><button type="button" class="sw" id="swVis" aria-label="Perfil visível na pesquisa"></button></div>
     </section>
 
+    <!-- Proteção do aparelho (só na Europa: regra europeia dos "cookies") -->
+    <section class="cartao sec" id="secAparelho" style="display:none">
+      <h2><i class="fas fa-shield-halved"></i> Proteção contra burlas neste aparelho</h2>
+      <p>Para travar burlas e contas falsas, a Feira Comercial pode guardar um código neste aparelho e um resumo das suas características (tipo de ecrã, idioma, fuso horário). Não guarda fotos, contactos nem localização.</p>
+      <div class="linha-sw"><span>Proteção do aparelho</span><button type="button" class="sw" id="swAparelho" aria-label="Proteção do aparelho"></button></div>
+    </section>
+
     <!-- 2FA -->
     <section class="cartao sec" id="sec2fa">
       <h2><i class="fas fa-key"></i> Verificação em dois passos</h2>
@@ -175,6 +182,22 @@ function iniciarVisibilidade() {
     if (error) { FC.toast('Erro: ' + FC.traduzirErro(error)); return; }
     me.visibility = novo; localStorage.removeItem('fc_profile'); pinta();
     FC.toast(novo === 'publico' ? 'O seu perfil aparece na pesquisa.' : 'O seu perfil deixou de aparecer na pesquisa.');
+  };
+}
+
+// ---------- proteção do aparelho (Europa) ----------
+function iniciarAparelho() {
+  if (!FC.naEuropa || !FC.naEuropa()) return;
+  $('secAparelho').style.display = '';
+  const sw = $('swAparelho');
+  const pinta = () => sw.classList.toggle('on', FC.consentimentoAparelho() === 'sim');
+  pinta();
+  sw.onclick = () => {
+    const ligar = FC.consentimentoAparelho() !== 'sim';
+    FC.definirConsentimentoAparelho(ligar);
+    if (ligar) FC.registarAparelho(me.id);
+    pinta();
+    FC.toast(ligar ? 'Proteção do aparelho ligada.' : 'Proteção do aparelho desligada. O código guardado neste aparelho foi apagado.');
   };
 }
 
@@ -351,6 +374,7 @@ $('btnApagar').onclick = async () => {
   $('btnCancelarApagar').onclick = () => { $('formApagar').style.display = 'none'; $('btnMostrarApagar').style.display = ''; $('apSenha').value = ''; $('apConf').value = ''; msg('apEstado', ''); };
   iniciarMensagens();
   iniciarVisibilidade();
+  iniciarAparelho();
   desenhar2FA();
   if (location.hash === '#2fa') $('sec2fa').scrollIntoView({ block: 'start', behavior: 'smooth' });
   if (location.hash === '#secApagar') $('secApagar').scrollIntoView({ block: 'start', behavior: 'smooth' });   // vindo de apagar-conta.html
