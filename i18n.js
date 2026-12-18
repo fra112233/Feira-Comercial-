@@ -117,8 +117,11 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(pilula, 50); });
   else setTimeout(pilula, 50);
 
-  if (lang === 'pt') return;
+  // O site tem a sua própria tradução: o tradutor do Chrome não deve oferecer "Traduzir a página?".
+  document.documentElement.setAttribute('translate', 'no');
+  document.documentElement.classList.add('notranslate');
   document.documentElement.lang = lang;
+  if (lang === 'pt') return;
 
   // O dicionário e o tradutor (i18n-en.js, i18n-fr.js, i18n-es.js, ~110 KB) só se descarregam para quem usa esse idioma.
   // Em português, cada página carrega só este ficheiro pequeno.

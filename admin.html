@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt" translate="no">
 <head>
 <meta charset="UTF-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>Administração | Feira Comercial</title>
@@ -349,7 +350,7 @@ body.com-grupos #toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
         <ol>
           <li><b>Antes de suspender, guarde as provas:</b> capturas de ecrã da conversa, do perfil, dos números e dos comprovativos, com a data.</li>
           <li>Em Contas → <b>Suspender</b>, escolha <b>3</b> (modelo 3).</li>
-          <li>Os números de telefone e M-Pesa da conta ficam proibidos sozinhos com a suspensão (Suspeitos → Números proibidos). Junte lá outros números que a pessoa tenha usado.</li>
+          <li>Em burla, golpes ou pedidos de códigos, responda OK quando o painel perguntar se quer proibir os números de telefone e M-Pesa. Junte em Suspeitos → Números proibidos outros números que a pessoa tenha usado.</li>
           <li>Se for loja verificada, retire a coroa.</li>
           <li>Avise as vítimas quando o painel o propuser.</li>
           <li><b>Crime</b> (burla, armas, drogas, violência): apresente queixa à PRM ou ao SERNIC com as provas. Se a pessoa estiver noutro país, às autoridades desse país.</li>
@@ -1218,6 +1219,13 @@ function fimSuspensao(motivo) {
   return m ? new Date(+m[3], +m[2] - 1, +m[1], 23, 59) : null;
 }
 
+// Proibir os números só em burla: o cliente que os vir recebe um aviso vermelho de burla.
+function perguntarNumeros(nome, burla) {
+  return confirm((burla ? 'Esta conta tem sinais de burla.\n\n' : '') +
+    'Proibir também os números de telefone e M-Pesa de ' + nome + '?\n\n' +
+    'Só para burla, golpes ou pedidos de códigos: quem vir estes números recebe um aviso vermelho de burla.\n' +
+    'Para insultos, spam ou outras infrações, carregue em Cancelar.');
+}
 async function suspender(id, sim) {
   const c = contas.find(x => x.id === id); if (!c) return;
   let motivo = null;
@@ -1225,7 +1233,8 @@ async function suspender(id, sim) {
     motivo = escolherSancao(c.full_name || 'esta conta', '1');
     if (motivo === null) return;
   } else if (!confirm('Reativar a conta de ' + (c.full_name || 'esta conta') + '?')) return;
-  const { error } = await supabaseClient.rpc('admin_suspender', { p_uid: id, p_suspender: sim, p_motivo: motivo });
+  const numeros = sim && perguntarNumeros(c.full_name || 'esta conta', false);
+  const { error } = await supabaseClient.rpc('admin_suspender', { p_uid: id, p_suspender: sim, p_motivo: motivo, p_proibir_numeros: !!numeros });
   if (error) { toast('Erro: ' + esc(FC.traduzirErro(error))); return; }
   c.bloqueado = sim; c.bloqueio_motivo = sim ? motivo : null;
   toast(sim ? '🚫 Conta suspensa.' : '✅ Conta reativada.'); desenharContas();
@@ -1268,10 +1277,11 @@ document.querySelectorAll('#filtrosSusp button').forEach(b => b.onclick = () => 
 });
 async function suspenderSuspeito(id) {
   const s = suspeitos.find(x => x.id === id); const nome = (s && s.nome) || 'esta conta';
-  // suspeito de burla: por defeito muito grave (os números M-Pesa/telefone dela ficam proibidos)
+  // suspeito de burla: por defeito muito grave
   const motivo = escolherSancao(nome, '3', 'sinais de burla (pedidos de pagamento adiantado ou de códigos)');
   if (motivo === null) return;
-  const { error } = await supabaseClient.rpc('admin_suspender', { p_uid: id, p_suspender: true, p_motivo: motivo });
+  const numeros = perguntarNumeros(nome, true);
+  const { error } = await supabaseClient.rpc('admin_suspender', { p_uid: id, p_suspender: true, p_motivo: motivo, p_proibir_numeros: numeros });
   if (error) { toast('Erro: ' + esc(FC.traduzirErro(error))); return; }
   suspeitos = suspeitos.filter(x => x.id !== id); desenharSuspeitos();
   $('cSusp').textContent = suspeitos.filter(x => x.pontos >= 50).length;
