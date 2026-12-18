@@ -971,6 +971,12 @@ window.addEventListener('DOMContentLoaded', async () => {
     initRollingFeed();
     ligarTempoReal();
     abrirDoLink();
+    // index.html?f=guardados (menu "Guardados" do perfil) — abre logo nesse filtro
+    const fLink = new URLSearchParams(location.search).get('f');
+    if (fLink && document.querySelector('#feed-filtros [data-f="' + CSS.escape(fLink) + '"]')) {
+        history.replaceState(null, '', 'index.html');
+        mudarFiltroFeed(fLink);
+    }
     contarOfertasPerto();
     // de 5 em 5 min só com a página à vista (com o telemóvel no bolso não gasta nada)
     setInterval(() => { if (document.visibilityState === 'visible') { carregarPosts(); carregarStories(); } }, 5 * 60 * 1000);
