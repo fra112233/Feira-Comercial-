@@ -559,7 +559,7 @@ try { if (localStorage.getItem('lightMode') === 'true') {
         <!-- Empty state -->
         <div class="empty-chat" id="emptyState">
             <i class="fas fa-comments"></i>
-            <p>Seleciona uma conversa para começar</p>
+            <p>Selecione uma conversa para começar</p>
         </div>
 
         <!-- Active chat (hidden initially) -->
@@ -689,7 +689,7 @@ function previewDe(m) {
     if (m.deleted) return '🚫 ' + FC.t('Mensagem apagada');
     if (escondidaNaApp(m)) return '💬';
     const p = m.media_type === 'image' ? '📷 ' + FC.t('Foto') : m.media_type === 'video' ? '🎥 ' + FC.t('Vídeo') : m.media_type === 'audio' ? '🎤 ' + FC.t('Mensagem de voz') + (m.file_size ? ' (' + m.file_size + ')' : '') : m.media_type === 'doc' ? '📎 ' + (m.file_name || FC.t('Ficheiro')) : (m.content || '');
-    return (m.sender_id === ME.id ? FC.t('Tu:') + ' ' : '') + p;
+    return (m.sender_id === ME.id ? FC.t('Você:') + ' ' : '') + p;
 }
 
 // ─── IDENTIDADE ───
@@ -1091,7 +1091,7 @@ function renderMessages() {
     scrollToBottom();
 }
 
-function nomeDe(id) { return id === ME.id ? FC.t('Tu') : ((perfisCache[id] || {}).full_name || FC.t('Utilizador')); }
+function nomeDe(id) { return id === ME.id ? FC.t('Você') : ((perfisCache[id] || {}).full_name || FC.t('Utilizador')); }
 
 function buildBubble(msg) {
     const minha = msg.sender_id === ME.id;
@@ -1687,7 +1687,7 @@ async function toggleBlock(contactId) {
         bloqueei.delete(contactId);
         showToast(`${nome} foi desbloqueado.`);
     } else {
-        if (!confirm(`Bloquear ${nome}? Esta conta deixa de te poder enviar mensagens e de comentar no que publicas, e deixas de ver as publicações, vídeos e stories dela.`)) return;
+        if (!confirm(nome + '\n\n' + FC.t('Bloquear esta conta? Ela deixa de lhe poder enviar mensagens e de comentar o que publica. As publicações, vídeos e stories dela deixam de lhe aparecer.'))) return;
         const { error } = await supabaseClient.from('bloqueios').insert({ blocker_id: ME.id, blocked_id: contactId });
         if (error) { showToast('Erro: ' + FC.traduzirErro(error)); return; }
         bloqueei.add(contactId);
@@ -2215,7 +2215,7 @@ function rrSugestoes() {
         'O preço é [valor] MT.',
         'Sim, ainda temos disponível.',
         'Fazemos entrega. Diga-nos o bairro, por favor.',
-        'Estamos abertos de segunda a sábado, das 8h às 18h.',
+        'Estamos abertos de segunda a sábado, das 8h às 18h (hora de Moçambique).',
         'Pode pagar por M-Pesa ou e-Mola no momento da entrega.'
     ] : [
         'Olá! Ainda tem disponível?',

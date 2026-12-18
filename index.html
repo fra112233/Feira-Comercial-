@@ -695,7 +695,7 @@ try { if (localStorage.getItem('lightMode') === 'true') {
     <div class="search-wrapper">
         <div class="search-box">
             <i class="fas fa-search"></i>
-            <input type="text" id="search-input" placeholder="Pesquisar pessoas ou posts..." autocomplete="off">
+            <input type="text" id="search-input" placeholder="Pesquisar pessoas ou publicações..." autocomplete="off">
         </div>
         <div class="search-results" id="search-results"></div>
     </div>
@@ -731,7 +731,7 @@ try { if (localStorage.getItem('lightMode') === 'true') {
 <main>
     <!-- LEFT SIDEBAR -->
     <aside class="col-left">
-        <a href="perfil.html" class="item-link"><i class="fas fa-user-circle"></i><span>Meu Perfil</span></a>
+        <a href="perfil.html" class="item-link"><i class="fas fa-user-circle"></i><span>O meu perfil</span></a>
         <a href="amigos.html" class="item-link"><i class="fas fa-user-friends"></i><span>Amigos</span></a>
         <a href="mensagen.html" class="item-link" style="position:relative;"><i class="fas fa-comment-dots"></i><span>Mensagens</span><span data-fc-msgs class="fc-msg-badge" style="display:none;position:static;margin-left:auto;"></span></a>
         
@@ -834,7 +834,7 @@ try { if (localStorage.getItem('lightMode') === 'true') {
 
     <!-- RIGHT SIDEBAR -->
     <aside class="col-right">
-        <p style="font-weight: 700; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">Explorar Conteúdo</p>
+        <p style="font-weight: 700; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">Explorar conteúdo</p>
         <div class="rolling-feed-wrapper">
             <div id="rolling-feed-1" class="rolling-feed-container"></div>
             <div id="rolling-feed-2" class="rolling-feed-container"></div>
@@ -1118,7 +1118,7 @@ async function carregarPosts() {
             if (filtroFeed === 'ofertas') filtroFeed = 'todos';
             return carregarPosts();
         }
-        console.error('Erro ao carregar posts:', error.message);
+        console.error('Erro ao carregar publicações:', error.message);
         // não deixar o "A carregar…" para sempre: se já há publicações no ecrã ficam; senão, explica e deixa tentar outra vez
         if (!posts.length) {
             const feedEl = document.getElementById('feed');
@@ -1993,7 +1993,7 @@ function responderNoChat(postId) {
         refId: 'post-' + p.id,
         userId: p.userId,
         userName: p.userName,
-        text: p.text ? p.text.substring(0, 200) : '📷 Publicação com mídia',
+        text: p.text ? p.text.substring(0, 200) : '📷 Publicação com foto ou vídeo',
         thumb: (p.media.length > 0 && p.media[0].type === 'image') ? p.media[0].url : null,
         time: timeAgo(p.timestamp)
     };

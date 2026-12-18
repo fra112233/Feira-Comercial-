@@ -69,7 +69,9 @@
     [/^O texto tem uma palavra ofensiva \("(.+?)"\)\. As regras da Feira Comercial não permitem insultos nem palavrões: reescreva, por favor\.$/, 'The text contains an offensive word ("$1"). Feira Comercial rules do not allow insults or swearing: please rewrite it.'],
     [/^(.+) · há (\d+) (min|h|d)$/, '$1 · $2 $3 ago'],
     [/^(.+) · agora$/, '$1 · now'],
-    [/^· (\d+) mes(es)? · (.+)$/, function (m, n, p, r) { return '· ' + n + (n === '1' ? ' month · ' : ' months · ') + api.t(r); }]
+    [/^· (\d+) mes(es)? · (.+)$/, function (m, n, p, r) { return '· ' + n + (n === '1' ? ' month · ' : ' months · ') + api.t(r); }],
+    [/^Você e mais (\d+) pessoas?$/, function (m, n) { return 'You and ' + n + (n === '1' ? ' other person' : ' other people'); }],
+    [/^(.+) terminou a live$/, '$1 ended the live']
   ];
 
   var porInicio = {}, porFim = {};

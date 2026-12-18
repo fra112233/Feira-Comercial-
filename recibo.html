@@ -265,7 +265,7 @@ let _aj; window.addEventListener('resize', () => { clearTimeout(_aj); _aj = setT
     return;
   }
   mostrar(r);
-  // vindo de "Baixar PDF" (lista de pagamentos da mensalidade): abre logo a janela para guardar em PDF
+  // vindo de "Descarregar PDF" (lista de pagamentos da mensalidade): abre logo a janela para guardar em PDF
   if (new URLSearchParams(location.search).get('baixar') === '1') {
     history.replaceState(null, '', location.pathname + '?id=' + id);
     const imgs = Array.from(document.images).map(i => i.complete ? null : new Promise(ok => { i.onload = i.onerror = ok; })).filter(Boolean);

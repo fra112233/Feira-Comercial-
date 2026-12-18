@@ -1367,7 +1367,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
     <div class="header-actions">
         <a href="index.html" title="Início"><i class="fas fa-home icon-btn" style="color:#ff3344;"></i></a>
         <a href="mensagen.html" title="Mensagens" style="position:relative;display:inline-block;"><i class="fas fa-comment-dots icon-btn"></i><span data-fc-msgs class="fc-msg-badge" style="display:none"></span></a>
-        <button class="icon-btn" onclick="toggleTheme()" title="Alternar Tema">
+        <button class="icon-btn" onclick="toggleTheme()" title="Mudar tema">
             <i class="fas fa-moon" id="themeIcon"></i>
         </button>
         <button class="icon-btn" onclick="FCMenu.abrir()" title="Menu" aria-label="Menu">
@@ -1433,7 +1433,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
             <div class="profile-info-container">
                 <div class="profile-pic-wrapper">
                     <img src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%23475569%27/%3E%3Ccircle cx=%2732%27 cy=%2725%27 r=%2712%27 fill=%27%23cbd5e1%27/%3E%3Cpath d=%27M10 60c3-13 12-19 22-19s19 6 22 19z%27 fill=%27%23cbd5e1%27/%3E%3C/svg%3E" id="profileImg" class="profile-pic" alt="Perfil" onclick="openLightbox(this)" >
-                    <label class="profile-pic-edit" title="Editar Foto">
+                    <label class="profile-pic-edit" title="Editar foto">
                         <i class="fas fa-camera"></i>
                         <input type="file" accept="image/*" onchange="updateImage(this, 'profileImg')">
                     </label>
@@ -1594,7 +1594,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
 
         <!-- GALLERY PREVIEW -->
         <div class="info-card">
-            <div class="info-card-title">Fotos Recentes</div>
+            <div class="info-card-title">Fotos recentes</div>
             <div class="gallery-preview" id="recentPhotosGallery">
             </div>
         </div>
@@ -1629,7 +1629,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
 <div id="modalPost" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <h2 class="modal-title">Criar Publicação</h2>
+            <h2 class="modal-title">Criar publicação</h2>
             <button class="modal-close" onclick="closeModals()">
                 <i class="fas fa-times"></i>
             </button>
@@ -1649,7 +1649,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
             <div style="margin-top: 16px;">
                 <label style="display: flex; align-items: center; justify-content: center; gap: 8px; padding: 20px; border: 2px dashed var(--border-color); border-radius: var(--radius-md); cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border-color)'">
                     <i class="fas fa-image"></i>
-                    <span>Clica para adicionar foto ou vídeo</span>
+                    <span>Toque para adicionar uma foto ou um vídeo</span>
                     <input type="file" id="postMedia" accept="image/*,video/*" onchange="previewMedia(this)" style="display: none;">
                 </label>
             </div>
@@ -1665,7 +1665,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
 <div id="modalEdit" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <h2 class="modal-title">Editar Perfil</h2>
+            <h2 class="modal-title">Editar perfil</h2>
             <button class="modal-close" onclick="closeModals()">
                 <i class="fas fa-times"></i>
             </button>
@@ -2006,7 +2006,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
             refId: 'post-' + p.id,
             userId: alvoId,
             userName: p.userName || localStorage.getItem('fc_name') || 'Você',
-            text: p.text ? p.text.substring(0, 200) : '📷 Publicação com mídia',
+            text: p.text ? p.text.substring(0, 200) : '📷 Publicação com foto ou vídeo',
             thumb: (m && m.type === 'image') ? m.data : null,
             avatar: localStorage.getItem('fc_avatar') || null,
             time: new Date(p.timestamp).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
