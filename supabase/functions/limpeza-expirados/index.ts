@@ -111,7 +111,8 @@ Deno.serve(async (req: Request) => {
     for (const m of data ?? []) { const x = String(m.file_url ?? "").match(/\/chat-media\/([^?#]+)/); if (x) chatUsado.add(decodeURIComponent(x[1])); }
   }
   const outros: Record<string, string[]> = {};
-  for (const balde of ["videos", "avatars", "ads_media", "chat-media", "media"]) {
+  // "verificacoes": documentos e fotos da verificação de lojas de contas já apagadas
+  for (const balde of ["videos", "avatars", "ads_media", "chat-media", "media", "verificacoes"]) {
     const { data: ps, error } = await sb.storage.from(balde).list("", { limit: 1000 });
     if (error) continue;
     for (const pasta of ps ?? []) {
