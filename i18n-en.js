@@ -2180,7 +2180,7 @@
 "É proibido publicar produtos ilegais segundo a lei moçambicana ou a lei do país onde o vendedor está ou para onde vende (ex.: armas, substâncias proibidas, produtos contrafeitos ou publicidade enganosa).": "It is forbidden to post products that are illegal under Mozambican law or the law of the country where the seller is located or sells to (e.g. weapons, banned substances, counterfeit products or misleading advertising).",
 "Índice": "Contents",
 "Última atualização: 13 de outubro de 2026": "Last updated: 13 October 2026",
-"Última atualização: 18 de dezembro de 2026": "Last updated: 18 December 2026",
+"Última atualização: 20 de dezembro de 2026": "Last updated: 20 December 2026",
 "Última atualização: 30 de outubro de 2026": "Last updated: 30 October 2026",
 "Última confirmação: apagar a conta e tudo o que publicou? Não pode ser desfeito.": "Final confirmation: delete the account and everything you posted? It cannot be undone.",
 "às": "at",
