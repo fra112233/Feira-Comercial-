@@ -8,8 +8,9 @@ import fs from 'node:fs';
 
 const SITE = process.env.FC_SITE || 'https://www.feira-comercial.com';
 const PAGINAS = fs.readFileSync(new URL('./paginas.txt', import.meta.url), 'utf8').split('\n').map(s => s.trim()).filter(Boolean);
-// no modo app não pode aparecer nada que leve a pagar fora da loja
-const PROIBIDO_APP = /(pague \d|pagar agora|pagar a mensalidade|mensalidade|\bMT\/m[eê]s|transfer[eê]ncia banc|NIB\b|dias gr[aá]tis)/i;
+// no modo app não pode aparecer nada que leve a pagar FORA da loja (M-Pesa, e-Mola, banco, preços do site).
+// Falar da subscrição em si é permitido: desde a migração 095 ela vende-se dentro das apps (subscrever.html).
+const PROIBIDO_APP = /(pague \d|pagar agora|pagar a mensalidade|\bMT\/m[eê]s|transfer[eê]ncia banc|NIB\b|dias gr[aá]tis|(pague|pagar|renov\S*) no (nosso )?site)/i;
 // erros que não são do site (extensões, rede do GitHub, etc.)
 const IGNORAR = /(font-size:0;color:transparent|favicon|ERR_ABORTED|net::ERR_BLOCKED_BY_CLIENT|challenges\.cloudflare|Failed to load resource: the server responded with a status of 401)/i;
 
@@ -58,8 +59,8 @@ async function rever(ctx, modo, comSessao) {
       final = new URL(p.url()).pathname;
       if (modo === 'android' || modo === 'ios') {
         const visivel = await p.evaluate(() => document.body ? document.body.innerText : '');
-        const m = visivel.match(/[^\n]{0,60}(pague \d|pagar agora|pagar a mensalidade|mensalidade|\bMT\/m[eê]s|transfer[eê]ncia banc|NIB\b|dias gr[aá]tis)[^\n]{0,60}/i);
-        if (m && PROIBIDO_APP.test(m[0])) avisar('warning', `app ${modo} ${pag}`, 'Texto sobre pagamentos visível na app: «' + m[0].trim() + '»');
+        const m = visivel.match(new RegExp('[^\\n]{0,60}' + PROIBIDO_APP.source + '[^\\n]{0,60}', 'i'));
+        if (m) avisar('warning', `app ${modo} ${pag}`, 'Texto sobre pagamentos visível na app: «' + m[0].trim() + '»');
       }
       if (modo === 'en') {
         // em inglês não pode sobrar português (fora o que os utilizadores escreveram: nomes, publicações, mensagens)

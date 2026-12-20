@@ -23,3 +23,4 @@ verificar-numero.html
 videos.html
 loja.html?id=a73d8f73-5b2c-4f03-9deb-17aa890287dd
 lojas.html
+subscrever.html
