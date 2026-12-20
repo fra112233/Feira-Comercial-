@@ -2180,7 +2180,7 @@
 "É proibido publicar produtos ilegais segundo a lei moçambicana ou a lei do país onde o vendedor está ou para onde vende (ex.: armas, substâncias proibidas, produtos contrafeitos ou publicidade enganosa).": "Il est interdit de publier des produits illégaux selon la loi mozambicaine ou la loi du pays où se trouve le vendeur ou vers lequel il vend (ex. : armes, substances interdites, contrefaçons ou publicité mensongère).",
 "Índice": "Sommaire",
 "Última atualização: 13 de outubro de 2026": "Dernière mise à jour : 13 octobre 2026",
-"Última atualização: 18 de dezembro de 2026": "Dernière mise à jour : 18 décembre 2026",
+"Última atualização: 20 de dezembro de 2026": "Dernière mise à jour : 20 décembre 2026",
 "Última atualização: 30 de outubro de 2026": "Dernière mise à jour : 30 octobre 2026",
 "Última confirmação: apagar a conta e tudo o que publicou? Não pode ser desfeito.": "Dernière confirmation : supprimer le compte et tout ce que vous avez publié ? Cette action est irréversible.",
 "às": "à",
