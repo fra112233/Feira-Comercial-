@@ -148,8 +148,8 @@ label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
     <p class="dica-senha">É a palavra-passe que escolheu na Feira Comercial (não a do e-mail).</p>
     <div class="caps" id="caps"><i class="fas fa-triangle-exclamation"></i> As maiúsculas (Caps Lock) estão ligadas</div>
 
-    <!-- os Termos são aceites (com data) ao criar a conta; ao entrar só se lembra onde estão -->
-    <p class="termos" id="caixaTermos"><span>Ao entrar, aceita os <a href="politicas.html">Termos e Políticas de Segurança</a>.</span></p>
+    <label class="termos" id="caixaTermos"><input type="checkbox" id="termos">
+      <span>Li e aceito os <a href="politicas.html">Termos e Políticas de Segurança</a></span></label>
 
     <div class="fc-captcha" style="display:flex;justify-content:center;margin:10px 0"></div>
     <button class="btn" id="btnEntrar"><span class="girar"></span><span id="txtEntrar">Entrar</span></button>
@@ -225,6 +225,7 @@ async function entrar(e) {
   const email = $('email').value.trim().toLowerCase(), senha = $('senha').value;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { aviso('Escreva um e-mail válido.'); $('email').focus(); return; }
   if (!senha) { aviso('Escreva a sua palavra-passe.'); $('senha').focus(); return; }
+  if (!$('termos').checked) { aviso('Para entrar, aceite os Termos e Políticas de Segurança.'); $('caixaTermos').scrollIntoView({ block: 'center' }); return; }
 
   const btn = $('btnEntrar'); btn.disabled = true; btn.classList.add('carregando'); $('txtEntrar').textContent = 'A entrar…';
   try {
@@ -265,7 +266,7 @@ async function outraConta() {
       ? 'Sem ligação à internet. Ligue os dados e toque de novo no botão do e-mail.'
       : 'Este link já expirou ou já foi usado. Se a conta ainda não está confirmada, entre com o seu e-mail e palavra-passe para receber um novo.');
   }
-  try { if (localStorage.getItem(CHAVE_TERMOS)) $('caixaTermos').style.display = 'none'; } catch (x) {}
+  try { if (localStorage.getItem(CHAVE_TERMOS)) { $('termos').checked = true; $('caixaTermos').style.display = 'none'; } } catch (x) {}
   // quem já entrou neste aparelho vê primeiro o "Entrar"; quem é novo vê primeiro o "Criar conta"
   try {
     const conhecido = !!localStorage.getItem(CHAVE_TERMOS);
