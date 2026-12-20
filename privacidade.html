@@ -303,8 +303,11 @@ async function montarRelatorio(d) {
   h += secao('Produtos', (d.produtos || []).length, tabela(['Produto', 'Preço', 'Visível'], (d.produtos || []).map(x => [esc(x.nome), x.preco != null ? mtTxt(x.preco) : 'Sob consulta', x.disponivel ? 'Sim' : 'Não'])));
   h += secao('Avaliações que fiz', (d.avaliacoes_que_fiz || []).length, tabela(['Empresa', 'Estrelas', 'Comentário'], (d.avaliacoes_que_fiz || []).map(a => [nome(a.empresa_id), '★'.repeat(a.estrelas), esc(a.comentario || '')])));
   h += secao('Avaliações recebidas', (d.avaliacoes_recebidas || []).length, tabela(['Cliente', 'Estrelas', 'Comentário', 'Resposta'], (d.avaliacoes_recebidas || []).map(a => [nome(a.user_id), '★'.repeat(a.estrelas), esc(a.comentario || ''), esc(a.resposta || '')])));
-  h += secao('Pagamentos da mensalidade', (d.pagamentos || []).length, tabela(['Data', 'Meses', 'Valor', 'Método', 'Estado'], (d.pagamentos || []).map(x =>
-    [dataPt(x.created_at), String(x.meses), mtTxt(x.valor), esc({ banco: 'Transferência', mpesa: 'M-Pesa', emola: 'e-Mola' }[x.metodo] || x.metodo || ''), esc({ pendente: 'À espera', confirmado: 'Confirmado', rejeitado: 'Recusado' }[x.estado] || x.estado)])));
+  // nas apps (App Store / Google Play) não aparece o meio de pagamento usado fora da app (M-Pesa, e-Mola, banco)
+  const comMetodo = !FC.naApp();
+  h += secao('Pagamentos da mensalidade', (d.pagamentos || []).length, tabela(['Data', 'Meses', 'Valor'].concat(comMetodo ? ['Método'] : [], ['Estado']), (d.pagamentos || []).map(x =>
+    [dataPt(x.created_at), String(x.meses), mtTxt(x.valor)].concat(comMetodo ? [esc({ banco: 'Transferência', mpesa: 'M-Pesa', emola: 'e-Mola' }[x.metodo] || x.metodo || '')] : [],
+      [esc({ pendente: 'À espera', confirmado: 'Confirmado', rejeitado: 'Recusado' }[x.estado] || x.estado)]))));
   h += secao('Reclamações e sugestões', (d.reclamacoes || []).length, tabela(['Data', 'Assunto', 'Estado'], (d.reclamacoes || []).map(x => [dataPt(x.created_at), esc(x.assunto || ''), esc(x.estado || '')])));
   h += secao('Outros', null, '<table><tbody><tr><td class="k">Gostos dados</td><td>' + (d.gostos || []).length + '</td></tr><tr><td class="k">Publicações guardadas</td><td>' + (d.guardados || []).length +
     '</td></tr><tr><td class="k">Contas bloqueadas</td><td>' + ((d.bloqueios || []).map(nome).join(' · ') || 'Nenhuma') + '</td></tr></tbody></table>');
