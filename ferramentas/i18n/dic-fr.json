@@ -2201,7 +2201,6 @@
 "Publicar no feed, com fotos e vídeos": "Publier dans le fil, avec photos et vidéos",
 "Anúncios, ofertas e vagas de emprego": "Annonces, offres et offres d'emploi",
 "Fazer Live para os seus clientes": "Faire des Lives pour vos clients",
-"Produtos com preço e estatísticas da loja": "Produits avec prix et statistiques de la boutique",
 "Subscrever": "S'abonner",
 "Restaurar compras": "Restaurer les achats",
 "Gerir ou cancelar a subscrição": "Gérer ou annuler l'abonnement",
@@ -2240,5 +2239,8 @@
 "Esta compra pertence a outra conta da Feira Comercial.": "Cet achat appartient à un autre compte Feira Comercial.",
 "Só as contas de empresa podem subscrever.": "Seuls les comptes d'entreprise peuvent s'abonner.",
 "Subscrição das empresas": "Abonnement des entreprises",
-"As contas de empresa têm uma mensalidade para publicar, anunciar e fazer Live. Nas apps da App Store e da Google Play, essa subscrição é comprada e cobrada pela própria loja, renova-se automaticamente no fim de cada período e cancela-se nas definições da conta da loja, pelo menos 24 horas antes do fim do período. Os reembolsos dessas compras são tratados pela Apple ou pela Google, segundo as regras de cada loja.": "Les comptes d'entreprise ont un abonnement mensuel pour publier, faire des annonces et des Lives. Dans les applications de l'App Store et de Google Play, cet abonnement est acheté et facturé par la boutique elle-même, se renouvelle automatiquement à la fin de chaque période et s'annule dans les réglages du compte de la boutique, au moins 24 heures avant la fin de la période. Les remboursements de ces achats sont traités par Apple ou Google, selon les règles de chaque boutique."
+"As contas de empresa têm uma mensalidade para publicar, anunciar e fazer Live. Nas apps da App Store e da Google Play, essa subscrição é comprada e cobrada pela própria loja, renova-se automaticamente no fim de cada período e cancela-se nas definições da conta da loja, pelo menos 24 horas antes do fim do período. Os reembolsos dessas compras são tratados pela Apple ou pela Google, segundo as regras de cada loja.": "Les comptes d'entreprise ont un abonnement mensuel pour publier, faire des annonces et des Lives. Dans les applications de l'App Store et de Google Play, cet abonnement est acheté et facturé par la boutique elle-même, se renouvelle automatiquement à la fin de chaque période et s'annule dans les réglages du compte de la boutique, au moins 24 heures avant la fin de la période. Les remboursements de ces achats sont traités par Apple ou Google, selon les règles de chaque boutique.",
+"Catálogo da empresa e estatísticas da loja": "Catalogue de l'entreprise et statistiques de la boutique",
+"Empresas de bens e de serviços, com fotos, horário e avaliações. Não precisa de conta para ver.": "Entreprises de biens et de services, avec photos, horaires et avis. Pas besoin de compte pour voir.",
+"Ainda não há produtos no catálogo. Quando as empresas os adicionarem, aparecem aqui.": "Aucun produit dans le catalogue pour l'instant. Quand les entreprises en ajouteront, ils apparaîtront ici."
 }

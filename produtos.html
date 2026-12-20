@@ -129,7 +129,7 @@ async function procurar(novo) {
   const comFiltros = $('q').value.trim() || FCP.paisEscolhido($('pais')) || $('prov').value || $('min').value || $('max').value;
   if (!total) $('grelha').innerHTML = '<p class="vazio" style="grid-column:1/-1">' + (comFiltros
     ? FC.t('Nenhum produto encontrado. Experimente outra palavra ou tire os filtros.')
-    : FC.t('Ainda não há produtos. Quando as empresas adicionarem produtos com preço, aparecem aqui.')) + '</p>';
+    : FC.t('Ainda não há produtos no catálogo. Quando as empresas os adicionarem, aparecem aqui.')) + '</p>';
   $('mais').style.display = lista.length === POR_PAGINA ? 'block' : 'none';
   pagina++;
 }
