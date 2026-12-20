@@ -270,7 +270,6 @@
 "Anúncios | Feira Comercial": "Ads | Feira Comercial",
 "Anúncios, ofertas e vagas de emprego": "Ads, offers and job vacancies",
 "Ao criar conta ou entrar na Feira Comercial, aceita estes termos e políticas.": "By creating an account or signing in to Feira Comercial, you accept these terms and policies.",
-"Ao entrar, aceita os": "By signing in, you accept the",
 "Ao vivo": "Live",
 "Ao vivo agora": "Live now",
 "Apaga de vez o seu perfil, publicações, fotos, vídeos, mensagens, produtos e avaliações.": "Permanently deletes your profile, posts, photos, videos, messages, products and reviews.",

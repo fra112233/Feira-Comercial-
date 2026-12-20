@@ -270,7 +270,6 @@
 "Anúncios | Feira Comercial": "Anuncios | Feira Comercial",
 "Anúncios, ofertas e vagas de emprego": "Anuncios, ofertas y vacantes de empleo",
 "Ao criar conta ou entrar na Feira Comercial, aceita estes termos e políticas.": "Al crear una cuenta o entrar en Feira Comercial, acepta estos términos y políticas.",
-"Ao entrar, aceita os": "Al entrar, acepta los",
 "Ao vivo": "En directo",
 "Ao vivo agora": "En directo ahora",
 "Apaga de vez o seu perfil, publicações, fotos, vídeos, mensagens, produtos e avaliações.": "Elimina para siempre su perfil, publicaciones, fotos, vídeos, mensajes, productos y reseñas.",
