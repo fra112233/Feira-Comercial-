@@ -4,6 +4,7 @@ Disallow: /admin.html
 Disallow: /mensagen.html
 Disallow: /mensalidade.html
 Disallow: /pagar.html
+Disallow: /subscrever.html
 Disallow: /supabase/
 
 Sitemap: https://www.feira-comercial.com/sitemap.xml

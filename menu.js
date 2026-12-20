@@ -138,7 +138,9 @@ window.FCMenu = (function () {
           tile('fa-tower-broadcast', 'Live', 'live.html', (window.FC && FC._livesAgora && FC._livesAgora.length)
             ? '<span class="fc-aovivo-chip"><span class="fc-aovivo-ponto"></span>' + (FC._livesAgora.length === 1 ? 'AO VIVO' : FC._livesAgora.length + ' ao vivo') + '</span>' : '') +
           (empresa ? tile('fa-chart-column', 'Estatísticas', 'estatisticas.html') : '') +
-          (empresa ? tile('fa-credit-card', 'Mensalidade', 'mensalidade.html', mensalidadeTxt(p)) : '') +
+          // nas apps a mensalidade é uma subscrição da App Store / Google Play (subscrever.html)
+          (empresa ? (window.FC && FC.naApp && FC.naApp() ? tile('fa-crown', 'Subscrição', 'subscrever.html', mensalidadeTxt(p))
+                                                           : tile('fa-credit-card', 'Mensalidade', 'mensalidade.html', mensalidadeTxt(p))) : '') +
           (p.role === 'admin' ? tile('fa-user-shield', 'Administração', 'admin.html') : p.role === 'ajudante' ? tile('fa-headset', 'Ajuda da Equipa', 'admin.html') : '') +
         '</div>' +
         '<div class="linha"></div>' +

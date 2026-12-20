@@ -23,6 +23,8 @@ class FeiraBridgeViewController: CAPBridgeViewController {
 
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
+        // mensalidade comprada dentro da app (App Store): ver ComprasPlugin.swift
+        bridge?.registerPluginInstance(ComprasPlugin())
         guard let web = webView else { return }
         web.allowsBackForwardNavigationGestures = true
         web.scrollView.backgroundColor = UIColor(red: 11 / 255, green: 11 / 255, blue: 12 / 255, alpha: 1)
