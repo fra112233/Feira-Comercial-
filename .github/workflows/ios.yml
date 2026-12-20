@@ -121,7 +121,8 @@ jobs:
 
   testflight:
     needs: [simulador, conta-apple]
-    if: needs.conta-apple.outputs.tem == 'sim'
+    # só a partir da main: correr o workflow noutra branch compila e testa, mas não envia nada à Apple
+    if: needs.conta-apple.outputs.tem == 'sim' && github.ref == 'refs/heads/main'
     runs-on: macos-15
     timeout-minutes: 45
     defaults:

@@ -197,7 +197,8 @@ function desenharIniciar() {
   if (!FC.podeComoEmpresa(me)) { z.innerHTML = '<p class="nota" style="max-width:260px"><i class="fas fa-circle-info" style="color:var(--ouro)"></i> As lives são feitas pelas empresas. Pode assistir, comentar e mandar corações.</p>'; return; }
   if (!FC.podePublicar(me)) {
     z.innerHTML = FC.naApp()
-      ? '<p class="nota" style="max-width:260px"><i class="fas fa-circle-info" style="color:var(--ouro)"></i> ' + FC.txtSemMensalidade('') + '</p>'
+      ? '<p class="nota" style="max-width:260px"><i class="fas fa-circle-info" style="color:var(--ouro)"></i> ' + FC.txtSemMensalidade('') + '</p>' +
+        '<a class="btn" href="subscrever.html"><i class="fas fa-crown"></i> ' + FC.t('Subscrever') + '</a>'
       : '<a class="btn" href="mensalidade.html"><i class="fas fa-credit-card"></i> Pagar mensalidade para fazer Live</a>';
     return;
   }

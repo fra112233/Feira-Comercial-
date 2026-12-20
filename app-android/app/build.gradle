@@ -1,6 +1,6 @@
 // Feira Comercial — app Android
 // A app abre www.feira-comercial.com em ecrã inteiro (Trusted Web Activity, com o Chrome).
-// "?fc_app=android" diz ao site que está dentro da app da Play Store (modo app: sem botões de pagamento).
+// "?fc_app=android" diz ao site que está dentro da app da Play Store (modo app: a mensalidade só se compra com a Google Play).
 // Compilação: GitHub Actions (.github/workflows/android.yml) — gera o .aab para a Play Store e o .apk para testar.
 plugins {
     id 'com.android.application'
@@ -64,4 +64,6 @@ android {
 
 dependencies {
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.2'
+    // Google Play Billing dentro do site (Digital Goods API). 1.2.0 = Play Billing Library 8.3 (obrigatória desde 31/08/2026)
+    implementation 'com.google.androidbrowserhelper:billing:1.2.0'
 }

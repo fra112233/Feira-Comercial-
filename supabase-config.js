@@ -63,8 +63,9 @@ window.FC = window.FC || {};
 
 /* ---------- Modo app (Google Play / App Store) ----------
    As regras das lojas não deixam a app levar as pessoas a pagar fora da loja (Google Play: nem links nem
-   "linguagem que encoraje" a pagar fora; App Store 3.1.1). Por isso, nas DUAS apps não aparece nada sobre
-   mensalidade, preços ou pagamentos: os lembretes vão só por e-mail, WhatsApp e pelo site.
+   "linguagem que encoraje" a pagar fora; App Store 3.1.1). Por isso, nas DUAS apps a mensalidade só se
+   compra com a própria loja (subscrever.html + compras.js) e não aparece nada sobre M-Pesa, e-Mola, banco
+   nem preços do site: esses lembretes vão só por e-mail, WhatsApp e pelo site.
    A app nativa identifica-se no user agent ("FeiraComercialApp/android" ou "FeiraComercialApp/ios")
    ou abre a primeira página com ?fc_app=android|ios (guardado só nesta sessão, nunca no navegador normal).
    Detalhes para quem montar a app: ferramentas/app-lojas.md */
@@ -144,15 +145,15 @@ FC.toque = function (tipo) {
   if (navigator.onLine === false) document.addEventListener('DOMContentLoaded', () => mostrar(false));
 })();
 
-// mensagem neutra para a app quando a conta de empresa não pode publicar (sem falar de pagamentos)
-FC.TXT_INDISPONIVEL_APP = 'Esta função não está disponível para a sua conta de empresa neste momento.';
+// na app, quando a conta de empresa não pode publicar: a subscrição faz-se pela própria loja (subscrever.html)
+FC.TXT_INDISPONIVEL_APP = 'A subscrição da sua empresa terminou. Subscreva na app para voltar a publicar.';
 FC.txtSemMensalidade = function (textoSite) {
   const t = FC.naApp() ? FC.TXT_INDISPONIVEL_APP : textoSite;
   return FC.t ? FC.t(t) : t;
 };
-// a conta de empresa precisa de pagar: no site pergunta e abre a página; na app só informa, sem falar de pagamentos
+// a conta de empresa precisa de pagar: no site abre a página da mensalidade; na app, a subscrição da loja
 FC.pedirPagamento = function (pergunta) {
-  if (FC.naApp()) { alert(FC.txtSemMensalidade('')); return; }
+  if (FC.naApp()) { if (confirm(FC.t('A subscrição da sua empresa terminou. Ver os planos de subscrição?'))) location.href = 'subscrever.html'; return; }
   if (confirm(pergunta)) location.href = 'mensalidade.html';
 };
 // avisos do sino que falam da mensalidade: não aparecem nas apps
@@ -1368,9 +1369,19 @@ FC.boot = async function (opts = {}) {
   // avisos push: renova o registo deste aparelho em silêncio, ou convida (uma vez) a ativar
   FC.estadoPush().then(e => { if (e === 'granted') FC.ativarPush(false); else FC.convitePush(); }).catch(() => {});
   if (me && me.type === 'empresa') FC.carregarConfig().then(() => FC.lembreteMensalidade(me));
+  // apps: compras da loja que ficaram por confirmar (renovações, app fechada a meio da compra)
+  if (me && me.type === 'empresa' && FC.naApp()) FC.sincronizarCompras();
   // marca do aparelho (contra burlões que voltam com outra conta) — a conta vem da sessão
   setTimeout(() => FC.registarAparelho((session.user && session.user.id) || (me && me.id)), 1500);
   return me;
+};
+
+// carrega compras.js (só nas apps, só para empresas) e confirma no servidor as compras pendentes
+FC.sincronizarCompras = function () {
+  const correr = () => window.FCCompras && FCCompras.sincronizar().catch(() => {});
+  if (window.FCCompras) { setTimeout(correr, 2500); return; }
+  const s = document.createElement('script'); s.src = 'compras.js'; s.onload = () => setTimeout(correr, 2500);
+  document.head.appendChild(s);
 };
 
 /* ---------- Marca do aparelho (contra burlões que voltam com outra conta) ----------

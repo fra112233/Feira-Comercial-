@@ -481,7 +481,7 @@ function paginaSoNoSite() {
 }
 
 (async function () {
-  if (FC.naApp()) { paginaSoNoSite(); return; }
+  if (FC.naApp()) { location.replace('subscrever.html'); return; }   // nas apps: subscrição da App Store / Google Play
   me = await FC.boot();
   if (!me) return;
   if (me.type !== 'empresa') {

@@ -776,7 +776,7 @@ try { if (localStorage.getItem('lightMode') === 'true') {
             <div style="display:flex;align-items:center;gap:12px;">
                 <div style="font-size:26px;line-height:1" id="aviso-mensalidade-icone">💳</div>
                 <div style="flex:1;min-width:0;font-size:14px;line-height:1.4;" id="aviso-mensalidade-txt"></div>
-                <a class="publish-btn" style="opacity:1;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center" href="mensalidade.html">Pagar</a>
+                <a class="publish-btn" id="aviso-mensalidade-btn" style="opacity:1;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center" href="mensalidade.html">Pagar</a>
             </div>
         </div>
 
@@ -999,6 +999,9 @@ function aplicarMe(me) {
         document.getElementById('aviso-mensalidade-icone').textContent = 'ℹ️';
         document.getElementById('aviso-mensalidade-txt').innerHTML = '<b>' + FC.t('Publicações em pausa') + '</b><br><span style="color:var(--text-secondary);font-size:13px;">' +
             FC.t(FC.TXT_INDISPONIVEL_APP) + ' ' + FC.t('Pode continuar a ver, comentar e conversar com os seus clientes.') + '</span>';
+        // na app, a subscrição compra-se com a própria loja (App Store / Google Play)
+        const btn = document.getElementById('aviso-mensalidade-btn');
+        btn.href = 'subscrever.html'; btn.textContent = FC.t('Subscrever');
     }
     if (aviso) {
         const comoPagar = mens.ativa ? 'Pague ' + FC.valorMensalidade() + ' MT por ' + FC.meiosPagamento() + ' para continuar a publicar.'

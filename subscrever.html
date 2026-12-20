@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<script src="i18n.js"></script>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subscrição da empresa | Feira Comercial</title>
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="images/icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="ajuda.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+  // Página só das apps (App Store e Google Play). No navegador, a mensalidade paga-se na página Mensalidade.
+  if (!FC.naApp()) location.replace('mensalidade.html');
+</script>
+<script src="atualizacao.js"></script>
+<script src="menu.js"></script>
+<script src="compras.js"></script>
+<style>
+.estado { display: flex; gap: 16px; align-items: center; padding: 20px; border-radius: 18px; border: 1px solid var(--linha); background: var(--cartao); margin-top: 22px; }
+.estado .ic { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+.estado.ok .ic { background: rgba(74,222,128,.12); color: var(--ok); }
+.estado.fim .ic { background: rgba(248,113,113,.12); color: var(--erro); }
+.estado.fim { border-color: rgba(248,113,113,.35); }
+.estado b { font-size: 18px; display: block; }
+.estado span { color: var(--sub); font-size: 14px; }
+.inclui { list-style: none; display: grid; gap: 9px; margin: 14px 0 4px; padding: 0; }
+.inclui li { display: flex; gap: 10px; font-size: 14.5px; color: #d4d4d8; }
+.inclui i { color: var(--ok); margin-top: 4px; }
+.planos { display: grid; gap: 10px; margin: 16px 0; }
+.plano { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px; border-radius: 14px;
+  border: 1.5px solid var(--linha); background: var(--campo); color: var(--texto); font: inherit; cursor: pointer; text-align: left; }
+.plano b { font-size: 16px; display: block; }
+.plano small { color: var(--sub); font-size: 12.5px; }
+.plano .pr { font-size: 17px; font-weight: 800; color: var(--ouro); white-space: nowrap; }
+.plano.sel { border-color: var(--ouro); background: rgba(243,198,78,.1); }
+.acoes-sub { display: grid; gap: 10px; margin-top: 6px; }
+.acoes-sub .btn { justify-content: center; width: 100%; }
+.legal { font-size: 12.5px; color: var(--sub); line-height: 1.55; margin-top: 16px; }
+.legal a { color: var(--ouro); }
+.aviso-sub { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.45; display: none; }
+.aviso-sub.ok { display: block; background: rgba(74,222,128,.1); border: 1px solid rgba(74,222,128,.35); }
+.aviso-sub.erro { display: block; background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.35); }
+.aviso-sub.info { display: block; background: rgba(243,198,78,.08); border: 1px solid rgba(243,198,78,.35); }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <a href="index.html" class="fc-marca" title="Feira Comercial"><img src="images/logo-icone.svg" alt="Feira Comercial">
+      <span class="fc-marca-txt"><b>Feira Comercial</b><small>Explore, Exiba, Expanda</small></span></a>
+    <div class="acoes" style="margin-left:auto">
+      <a class="entrar" href="index.html"><i class="fas fa-house"></i> Início</a>
+      <button class="menu" style="display:inline-flex;align-items:center;justify-content:center" onclick="FCMenu.abrir()" aria-label="Menu" title="Menu"><i class="fas fa-bars"></i></button>
+    </div>
+  </div>
+</header>
+
+<main class="pagina">
+  <span class="etiqueta"><i class="fas fa-crown"></i> Empresas</span>
+  <h1 class="titulo" data-en="Business <em>subscription</em>" data-fr="Abonnement de <em>l'entreprise</em>" data-es="Suscripción de la <em>empresa</em>">Subscrição da <em>empresa</em></h1>
+  <p class="intro" id="intro">A carregar…</p>
+
+  <section class="cartao" id="pessoal" style="display:none;margin-top:22px;text-align:center">
+    <div style="font-size:40px">🎉</div>
+    <h2 style="margin:6px 0">A sua conta é grátis</h2>
+    <p style="color:var(--sub)">Só as contas de empresa têm subscrição. As contas pessoais usam a Feira Comercial sem pagar nada.</p>
+    <a class="btn" href="index.html" style="margin-top:14px"><i class="fas fa-house"></i> Voltar ao início</a>
+  </section>
+
+  <div id="conteudo" style="display:none">
+    <div class="estado" id="estado"></div>
+    <div class="aviso-sub" id="aviso"></div>
+
+    <section class="cartao" style="margin-top:16px">
+      <h2 style="margin:0">O que inclui</h2>
+      <ul class="inclui">
+        <li><i class="fas fa-check"></i><span>Publicar no feed, com fotos e vídeos</span></li>
+        <li><i class="fas fa-check"></i><span>Anúncios, ofertas e vagas de emprego</span></li>
+        <li><i class="fas fa-check"></i><span>Fazer Live para os seus clientes</span></li>
+        <li><i class="fas fa-check"></i><span>Produtos com preço e estatísticas da loja</span></li>
+      </ul>
+
+      <div id="semLoja" class="aviso-sub info"></div>
+      <div class="planos" id="planos"></div>
+      <div class="acoes-sub">
+        <button class="btn" type="button" id="btnSubscrever" disabled><i class="fas fa-crown"></i> <span>Subscrever</span></button>
+        <button class="btn btn-sec" type="button" id="btnRestaurar"><i class="fas fa-rotate"></i> <span>Restaurar compras</span></button>
+        <button class="btn btn-sec" type="button" id="btnGerir" style="display:none"><i class="fas fa-gear"></i> <span>Gerir ou cancelar a subscrição</span></button>
+      </div>
+
+      <p class="legal" id="legal"></p>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let me = null, escolhido = null, minha = null;
+
+function nomeLoja() { return FCCompras.loja() === 'google' ? 'Google Play' : 'App Store'; }
+function dataPt(d) { const l = { en: 'en-GB', fr: 'fr-FR', es: 'es-ES' }[window.FCI18N && FCI18N.lang] || 'pt-PT'; return new Date(d).toLocaleDateString(l, { day: 'numeric', month: 'long', year: 'numeric' }); }
+
+function aviso(tipo, texto) { const a = $('aviso'); a.className = 'aviso-sub ' + (tipo || ''); a.textContent = texto || ''; }
+
+function desenharEstado() {
+  const m = FC.mensalidade(me);
+  const e = $('estado');
+  const renova = minha && (minha.estado === 'ativa') && minha.renova !== false;
+  if (m.ativa) {
+    e.className = 'estado ok';
+    e.innerHTML = '<div class="ic"><i class="fas fa-circle-check"></i></div><div><b>' + esc(FC.t('Subscrição em dia')) + '</b><span>' +
+      esc((renova ? FC.t('Renova-se automaticamente a') : FC.t('Válida até')) + ' ' + dataPt(m.ate)) + '</span></div>';
+  } else {
+    e.className = 'estado fim';
+    e.innerHTML = '<div class="ic"><i class="fas fa-circle-exclamation"></i></div><div><b>' + esc(FC.t('A subscrição terminou')) + '</b><span>' +
+      esc(FC.t('Subscreva para voltar a publicar, anunciar e fazer Live.')) + '</span></div>';
+  }
+  $('btnGerir').style.display = minha ? '' : 'none';
+  // em dia sem subscrição da loja: dizer quando a loja começa a cobrar
+  if (m.ativa && !minha) aviso('info', FC.t('A sua subscrição está em dia até') + ' ' + dataPt(m.ate) + '. ' + FC.t('Se subscrever agora, a cobrança começa hoje e os dias juntam-se aos que já tem.'));
+}
+
+function desenharLegal() {
+  const l = nomeLoja();
+  $('legal').innerHTML = esc(FC.t('O pagamento é cobrado na sua conta da') + ' ' + l + ' ' + FC.t('quando confirmar a compra.') + ' ' +
+    FC.t('A subscrição renova-se automaticamente no fim de cada período, pelo mesmo preço, a não ser que a cancele pelo menos 24 horas antes do fim, nas definições da sua conta da') + ' ' + l + '. ' +
+    FC.t('Pode gerir ou cancelar a subscrição a qualquer momento.')) +
+    ' <a href="politicas.html#termos">' + esc(FC.t('Termos de Utilização')) + '</a> · <a href="politicas.html#privacidade">' + esc(FC.t('Política de Privacidade')) + '</a>';
+}
+
+function nomePlano(meses) { return meses === 1 ? FC.t('1 mês') : meses + ' ' + FC.t('meses'); }
+
+async function carregarPlanos() {
+  if (!FCCompras.loja()) {
+    $('semLoja').textContent = FC.t('As compras não estão disponíveis neste aparelho. Atualize a app e tente outra vez.');
+    $('semLoja').style.display = 'block';
+    $('btnRestaurar').style.display = 'none';
+    return;
+  }
+  $('planos').innerHTML = '<p style="color:var(--sub)">' + esc(FC.t('A carregar os planos…')) + '</p>';
+  let lista = [];
+  try { lista = await FCCompras.produtos(); } catch (e) { console.warn(e); }
+  if (!lista.length) {
+    $('planos').innerHTML = '<p style="color:var(--sub)">' + esc(FC.t('Não foi possível carregar os planos.') + ' ' + FC.t('Verifique a ligação e tente outra vez.')) + '</p>';
+    return;
+  }
+  $('planos').innerHTML = lista.map(p =>
+    '<button type="button" class="plano" data-id="' + esc(p.id) + '"><span><b>' + esc(nomePlano(p.meses)) + '</b><small>' +
+    esc(p.meses === 1 ? FC.t('Renova todos os meses') : FC.t('Renova a cada') + ' ' + nomePlano(p.meses)) + '</small></span>' +
+    '<span class="pr" data-no-i18n>' + esc(p.preco) + '</span></button>').join('');
+  document.querySelectorAll('.plano').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.plano').forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel'); escolhido = b.dataset.id; $('btnSubscrever').disabled = false;
+  });
+  const primeiro = document.querySelector('.plano'); if (primeiro) primeiro.click();
+}
+
+async function atualizarMe() {
+  const { data } = await supabaseClient.from('perfis').select('assinatura_ate').eq('id', me.id).maybeSingle();
+  if (data) me.assinatura_ate = data.assinatura_ate;
+  const { data: c } = await supabaseClient.from('compras_loja').select('loja,produto,expira,estado,renova')
+    .eq('empresa_id', me.id).in('estado', ['ativa', 'cancelada']).order('expira', { ascending: false }).limit(1);
+  minha = c && c[0] ? c[0] : null;
+  desenharEstado();
+}
+
+$('btnSubscrever').onclick = async () => {
+  if (!escolhido) return;
+  const b = $('btnSubscrever'); b.disabled = true; aviso('info', FC.t('A abrir a') + ' ' + nomeLoja() + '…');
+  try {
+    const r = await FCCompras.comprar(escolhido, me.id);
+    if (r.estado === 'cancelado') aviso('', '');
+    else if (r.estado === 'pendente') aviso('info', FC.t('A compra está à espera de aprovação. A subscrição fica ativa assim que for aprovada.'));
+    else { await atualizarMe(); aviso('ok', '✓ ' + FC.t('Subscrição ativa. Obrigado!')); FC.toque && FC.toque('sucesso'); }
+  } catch (e) { aviso('erro', FC.traduzirErro ? FC.traduzirErro(e) : String(e.message || e)); }
+  b.disabled = false;
+};
+
+$('btnRestaurar').onclick = async () => {
+  const b = $('btnRestaurar'); b.disabled = true; aviso('info', FC.t('A procurar as suas compras…'));
+  try {
+    const r = await FCCompras.restaurar();
+    await atualizarMe();
+    aviso(r.n ? 'ok' : 'info', r.n ? '✓ ' + FC.t('Compras restauradas.') : FC.t('Não encontrámos subscrições nesta conta da') + ' ' + nomeLoja() + '.');
+  } catch (e) { aviso('erro', FC.traduzirErro ? FC.traduzirErro(e) : String(e.message || e)); }
+  b.disabled = false;
+};
+
+$('btnGerir').onclick = () => FCCompras.gerir().catch(e => aviso('erro', String(e.message || e)));
+
+(async function () {
+  if (!FC.naApp()) return;
+  me = await FC.boot();
+  if (!me) return;
+  if (me.type !== 'empresa' || FC.contaEquipa(me)) {
+    $('intro').textContent = FC.t('Só as contas de empresa têm subscrição.');
+    $('pessoal').style.display = 'block';
+    return;
+  }
+  $('intro').textContent = FC.t('Com a subscrição em dia, a sua empresa publica no feed, anuncia e faz Live.');
+  $('conteudo').style.display = 'block';
+  desenharLegal();
+  await atualizarMe();
+  carregarPlanos();
+})();
+</script>
+</body>
+</html>
