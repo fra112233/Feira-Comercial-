@@ -18,7 +18,10 @@ const json = (d: unknown, s = 200) =>
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
 });
-const BALDES = ["avatars", "media", "ads_media", "videos", "chat-media"];
+// todos os espaços com ficheiros da pessoa (cada ficheiro fica em <id da conta>/...).
+// "cvs" (CVs das candidaturas) e "verificacoes" (documento e foto da loja) também saem logo:
+// a página apagar-conta.html promete que são apagados. Só os comprovativos de pagamento ficam (lei fiscal).
+const BALDES = ["avatars", "media", "ads_media", "videos", "chat-media", "cvs", "verificacoes"];
 
 // confirma a palavra-passe na base de dados (migração 092). Antes fazia-se um início de sessão aqui,
 // mas o captcha (Turnstile) recusa inícios de sessão sem captcha e ninguém conseguia apagar a conta.

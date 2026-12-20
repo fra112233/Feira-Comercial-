@@ -261,7 +261,7 @@
 "Ao vivo": "Live",
 "Ao vivo agora": "Live now",
 "Apaga de vez o seu perfil, publicações, fotos, vídeos, mensagens, produtos e avaliações.": "Permanently deletes your profile, posts, photos, videos, messages, products and reviews.",
-"Apagados: o perfil, as publicações, as fotos e os vídeos, os stories, as mensagens, os produtos, os anúncios, as avaliações, os gostos e os comentários, as candidaturas e os CVs, e as notificações.": "Deleted: the profile, posts, photos and videos, stories, messages, products, ads, reviews, likes and comments, job applications and CVs, and notifications.",
+"Apagados: o perfil, as publicações, as fotos e os vídeos, os stories, as mensagens, os produtos, os anúncios, as avaliações, os gostos e os comentários, as candidaturas e os CVs, os documentos da verificação da loja e as notificações.": "Deleted: the profile, posts, photos and videos, stories, messages, products, ads, reviews, likes and comments, job applications and CVs, shop verification documents and notifications.",
 "Apagar": "Delete",
 "Apagar a conta": "Delete the account",
 "Apagar a conta para sempre": "Delete the account forever",

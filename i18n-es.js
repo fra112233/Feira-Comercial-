@@ -261,7 +261,7 @@
 "Ao vivo": "En directo",
 "Ao vivo agora": "En directo ahora",
 "Apaga de vez o seu perfil, publicações, fotos, vídeos, mensagens, produtos e avaliações.": "Elimina para siempre su perfil, publicaciones, fotos, vídeos, mensajes, productos y reseñas.",
-"Apagados: o perfil, as publicações, as fotos e os vídeos, os stories, as mensagens, os produtos, os anúncios, as avaliações, os gostos e os comentários, as candidaturas e os CVs, e as notificações.": "Eliminados: el perfil, las publicaciones, las fotos y los vídeos, las historias, los mensajes, los productos, los anuncios, las reseñas, los me gusta y los comentarios, las candidaturas y los CV, y las notificaciones.",
+"Apagados: o perfil, as publicações, as fotos e os vídeos, os stories, as mensagens, os produtos, os anúncios, as avaliações, os gostos e os comentários, as candidaturas e os CVs, os documentos da verificação da loja e as notificações.": "Eliminados: el perfil, las publicaciones, las fotos y los vídeos, las historias, los mensajes, los productos, los anuncios, las reseñas, los me gusta y los comentarios, las candidaturas y los CV, los documentos de verificación de la tienda y las notificaciones.",
 "Apagar": "Eliminar",
 "Apagar a conta": "Eliminar la cuenta",
 "Apagar a conta para sempre": "Eliminar la cuenta para siempre",
