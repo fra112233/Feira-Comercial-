@@ -20,6 +20,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="perfil-campos.js"></script>
+<script src="artigos.js"></script>
 <style>
 .capa { height: 120px; border-radius: 18px; margin-top: 18px; background: radial-gradient(500px 200px at 80% 0%, rgba(243,198,78,.28), transparent 70%), linear-gradient(135deg, #1b1b20, #0f0f12); border: 1px solid var(--linha); }
 .cab { display: flex; gap: 16px; align-items: flex-end; margin: -48px 0 0 18px; position: relative; }
@@ -54,6 +55,11 @@ h2.sec { font-size: 18px; margin: 28px 0 12px; }
 .partilhada .txt { padding: 8px 14px 12px; font-size: 15px; line-height: 1.5; white-space: pre-line; color: #e4e4e7; word-break: break-word; }
 .partilhada .med { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 4px; }
 .partilhada .med img, .partilhada .med video { width: 100%; max-height: 420px; object-fit: cover; display: block; background: #000; }
+.partilhada .med .foto { position: relative; margin: 0; }
+.partilhada .med.precos { grid-template-columns: 1fr 1fr; }
+.partilhada .med.precos img, .partilhada .med.precos video { height: 100%; aspect-ratio: 1; }
+.partilhada .med .foto figcaption { position: absolute; right: 8px; bottom: 8px; max-width: calc(100% - 16px); box-sizing: border-box; background: rgba(0,0,0,.62); color: #fff; font-size: 13px; font-weight: 600; line-height: 1.3; padding: 5px 9px; border-radius: 8px; overflow-wrap: anywhere; pointer-events: none; }
+.partilhada .med .foto.video figcaption { bottom: auto; top: 8px; }
 .partilhada .oferta { margin: 0 14px 12px; display: inline-block; padding: 6px 12px; border-radius: 999px; background: rgba(243,198,78,.15); color: var(--ouro); font-weight: 800; }
 .partilhada .oferta s { color: var(--sub); font-weight: 500; margin-left: 6px; }
 .topo .acoes { margin-right: 150px; }   /* espaço para o seletor PT | EN */
@@ -195,15 +201,19 @@ h2.sec { font-size: 18px; margin: 28px 0 12px; }
     try {
       const { data: pub } = await supabaseClient.rpc('publicacao_publica', { pid: Number(postId) });
       if (pub && pub.empresa && pub.empresa.id === m.id) {
-        const med = (pub.media || []).filter(x => FC.u && FC.u(x.url)).slice(0, 4);
+        const med = (pub.media || []).filter(x => FC.u && FC.u(x.url));
+        // artigos com nome/preço: mostra todos (até 10); senão as 4 primeiras fotos, como antes
+        const comPreco = med.some(FCArtigos.tem);
+        med.splice(comPreco ? 10 : 4);
         const of = pub.oferta;
         $('partilhada').innerHTML = '<div class="etq"><i class="fas fa-share-nodes"></i> ' + esc(FC.t('Publicação partilhada')) + '</div>' +
           (pub.texto ? '<div class="txt" data-no-i18n>' + esc(pub.texto) + '</div>' : '<div style="height:10px"></div>') +
           (of && of.preco != null ? '<span class="oferta">⚡ ' + Math.round(of.preco).toLocaleString('pt-PT') + ' MT' +
             (of.antes ? '<s>' + Math.round(of.antes).toLocaleString('pt-PT') + ' MT</s>' : '') + '</span>' : '') +
-          (med.length ? '<div class="med">' + med.map(x => x.tipo === 'video'
+          (med.length ? '<div class="med' + (comPreco && med.length > 1 ? ' precos' : '') + '">' + med.map(x => '<figure class="foto' + (x.tipo === 'video' ? ' video' : '') + '">' + (x.tipo === 'video'
             ? '<video src="' + esc(FC.u(x.url)) + '" controls playsinline preload="metadata"></video>'
-            : '<img src="' + esc(FC.u(x.url)) + '" alt="" loading="lazy">').join('') + '</div>' : '');
+            : '<img src="' + esc(FC.u(x.url)) + '" alt="' + esc(FCArtigos.texto(x)) + '" loading="lazy">') +
+              (FCArtigos.tem(x) ? '<figcaption data-no-i18n>' + esc((x.vendido === true ? FC.t('Vendido') + ' · ' : '') + FCArtigos.texto(x).replace(/(\d) (?=\d|MT)/g, '$1\u00a0')) + '</figcaption>' : '') + '</figure>').join('') + '</div>' : '');
         $('partilhada').style.display = '';
       }
     } catch (x) {}
