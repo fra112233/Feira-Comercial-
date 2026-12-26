@@ -2256,12 +2256,17 @@
 "Escreva o preço só com números, por exemplo 1500, ou deixe vazio.": "Escriba el precio solo con números, por ejemplo 1500, o déjelo vacío.",
 "Publicado, mas não ficou no catálogo": "Publicado, pero no se guardó en el catálogo",
 "Vendido": "Vendido",
-"Marcar vendido": "Marcar vendido",
-"Voltar a vender": "Volver a vender",
 "Olá! Ainda tem este artigo?": "¡Hola! ¿Todavía tiene este artículo?",
 "O nome do artigo deve ter até 80 letras.": "El nombre del artículo puede tener hasta 80 letras.",
 "O preço do artigo não é válido.": "El precio del artículo no es válido.",
 "Preencha só o que quiser. O preço aparece quando o cliente abre a foto.": "Rellene solo lo que quiera. El precio aparece cuando el cliente abre la foto.",
 "Pôr preços (opcional)": "Poner precios (opcional)",
-"Publicar sem preços": "Publicar sin precios"
+"Publicar sem preços": "Publicar sin precios",
+"Editar preço": "Editar precio",
+"Pôr preço": "Poner precio",
+"Se este artigo estiver no catálogo, também muda lá. Para tirar o preço, deixe os campos vazios.": "Si este artículo está en el catálogo, también cambia allí. Para quitar el precio, deje los campos vacíos.",
+"Para marcar como vendido, escreva o nome ou o preço.": "Para marcar como vendido, escriba el nombre o el precio.",
+"O preço mudou na publicação, mas não no catálogo. Mude-o também em Produtos.": "El precio cambió en la publicación, pero no en el catálogo. Cámbielo también en Productos.",
+"Esta foto já não está na publicação.": "Esta foto ya no está en la publicación.",
+"Não foi possível guardar.": "No se pudo guardar."
 }

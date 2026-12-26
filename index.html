@@ -2891,16 +2891,14 @@ function mostrarItemLb() {
     // preço discreto no canto da foto aberta (artigos.js)
     const pub = posts.find(x => x.id === lbPostId);
     FCArtigos.mostrar({ caixa: document.getElementById('lightbox'), el: m.type === 'video' ? vid : img, m, meu: !!pub && pub.userId === currentUser.id,
-        perguntar: pub && (x => FCArtigos.perguntar(x, pub)), vendido: pub && (x => vendidoLb(pub, x)) });
+        varios: !!pub && pub.media.length > 1, perguntar: pub && (x => FCArtigos.perguntar(x, pub)), editar: pub && (x => editarPrecoLb(pub, x)) });
 }
-async function vendidoLb(pub, m) {
-    try {
-        pub.media = await FCArtigos.alternarVendido(pub.id, m.url, currentUser.id);
-        const novo = pub.media.find(x => x.url === m.url) || {};
-        if (novo.vendido) m.vendido = true; else delete m.vendido;
+function editarPrecoLb(pub, m) {
+    FCArtigos.editar(m, { postId: pub.id, userId: currentUser.id, depois: media => {
+        pub.media = media;
         if (lbImages[lbIndex] === m) mostrarItemLb();
         guardarCache();
-    } catch (e) { alert('Não foi possível guardar: ' + FC.traduzirErro(e)); }
+    } });
 }
 
 function changePhoto(dir) {
