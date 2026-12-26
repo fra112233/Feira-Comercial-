@@ -31,6 +31,7 @@
 <script src="supabase-config.js"></script>
 <script src="atualizacao.js"></script>
 <script src="compressao.js"></script>
+<script src="artigos.js"></script>
 <script src="menu.js"></script>
 <script src="reacoes.js" defer></script>
 <script src="primeiros-passos.js" defer></script>
@@ -787,6 +788,7 @@ try { if (localStorage.getItem('lightMode') === 'true') {
                 <textarea class="compose-input" id="post-text" maxlength="5000" placeholder="O que tem hoje para os seus clientes?"></textarea>
             </div>
             <div id="post-preview-area"></div>
+            <div id="artigos-campos"></div>
             <div id="oferta-campos">
                 <div class="linha">
                     <div><label for="oferta-preco">Preço da oferta (MT)</label><input id="oferta-preco" type="number" inputmode="numeric" min="1" step="1" placeholder="1500"></div>
@@ -1513,6 +1515,7 @@ async function previewPostMedia(event) {
         catch (err) { recusados++; if (!primeiroErro) primeiroErro = err; }
     }
     tempMedia = aceites;
+    FCArtigos.campos(tempMedia);      // nome e preço de cada foto (opcional)
     if (primeiroErro) {
         if (recusados > 1) primeiroErro.texto = primeiroErro.texto + ' (' + recusados + ' ficheiros não foram incluídos.)';
         FCMedia.mostrarErro(primeiroErro);
@@ -2042,10 +2045,15 @@ async function publishPost() {
         oferta = { oferta_preco: preco, oferta_preco_antigo: antes, oferta_ate: new Date(FC.agora() + horas * 3600000).toISOString() };
     }
 
+    // nome e preço de cada foto
+    const art = FCArtigos.ler(tempMedia.length);
+    if (art.erro) { FCMedia.aviso('Preço do artigo', 'Escreva o preço só com números, por exemplo 1500, ou deixe vazio.', { erro: true }); return; }
+
     // publica em segundo plano: o formulário fica logo livre para a próxima publicação
-    filaPublicar.push({ id: ++_seqPub, texto: text, media: tempMedia.slice(), oferta, estado: 'espera', feitos: 0, erro: null });
+    filaPublicar.push({ id: ++_seqPub, texto: text, media: tempMedia.slice(), artigos: art.lista, catalogo: art.catalogo, oferta, estado: 'espera', feitos: 0, erro: null });
     ta.value = '';
     tempMedia = [];
+    FCArtigos.limpar();
     _tarefasMedia = [];
     document.getElementById('post-media-input').value = '';
     document.getElementById('post-preview-area').innerHTML = '';
@@ -2112,6 +2120,8 @@ async function publicarJob(job) {
         job.tarefas.forEach(t => t && t.ouvir(() => desenharFila()));
         const media = await Promise.all(job.media.map(f =>
             (_envios.get(f) || preEnviar(f)).then(m => { job.feitos++; desenharFila(); return m; })));
+        // cada foto leva o seu nome e preço
+        media.forEach((m, i) => { media[i] = { ...m, ...((job.artigos || [])[i] || {}) }; });
         // inserir pela ordem em que foram publicadas
         const antes = _ultimaInsercao;
         let soltar; _ultimaInsercao = new Promise(r => { soltar = r; });
@@ -2125,6 +2135,9 @@ async function publicarJob(job) {
         } finally { soltar(); }
         job.estado = 'feito';
         FC.toque('sucesso');
+        // a publicação já saiu: se o catálogo falhar, só avisa
+        if (job.catalogo) FCArtigos.guardarNoCatalogo(currentUser.id, media).catch(e =>
+            FCMedia.aviso('Publicado, mas não ficou no catálogo', FC.traduzirErro(e), { erro: true }));
         desenharFila();
         await carregarPosts();          // a publicação verdadeira entra no feed…
         tirarPublicacaoLocal(job);      // …e a provisória sai
@@ -2843,7 +2856,7 @@ let _lbDe = 0;   // segundo onde o vídeo estava no feed (ao abrir em ecrã inte
 function abrirVisualizador(postId, url, tipo) {
     const p = posts.find(x => x.id === postId);
     lbPostId = p ? p.id : null;
-    lbImages = p && p.media.length ? p.media.map(m => ({ url: m.url, type: m.type })) : [{ url, type: tipo || 'image' }];
+    lbImages = p && p.media.length ? p.media.map(m => ({ url: m.url, type: m.type, ...FCArtigos.dados(m) })) : [{ url, type: tipo || 'image' }];
     lbIndex = Math.max(0, lbImages.findIndex(m => m.url === url));
     // pára os vídeos do feed enquanto o visualizador está aberto
     document.querySelectorAll('#feed video').forEach(v => v.pause());
@@ -2875,6 +2888,19 @@ function mostrarItemLb() {
         img.style.display = ''; img.src = m.url;
     }
     document.getElementById('lb-contador').textContent = lbImages.length > 1 ? (lbIndex + 1) + ' / ' + lbImages.length : '';
+    // preço discreto no canto da foto aberta (artigos.js)
+    const pub = posts.find(x => x.id === lbPostId);
+    FCArtigos.mostrar({ caixa: document.getElementById('lightbox'), el: m.type === 'video' ? vid : img, m, meu: !!pub && pub.userId === currentUser.id,
+        perguntar: pub && (x => FCArtigos.perguntar(x, pub)), vendido: pub && (x => vendidoLb(pub, x)) });
+}
+async function vendidoLb(pub, m) {
+    try {
+        pub.media = await FCArtigos.alternarVendido(pub.id, m.url, currentUser.id);
+        const novo = pub.media.find(x => x.url === m.url) || {};
+        if (novo.vendido) m.vendido = true; else delete m.vendido;
+        if (lbImages[lbIndex] === m) mostrarItemLb();
+        guardarCache();
+    } catch (e) { alert('Não foi possível guardar: ' + FC.traduzirErro(e)); }
 }
 
 function changePhoto(dir) {

@@ -1450,5 +1450,21 @@
 "Se tem uma subscrição da App Store ou da Google Play: apagar a conta não a cancela. Cancele-a nas definições da sua conta da loja.": "If you have an App Store or Google Play subscription: deleting your account does not cancel it. Cancel it in your store account settings.",
 "subscrições compradas nas apps: o plano, as datas e o código da compra da App Store ou da Google Play (nunca os dados do cartão);": "subscriptions bought in the apps: the plan, the dates and the App Store or Google Play purchase code (never your card details);",
 "Apple (App Store) e Google (Google Play): cobrar as subscrições das empresas compradas nas apps. Recebemos só o plano, as datas e o código da compra, nunca os dados do cartão;": "Apple (App Store) and Google (Google Play): charging business subscriptions bought in the apps. We only receive the plan, the dates and the purchase code, never your card details;",
-"subscrições compradas nas apps: os registos ficam guardados depois de apagar a conta, durante o prazo exigido pela lei fiscal e contabilística;": "subscriptions bought in the apps: the records are kept after you delete your account, for the period required by tax and accounting law;"
+"subscrições compradas nas apps: os registos ficam guardados depois de apagar a conta, durante o prazo exigido pela lei fiscal e contabilística;": "subscriptions bought in the apps: the records are kept after you delete your account, for the period required by tax and accounting law;",
+"Nome do artigo": "Item name",
+"Preço (MT)": "Price (MT)",
+"Guardar também no catálogo": "Also save to the catalogue",
+"As fotos com nome ficam nos Produtos da sua loja.": "Photos with a name are added to your shop's Products.",
+"Preço do artigo": "Item price",
+"Escreva o preço só com números, por exemplo 1500, ou deixe vazio.": "Write the price using numbers only, for example 1500, or leave it empty.",
+"Publicado, mas não ficou no catálogo": "Published, but not saved to the catalogue",
+"Vendido": "Sold",
+"Marcar vendido": "Mark as sold",
+"Voltar a vender": "Back on sale",
+"Olá! Ainda tem este artigo?": "Hello! Do you still have this item?",
+"O nome do artigo deve ter até 80 letras.": "The item name can have up to 80 characters.",
+"O preço do artigo não é válido.": "The item price is not valid.",
+"Preencha só o que quiser. O preço aparece quando o cliente abre a foto.": "Fill in only what you want. The price shows when the customer opens the photo.",
+"Pôr preços (opcional)": "Add prices (optional)",
+"Publicar sem preços": "Post without prices"
 }

@@ -6,7 +6,7 @@
 // Apaga apenas:
 //   • stories com mais de 60 horas (visíveis 48 h);
 //   • ficheiros do espaço "media" com mais de 60 h que nenhuma publicação
-//     (de qualquer data) nem story recente usa — stories expirados, publicações
+//     (de qualquer data), produto do catálogo nem story recente usa — stories expirados, publicações
 //     apagadas pelo dono e envios falhados que ficaram perdidos.
 //   • ficheiros de contas que já foram apagadas (em todos os espaços), exceto
 //     fotos do chat que ainda aparecem em mensagens guardadas;
@@ -59,6 +59,13 @@ Deno.serve(async (req: Request) => {
       for (const m of (Array.isArray(p.media) ? p.media : [])) { const c = caminhoDe(m?.url); if (c) usar.add(c); }
       const c = caminhoDe(p.image_url); if (c) usar.add(c);
     }
+    if (!data || data.length < 1000) break;
+  }
+  // fotos do catálogo das lojas (Produtos): ficam mesmo que a publicação seja apagada
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await sb.from("produtos").select("foto_url").order("id").range(de, de + 999);
+    if (error) return json({ ok: false, erro: error.message }, 500);
+    for (const p of data ?? []) { const c = caminhoDe(p.foto_url); if (c) usar.add(c); }
     if (!data || data.length < 1000) break;
   }
   const { data: storiesRecentes, error: e2 } = await sb.from("stories").select("media_url").gte("created_at", limiteStory);
