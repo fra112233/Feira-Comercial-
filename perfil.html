@@ -19,6 +19,7 @@
 <script src="burlas.js"></script>
 <script src="compressao.js"></script>
 <script src="republicar.js"></script>
+<script src="artigos.js"></script>
 <script src="atualizacao.js"></script>
 <script src="perfil-campos.js"></script>
 <script src="perfil-tipos.js"></script>
@@ -1838,7 +1839,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
     function normalizarMedia(r) {
         let media = Array.isArray(r.media) ? r.media : [];
         if (!media.length && r.image_url) media = [{ url: r.image_url, type: 'image' }];
-        return media.filter(m => m && m.url).map(m => ({ data: m.url, url: m.url, type: m.type === 'video' ? 'video' : 'image' }));
+        return media.filter(m => m && m.url).map(m => ({ data: m.url, url: m.url, type: m.type === 'video' ? 'video' : 'image', ...FCArtigos.dados(m) }));
     }
 
     async function carregarHistoricoMedia() {
@@ -1878,7 +1879,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
             return {
                 id: r.id,
                 text: r.content || '',
-                media: media.map(m => ({ data: m.url, url: m.url, type: m.type })),
+                media: media.map(m => ({ data: m.url, url: m.url, type: m.type, ...FCArtigos.dados(m) })),
                 timestamp: new Date(r.created_at).getTime(),
                 reactCount: Number(r.curtidas_count || 0),        // total contado pelo servidor
                 myLike: !!(meuId && (r.meu || []).length),          // já curti? (não deixa curtir 2 vezes)
@@ -2083,7 +2084,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
         const lista = [];
         const vistos = new Set();   // a mais recente primeiro: uma foto republicada não aparece duas vezes
         (historicoMedia || obterPostsFeed()).forEach(p => (p.media || []).forEach(m => {
-            if (m && m.data && !vistos.has(m.data)) { vistos.add(m.data); lista.push({ url: m.data, type: m.type === 'video' ? 'video' : 'image', postId: p.id, quando: p.timestamp }); }
+            if (m && m.data && !vistos.has(m.data)) { vistos.add(m.data); lista.push({ url: m.data, type: m.type === 'video' ? 'video' : 'image', postId: p.id, quando: p.timestamp, ...FCArtigos.dados(m) }); }
         }));
         return lista;
     }
@@ -2118,6 +2119,19 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
         document.getElementById('lightboxApagar').style.display = (!modoVisita && item.postId) ? '' : 'none';
         document.getElementById('lightboxContador').textContent = n > 1 ? `${currentLightboxIndex + 1} / ${n}` : '';
         document.querySelectorAll('.lightbox-nav').forEach(b => b.style.display = n > 1 ? '' : 'none');
+        // preço discreto no canto da foto aberta (artigos.js)
+        FCArtigos.mostrar({ caixa: document.getElementById('lightbox'), el: item.type === 'video' ? vid : img, m: item, meu: !modoVisita && !!item.postId,
+            perguntar: item.postId && (x => FCArtigos.perguntar(x, { id: x.postId, userId: alvoId, userName: (document.getElementById('userName') || {}).innerText || '' })),
+            vendido: vendidoLb });
+    }
+    async function vendidoLb(m) {
+        try {
+            const media = await FCArtigos.alternarVendido(m.postId, m.url, meuId);
+            const novo = media.find(x => x.url === m.url) || {};
+            if (novo.vendido) m.vendido = true; else delete m.vendido;
+            if (lightboxImages[currentLightboxIndex] === m) mostrarNoVisualizador();
+            carregarHistoricoMedia();
+        } catch (e) { alert('Não foi possível guardar: ' + FC.traduzirErro(e)); }
     }
 
     // abre todas as fotos/vídeos do perfil, a começar na publicação/posição pedida
