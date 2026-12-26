@@ -27,7 +27,7 @@
     '#artigos-campos .cat{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--text-main);padding:8px 0 2px;cursor:pointer}' +
     '#artigos-campos .cat[hidden]{display:none}#artigos-campos .cat input{width:20px;height:20px;flex:none;margin:0;accent-color:#1877f2}' +
     '#artigos-campos .cat small{display:block;font-size:12.5px;color:var(--text-secondary);margin-top:2px}' +
-    '.lb-preco{position:fixed;z-index:3001;max-width:75vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(0,0,0,.62);color:#fff;font-size:14px;font-weight:600;padding:6px 11px;border-radius:8px;pointer-events:none}' +
+    '.lb-preco{position:fixed;z-index:3001;max-width:min(75vw,460px);box-sizing:border-box;line-height:1.3;overflow-wrap:anywhere;background:rgba(0,0,0,.62);color:#fff;font-size:14px;font-weight:600;padding:6px 11px;border-radius:8px;pointer-events:none}' +
     '.lb-preco[hidden],.lb-barra .lb-art[hidden]{display:none}' +
     '@media(max-width:600px){.lb-barra.com-artigo button:not(.lb-art){font-size:0;gap:0;padding:10px 16px}.lb-barra.com-artigo button:not(.lb-art) i,.lb-barra.com-artigo button:not(.lb-art) svg{font-size:16px}}';
   document.head.appendChild(css);
@@ -125,7 +125,7 @@
     t.hidden = !ha; b.hidden = !ha || (!o.meu && (o.m.vendido === true || !o.perguntar)) || (o.meu && !o.vendido);
     barra.classList.toggle('com-artigo', !b.hidden);
     if (!ha) return;
-    t.textContent = (o.m.vendido === true ? T('Vendido') + ' · ' : '') + texto(o.m);
+    t.textContent = ((o.m.vendido === true ? T('Vendido') + ' · ' : '') + texto(o.m)).replace(/(\d) (?=\d|MT)/g, '$1\u00a0');   // o preço nunca se parte nem se corta
     b.innerHTML = o.meu ? '<i class="fas fa-' + (o.m.vendido ? 'rotate-left' : 'check') + '"></i> ' + esc(T(o.m.vendido ? 'Voltar a vender' : 'Marcar vendido'))
                         : '<i class="fas fa-comment-dots"></i> ' + esc(T('Perguntar'));
     if (!o.el._fcArt) { o.el._fcArt = true; ['load', 'loadedmetadata'].forEach(ev => o.el.addEventListener(ev, colocar)); }

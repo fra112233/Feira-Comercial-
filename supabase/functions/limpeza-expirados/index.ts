@@ -1,6 +1,6 @@
 // Feira Comercial — limpeza automática de conteúdo expirado.
 //
-// As publicações aparecem no feed durante 4 dias, mas as suas fotos e vídeos
+// As publicações aparecem no feed durante 7 semanas, mas as suas fotos e vídeos
 // ficam guardados para sempre no separador "Média" do perfil (histórico).
 // Por isso esta função NÃO apaga publicações nem os ficheiros delas.
 // Apaga apenas:
