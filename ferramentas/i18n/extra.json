@@ -1459,12 +1459,17 @@
 "Escreva o preço só com números, por exemplo 1500, ou deixe vazio.": "Write the price using numbers only, for example 1500, or leave it empty.",
 "Publicado, mas não ficou no catálogo": "Published, but not saved to the catalogue",
 "Vendido": "Sold",
-"Marcar vendido": "Mark as sold",
-"Voltar a vender": "Back on sale",
 "Olá! Ainda tem este artigo?": "Hello! Do you still have this item?",
 "O nome do artigo deve ter até 80 letras.": "The item name can have up to 80 characters.",
 "O preço do artigo não é válido.": "The item price is not valid.",
 "Preencha só o que quiser. O preço aparece quando o cliente abre a foto.": "Fill in only what you want. The price shows when the customer opens the photo.",
 "Pôr preços (opcional)": "Add prices (optional)",
-"Publicar sem preços": "Post without prices"
+"Publicar sem preços": "Post without prices",
+"Editar preço": "Edit price",
+"Pôr preço": "Add price",
+"Se este artigo estiver no catálogo, também muda lá. Para tirar o preço, deixe os campos vazios.": "If this item is in the catalogue, it changes there too. To remove the price, leave the fields empty.",
+"Para marcar como vendido, escreva o nome ou o preço.": "To mark as sold, enter the name or the price.",
+"O preço mudou na publicação, mas não no catálogo. Mude-o também em Produtos.": "The price changed in the post, but not in the catalogue. Change it in Products too.",
+"Esta foto já não está na publicação.": "This photo is no longer in the post.",
+"Não foi possível guardar.": "Could not save."
 }

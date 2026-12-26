@@ -2122,16 +2122,13 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
         // preço discreto no canto da foto aberta (artigos.js)
         FCArtigos.mostrar({ caixa: document.getElementById('lightbox'), el: item.type === 'video' ? vid : img, m: item, meu: !modoVisita && !!item.postId,
             perguntar: item.postId && (x => FCArtigos.perguntar(x, { id: x.postId, userId: alvoId, userName: (document.getElementById('userName') || {}).innerText || '' })),
-            vendido: vendidoLb });
+            varios: ((((historicoMedia || meusPosts).find(p => p.id === item.postId)) || {}).media || []).length > 1, editar: editarPrecoLb });
     }
-    async function vendidoLb(m) {
-        try {
-            const media = await FCArtigos.alternarVendido(m.postId, m.url, meuId);
-            const novo = media.find(x => x.url === m.url) || {};
-            if (novo.vendido) m.vendido = true; else delete m.vendido;
+    function editarPrecoLb(m) {
+        FCArtigos.editar(m, { postId: m.postId, userId: meuId, depois: () => {
             if (lightboxImages[currentLightboxIndex] === m) mostrarNoVisualizador();
-            carregarHistoricoMedia();
-        } catch (e) { alert('Não foi possível guardar: ' + FC.traduzirErro(e)); }
+            carregarHistoricoMedia(); carregarMeusPosts();
+        } });
     }
 
     // abre todas as fotos/vídeos do perfil, a começar na publicação/posição pedida

@@ -2256,12 +2256,17 @@
 "Escreva o preço só com números, por exemplo 1500, ou deixe vazio.": "Écrivez le prix en chiffres uniquement, par exemple 1500, ou laissez vide.",
 "Publicado, mas não ficou no catálogo": "Publié, mais pas enregistré dans le catalogue",
 "Vendido": "Vendu",
-"Marcar vendido": "Marquer vendu",
-"Voltar a vender": "Remettre en vente",
 "Olá! Ainda tem este artigo?": "Bonjour ! Avez-vous encore cet article ?",
 "O nome do artigo deve ter até 80 letras.": "Le nom de l'article peut avoir jusqu'à 80 caractères.",
 "O preço do artigo não é válido.": "Le prix de l'article n'est pas valide.",
 "Preencha só o que quiser. O preço aparece quando o cliente abre a foto.": "Remplissez seulement ce que vous voulez. Le prix s'affiche quand le client ouvre la photo.",
 "Pôr preços (opcional)": "Ajouter des prix (facultatif)",
-"Publicar sem preços": "Publier sans prix"
+"Publicar sem preços": "Publier sans prix",
+"Editar preço": "Modifier le prix",
+"Pôr preço": "Ajouter un prix",
+"Se este artigo estiver no catálogo, também muda lá. Para tirar o preço, deixe os campos vazios.": "Si cet article est dans le catalogue, il y change aussi. Pour retirer le prix, laissez les champs vides.",
+"Para marcar como vendido, escreva o nome ou o preço.": "Pour marquer comme vendu, écrivez le nom ou le prix.",
+"O preço mudou na publicação, mas não no catálogo. Mude-o também em Produtos.": "Le prix a changé dans la publication, mais pas dans le catalogue. Changez-le aussi dans Produits.",
+"Esta foto já não está na publicação.": "Cette photo n'est plus dans la publication.",
+"Não foi possível guardar.": "Impossible d'enregistrer."
 }
