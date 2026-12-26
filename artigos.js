@@ -1,7 +1,7 @@
 /* ============================================================
    Feira Comercial — artigos.js
    Um nome e um preço em cada foto/vídeo da mesma publicação.
-   • Ao publicar: botão "Pôr preços" (opcional, fechado de início) com campos por foto e a opção "Guardar também no catálogo".
+   • Ao publicar: com 2 ou mais fotos/vídeos, botão "Pôr preços" (opcional, fechado de início) com campos por foto e a opção "Guardar também no catálogo".
    • No feed não se vê nada: o preço só aparece, pequeno, no canto inferior da foto aberta.
    • Na foto aberta: "Perguntar" (a mensagem já leva o artigo) ou, para o dono, "Marcar vendido".
    Os dados ficam em posts.media: [{ url, type, nome?, preco?, vendido? }] (migração 096).
@@ -46,6 +46,7 @@
   }
 
   // ---------- AO PUBLICAR ----------
+  const MIN_FICHEIROS = 2;   // "Pôr preços" só aparece com vários artigos na mesma publicação
   let urls = [];
   function limpar() {
     urls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} }); urls = [];
@@ -53,7 +54,7 @@
   }
   function campos(ficheiros) {
     limpar();
-    const c = document.getElementById('artigos-campos'); if (!c || !ficheiros.length) return;
+    const c = document.getElementById('artigos-campos'); if (!c || ficheiros.length < MIN_FICHEIROS) return;   // com uma só foto não aparece
     // fechado de início: nem todas as empresas vendem artigos (serviços, vagas, avisos…)
     c.innerHTML = '<button type="button" class="abrir" id="art-abrir" aria-expanded="false" aria-controls="art-lista"><i class="fas fa-tag"></i> <span>' + esc(T('Pôr preços (opcional)')) + '</span></button>' +
       '<div id="art-lista" hidden><p class="aj">' + esc(T('Preencha só o que quiser. O preço aparece quando o cliente abre a foto.')) + '</p>' +
