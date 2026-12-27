@@ -1537,11 +1537,19 @@ async function previewPostMedia(event) {
     // começa já a otimizar E a enviar (enquanto escreve o texto): ao carregar em Publicar já está quase tudo feito
     _tarefasMedia = tempMedia.map(f => FCMedia.iniciar(f));
     _tarefasMedia.forEach(t => t && t.ouvir(estadoMedia));
-    tempMedia.forEach((f, i) => { if (f.type.startsWith('image/')) _tarefasMedia[i].promessa.then(x => _preparadas.set(f, x), () => {}); });
+    tempMedia.forEach((f, i) => { if (f.type.startsWith('image/')) _tarefasMedia[i].promessa.then(x => _preparadas.set(f, x), err => fotoRecusada(f, err)); });
     if (currentUser.id && (currentUser.empresa || currentUser.equipa) && currentUser.podePublicar) tempMedia.forEach(preEnviar);
     estadoMedia();
 }
 let _tarefasMedia = [];
+// o telemóvel não conseguiu ler a foto: sai da publicação e a pessoa fica a saber porquê
+function fotoRecusada(f, err) {
+    const i = tempMedia.indexOf(f); if (i < 0) return;      // já foi publicada ou trocada: a fila mostra o erro
+    tempMedia = tempMedia.filter(x => x !== f); _tarefasMedia.splice(i, 1);
+    mostrarMiniaturas(tempMedia); FCArtigos.campos(tempMedia); estadoMedia();
+    document.getElementById('publish-btn').disabled = !tempMedia.length && !document.getElementById('post-text').value.trim();
+    FCMedia.mostrarErro(err);
+}
 const _preparadas = new WeakMap();  // foto escolhida → foto já reduzida (abre muito mais depressa)
 const _fotosLocais = new Map();     // endereço no servidor → a mesma foto neste telemóvel (não se volta a descarregar)
 let _urlsMini = [];

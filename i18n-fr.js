@@ -877,6 +877,7 @@
 "Foto de perfil atualizada!": "Photo de profil mise à jour !",
 "Foto demasiado grande": "Photo trop volumineuse",
 "Foto não guardada:": "Photo non enregistrée :",
+"Foto não reconhecida": "Photo non reconnue",
 "Foto/Vídeo": "Photo/Vidéo",
 "Fotos": "Photos",
 "Fotos e vídeos": "Photos et vidéos",
