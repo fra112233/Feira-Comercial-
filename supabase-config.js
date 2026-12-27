@@ -431,9 +431,59 @@ FC.applyIdentity = async function (opts = {}) {
 };
 
 /* ---------- Upload para Storage ---------- */
+/* ---------- Foto de perfil leve ----------
+   Aparece num círculo pequeno em todas as páginas: 800 px chegam para se ver nítida mesmo aberta.
+   Sem isto, a foto ia como saía do telemóvel (3 a 8 MB) e, acima de 5 MB, o servidor recusava-a. */
+FC.AVATAR = { lado: 800, qualidade: 0.86, leve: 300 * 1024 };
+FC.reduzirAvatar = async function (file) {
+  if (file.size <= FC.AVATAR.leve && file.type !== 'image/svg+xml') return file;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((ok, falha) => { img.onload = ok; img.onerror = () => falha(new Error('Formato de foto não suportado')); img.src = url; });
+    const w = img.naturalWidth || FC.AVATAR.lado, h = img.naturalHeight || FC.AVATAR.lado;
+    const k = Math.min(1, FC.AVATAR.lado / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);   // PNG transparente → fundo branco
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', FC.AVATAR.qualidade));
+    return blob && blob.size < file.size ? new File([blob], 'avatar.jpg', { type: 'image/jpeg' }) : file;
+  } finally { URL.revokeObjectURL(url); }
+};
+
+// Fotos de perfil pesadas de antes: quando o dono abre o seu perfil, passam à versão leve.
+// A foto original não é apagada. Se algo falhar, fica tudo como estava.
+FC.aliviarAvatar = async function (me) {
+  const url = me && me.avatar_url;
+  if (!url || !url.includes('/storage/v1/object/public/avatars/' + me.id + '/')) return null;
+  try { if (localStorage.getItem('fc_avatar_visto') === url) return null; } catch (e) { return null; }
+  const visto = u => { try { localStorage.setItem('fc_avatar_visto', u); } catch (e) {} };
+  try {
+    const cab = await fetch(url, { method: 'HEAD' });
+    if (!cab.ok) return null;
+    const tam = Number(cab.headers.get('content-length') || 0);
+    if (tam && tam <= 1024 * 1024) { visto(url); return null; }
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    const original = await r.blob();
+    if (original.size <= 1024 * 1024) { visto(url); return null; }
+    const leve = await FC.reduzirAvatar(original);
+    if (leve === original) { visto(url); return null; }
+    const novo = await FC.uploadImage('avatars', leve, me.id + '/avatar-' + Date.now() + '.jpg');
+    // só troca se a pessoa não mudou de foto entretanto
+    const { data, error } = await supabaseClient.from('perfis').update({ avatar_url: novo }).eq('id', me.id).eq('avatar_url', url).select('id');
+    if (error || !data || !data.length) return null;
+    visto(novo);
+    return novo;
+  } catch (e) { return null; }
+};
+
 FC.uploadImage = async function (bucket, file, path) {
   const { error } = await supabaseClient.storage
-    .from(bucket).upload(path, file, { upsert: true, contentType: file.type });
+    .from(bucket).upload(path, file, { upsert: true, contentType: file.type, cacheControl: '31536000' });   // o nome muda em cada foto: o telemóvel pode guardá-la
   if (error) throw error;
   const { data } = supabaseClient.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
