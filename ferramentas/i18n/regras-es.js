@@ -5,6 +5,7 @@
   var REGRAS = [
     [/^Os seus dias grátis acabam em (\d+) dias$/, 'Sus días gratis terminan en $1 días'],
     [/^A mensalidade termina em (\d+) dias$/, 'La suscripción termina en $1 días'],
+    [/^Pague (\d+) MT para continuar a mostrar a sua loja\. ⭐ Privilégio de fundador: (\d+) MT em vez de (\d+) MT por mês\.$/, 'Pague $1 MT para seguir mostrando su tienda. ⭐ Privilegio de fundador: $2 MT en lugar de $3 MT al mes.'],
     [/^Pague (\d+) MT para continuar a mostrar a sua loja\.$/, 'Pague $1 MT para seguir mostrando su tienda.'],
     [/^Faltam (\d+) campos: (.+)$/, function (m, n, l) { return 'Faltan ' + n + ' campos: ' + l.split(', ').map(function (x) { return api.t(x); }).join(', '); }],
     [/^Falta 1 campo: (.+)$/, function (m, l) { return 'Falta 1 campo: ' + api.t(l); }],
