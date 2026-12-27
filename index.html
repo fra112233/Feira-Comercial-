@@ -962,6 +962,8 @@ window.addEventListener('DOMContentLoaded', async () => {
     aplicarMe(me);
     // o perfil pode ter vindo guardado do telemóvel: quando chega o atualizado, refaz-se esta parte
     document.addEventListener('fc:perfil', e => { if (e.detail && e.detail.id === currentUser.id) aplicarMe(e.detail); });
+    // o preço desta empresa (130 MT ou preço de fundador) chega logo a seguir
+    document.addEventListener('fc:preco', () => aplicarMe(FC.me));
 
 
     // 3) dados atualizados
@@ -993,7 +995,7 @@ function aplicarMe(me) {
     document.getElementById('dica-pessoa').style.display = (currentUser.empresa || currentUser.equipa) ? 'none' : '';
     document.getElementById('link-mensalidade').style.display = currentUser.empresa && !FC.naApp() ? '' : 'none';
     // Google Play e App Store: nada sobre pagamentos dentro da app (os lembretes vão por e-mail, WhatsApp e site)
-    const aviso = currentUser.empresa && !FC.naApp() && (!mens.ativa || (mens.dias !== null && mens.dias <= 5));
+    const aviso = currentUser.empresa && FC._precoPronto && !FC.naApp() && (!mens.ativa || (mens.dias !== null && mens.dias <= 5));
     // na app: a empresa que não pode publicar vê um aviso neutro (sem falar de pagamentos), para não ficar sem saber porque falta a caixa de publicar
     const avisoApp = currentUser.empresa && FC.naApp() && !currentUser.podePublicar;
     document.getElementById('aviso-mensalidade').style.display = (aviso || avisoApp) ? '' : 'none';
@@ -1010,7 +1012,8 @@ function aplicarMe(me) {
                                      : 'Pague ' + FC.valorMensalidade() + ' MT para não ficar sem acesso a publicações, anúncios e Live.';
         document.getElementById('aviso-mensalidade-txt').innerHTML =
             '<b>' + (mens.ativa ? 'A mensalidade termina ' + FC.emDias(mens.dias) : 'A mensalidade terminou') + '</b><br>' +
-            '<span style="color:var(--text-secondary);font-size:13px;">' + comoPagar + '</span>';
+            '<span style="color:var(--text-secondary);font-size:13px;">' + comoPagar + '</span>' +
+            (FC.notaFundador() ? '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;font-size:13px;background:rgba(243,198,78,.12);border:1px solid rgba(243,198,78,.5)">' + FC.notaFundador() + '</div>' : '');
     }
     const cav = document.querySelector('.compose-avatar img');
     if (cav) { cav.src = currentUser.avatar; cav.style.display = ''; }

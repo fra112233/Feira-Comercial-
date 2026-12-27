@@ -807,7 +807,7 @@ FC.sino = async function () {
         '<span class="av"><img src="' + FC.u(foto) + '" alt="" loading="lazy"><i class="fas ' + (FC._notifIcones[n.tipo] || 'fa-bell') + '"></i></span>' +
         '<span class="tx"><b data-no-i18n>' + esc(nome) + '</b> ' + esc(t.txt) +
         // o excerto de um comentário/avaliação é texto da pessoa: não se traduz
-        (t.extra ? '<small' + (n.tipo === 'resumo_semanal' ? ' class="todo"' : '') + (/coment|resposta|avaliacao/.test(n.tipo) ? ' data-no-i18n' : '') + '>' + esc(t.extra) + '</small>' : '') +
+        (t.extra ? '<small' + (/^(resumo_semanal|mensalidade_fim|gratis_fim)$/.test(n.tipo) ? ' class="todo"' : '') + (/coment|resposta|avaliacao/.test(n.tipo) ? ' data-no-i18n' : '') + '>' + esc(t.extra) + '</small>' : '') +
         '<span class="q" style="display:block">' + FC.haQuanto(n.criado) + ' · ' + FC.dataHora(n.criado) + '</span></span>' +
         (n.lida ? '' : '<span class="ponto"></span>') + '</a>';
     }).join('');
@@ -1357,6 +1357,20 @@ FC.carregarConfig = async function () {
   if (FC.me && FC.me.type === 'empresa') await FC.carregarMeuPreco();
   return FC._config || {};
 };
+// Frase que mostra à empresa que tem um preço mais baixo do que as outras ('' se paga o preço normal).
+// Já é fundadora: o privilégio e até quando. Ainda não pagou e há vagas: o que ganha se entrar agora.
+FC.notaFundador = function () {
+  const mp = FC._meuPreco, normal = parseInt((FC._config || {}).mensalidade_valor, 10) || 130;
+  const meu = mp && mp.precos ? Number(mp.precos['1']) : 0;
+  if (!mp || !mp.fundador || !(meu > 0 && meu < normal)) return '';
+  const T = t => FC.t ? FC.t(t) : t, precos = meu + ' MT ' + T('por mês em vez de') + ' ' + normal + ' MT';
+  if (mp.fundador === 'ativo') {
+    const ate = mp.ate ? ' ' + T('até') + ' ' + new Date(mp.ate).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+    return '<b>⭐ ' + T('Privilégio de fundador') + '</b><br><span>' + T('A sua empresa paga só') + ' ' + precos + ate + '.</span>';
+  }
+  return '<b>🔥 ' + T('Preço de fundador') + '</b><br><span>' + T('Pague agora e fique com') + ' ' + precos + '.' +
+    (mp.vagas > 0 ? ' ' + T('Restam') + ' ' + mp.vagas + ' ' + T(mp.vagas === 1 ? 'vaga' : 'vagas') + '.' : '') + '</span>';
+};
 FC.mensalidade = function (me) {
   me = me || FC.me || {};
   if (me.type !== 'empresa') return { empresa: false, ativa: true, pode: true, ate: null, dias: null };
@@ -1388,10 +1402,12 @@ FC.lembreteMensalidade = function (me) {
     '<style>#fc-lembrete{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Inter,"Segoe UI",system-ui,sans-serif}' +
     '#fc-lembrete .c{background:#16161a;color:#f4f4f5;border:1px solid rgba(243,198,78,.35);border-radius:20px;max-width:380px;width:100%;padding:24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}' +
     '#fc-lembrete .i{font-size:40px}#fc-lembrete h3{margin:8px 0 6px;font-size:19px}#fc-lembrete p{color:#a1a1aa;font-size:14px;line-height:1.5;margin:0 0 18px}' +
+    '#fc-lembrete .f{background:rgba(243,198,78,.1);border:1px solid rgba(243,198,78,.45);border-radius:12px;padding:11px 12px;margin:0 0 16px;font-size:14px;line-height:1.5}#fc-lembrete .f b{color:#f3c64e}' +
     '#fc-lembrete a,#fc-lembrete button{display:block;width:100%;padding:13px;border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;box-sizing:border-box}' +
     '#fc-lembrete a{background:linear-gradient(135deg,#f3c64e,#d9a52e);color:#000;border:none;margin-bottom:8px}#fc-lembrete button{background:#1f1f25;color:#f4f4f5;border:1px solid #2c2c34}</style>' +
     '<div class="c" role="dialog" aria-modal="true"><div class="i">' + (teste ? '⏰' : '💳') + '</div><h3>' + oQue + ' ' + quando2 + '</h3>' +
     '<p>Pague <b style="color:#f3c64e">' + FC.valorMensalidade() + ' MT</b> por ' + FC.meiosPagamento() + ' para a sua empresa <b>não ficar sem acesso</b> a publicações, anúncios e Live.</p>' +
+    (FC.notaFundador() ? '<div class="f">' + FC.notaFundador() + '</div>' : '') +
     '<a href="mensalidade.html">Pagar agora</a><button type="button">Mais tarde</button></div>';
   el.querySelector('button').onclick = () => el.remove();
   el.addEventListener('click', e => { if (e.target === el) el.remove(); });
@@ -1418,7 +1434,10 @@ FC.boot = async function (opts = {}) {
   }
   // avisos push: renova o registo deste aparelho em silêncio, ou convida (uma vez) a ativar
   FC.estadoPush().then(e => { if (e === 'granted') FC.ativarPush(false); else FC.convitePush(); }).catch(() => {});
-  if (me && me.type === 'empresa') FC.carregarConfig().then(() => FC.lembreteMensalidade(me));
+  if (me && me.type === 'empresa') FC.carregarConfig().then(() => {
+    FC._precoPronto = true; document.dispatchEvent(new CustomEvent('fc:preco'));   // só agora se sabe o preço desta empresa
+    FC.lembreteMensalidade(me);
+  });
   // apps: compras da loja que ficaram por confirmar (renovações, app fechada a meio da compra)
   if (me && me.type === 'empresa' && FC.naApp()) FC.sincronizarCompras();
   // marca do aparelho (contra burlões que voltam com outra conta) — a conta vem da sessão
