@@ -293,6 +293,13 @@
         .gallery-grid.quad .media-item { height: 160px; }
         .media-item { width: 100%; height: 100%; object-fit: cover; cursor: pointer; display: block; transition: opacity 0.15s; }
         .media-item:hover { opacity: 0.92; }
+        /* foto ainda a chegar: guarda o lugar e mostra que está a carregar, em vez de um espaço vazio */
+        .gallery-grid img.media-item:not(.ok) { background: linear-gradient(100deg, var(--hover-bg) 35%, rgba(150,150,150,.28) 50%, var(--hover-bg) 65%) 0 0 / 220% 100%; animation: fotoChega 1.3s linear infinite; }
+        .gallery-grid.single img.media-item:not(.ok) { min-height: 280px; }
+        @keyframes fotoChega { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+        @media (prefers-reduced-motion: reduce) { .gallery-grid img.media-item:not(.ok) { animation: none; } }
+        #pp-fotos { display: flex; gap: 8px; overflow-x: auto; padding-top: 10px; }
+        #pp-fotos img, #pp-fotos video { width: 84px; height: 84px; flex: none; object-fit: cover; border-radius: 10px; background: var(--hover-bg); }
 
         /* Video pause overlay */
         .video-wrapper { position: relative; cursor: pointer; display: block; line-height: 0; }
@@ -1511,6 +1518,7 @@ function initCompose() {
 // a otimização (compressão) acontece ao publicar.
 async function previewPostMedia(event) {
     const escolhidos = Array.from(event.target.files).slice(0, 10);
+    mostrarMiniaturas(escolhidos);      // a foto aparece logo, antes de qualquer trabalho
     const aceites = [];
     let primeiroErro = null, recusados = 0;
     for (const f of escolhidos) {
@@ -1518,6 +1526,7 @@ async function previewPostMedia(event) {
         catch (err) { recusados++; if (!primeiroErro) primeiroErro = err; }
     }
     tempMedia = aceites;
+    if (recusados) mostrarMiniaturas(aceites);
     FCArtigos.campos(tempMedia);      // nome e preço de cada foto (opcional)
     if (primeiroErro) {
         if (recusados > 1) primeiroErro.texto = primeiroErro.texto + ' (' + recusados + ' ficheiros não foram incluídos.)';
@@ -1528,10 +1537,21 @@ async function previewPostMedia(event) {
     // começa já a otimizar E a enviar (enquanto escreve o texto): ao carregar em Publicar já está quase tudo feito
     _tarefasMedia = tempMedia.map(f => FCMedia.iniciar(f));
     _tarefasMedia.forEach(t => t && t.ouvir(estadoMedia));
+    tempMedia.forEach((f, i) => { if (f.type.startsWith('image/')) _tarefasMedia[i].promessa.then(x => _preparadas.set(f, x), () => {}); });
     if (currentUser.id && (currentUser.empresa || currentUser.equipa) && currentUser.podePublicar) tempMedia.forEach(preEnviar);
     estadoMedia();
 }
 let _tarefasMedia = [];
+const _preparadas = new WeakMap();  // foto escolhida → foto já reduzida (abre muito mais depressa)
+const _fotosLocais = new Map();     // endereço no servidor → a mesma foto neste telemóvel (não se volta a descarregar)
+let _urlsMini = [];
+function mostrarMiniaturas(ficheiros) {
+    _urlsMini.forEach(u => URL.revokeObjectURL(u));
+    _urlsMini = ficheiros.map(f => URL.createObjectURL(f));
+    document.getElementById('post-preview-area').innerHTML = !ficheiros.length ? '' : '<div id="pp-fotos">' + ficheiros.map((f, i) =>
+        f.type.startsWith('video/') ? `<video src="${_urlsMini[i]}#t=0.1" muted playsinline preload="metadata"></video>`
+                                    : `<img src="${_urlsMini[i]}" alt="">`).join('') + '</div><div id="pp-estado"></div>';
+}
 
 // Envio antecipado: cada foto/vídeo vai para o servidor logo que é escolhido (como no WhatsApp).
 // O nome do ficheiro no servidor vem do próprio conteúdo, por isso enviar duas vezes não duplica nada.
@@ -1547,8 +1567,8 @@ function preEnviar(f) {
     return p;
 }
 function estadoMedia() {
-    const area = document.getElementById('post-preview-area');
-    if (!tempMedia.length) { area.innerHTML = ''; return; }
+    if (!tempMedia.length) { if (_urlsMini.length) mostrarMiniaturas([]); return; }
+    const area = document.getElementById('pp-estado'); if (!area) return;
     const videos = tempMedia.map((f, i) => ({ f, t: _tarefasMedia[i] })).filter(x => x.f.type.startsWith('video/'));
     const aPreparar = videos.filter(x => x.t && !x.t.pronto);
     let extra = '';
@@ -2059,7 +2079,7 @@ async function publishPost() {
     FCArtigos.limpar();
     _tarefasMedia = [];
     document.getElementById('post-media-input').value = '';
-    document.getElementById('post-preview-area').innerHTML = '';
+    mostrarMiniaturas([]);
     if (oferta) { document.getElementById('oferta-campos').classList.remove('aberto'); document.getElementById('btn-oferta').classList.remove('ativo');
         ['oferta-preco', 'oferta-antes'].forEach(i => document.getElementById(i).value = ''); }
     document.getElementById('publish-btn').disabled = true;
@@ -2078,11 +2098,11 @@ function mostrarPublicacaoLocal(job) {
         const feed = document.getElementById('feed');
         feed.parentNode.insertBefore(caixa, feed);
     }
-    job._urls = job.media.slice(0, 4).map(f => URL.createObjectURL(f));
+    job._urls = job.media.slice(0, 4).map(f => URL.createObjectURL(_preparadas.get(f) || f));
     const grid = ['', 'single', 'double', 'triple', 'quad'][Math.min(job.media.length, 4)] || 'single';
     const media = job.media.length ? `<div class="gallery-preview"><div class="gallery-grid ${grid}">${job.media.slice(0, 4).map((f, i) =>
         f.type.startsWith('video/') ? `<div class="video-wrapper"><video src="${job._urls[i]}" class="media-item" muted loop playsinline autoplay></video></div>`
-                                    : `<img src="${job._urls[i]}" class="media-item" alt="">`).join('')}</div></div>` : '';
+                                    : `<img src="${job._urls[i]}" class="media-item" alt="" onload="this.classList.add('ok')">`).join('')}</div></div>` : '';
     const el = document.createElement('div');
     el.className = 'user-feed-section pub-local';
     el.id = 'pub-local-' + job.id;
@@ -2123,6 +2143,11 @@ async function publicarJob(job) {
         job.tarefas.forEach(t => t && t.ouvir(() => desenharFila()));
         const media = await Promise.all(job.media.map(f =>
             (_envios.get(f) || preEnviar(f)).then(m => { job.feitos++; desenharFila(); return m; })));
+        // a publicação verdadeira mostra a foto que já está neste telemóvel, sem a descarregar outra vez
+        await Promise.all(job.media.map(async (f, i) => {
+            if (!f.type.startsWith('image/') || !media[i].url || _fotosLocais.has(media[i].url)) return;
+            try { _fotosLocais.set(media[i].url, URL.createObjectURL(await FCMedia.iniciar(f).promessa)); } catch (e) {}
+        }));
         // cada foto leva o seu nome e preço
         media.forEach((m, i) => { media[i] = { ...m, ...((job.artigos || [])[i] || {}) }; });
         // inserir pela ordem em que foram publicadas
@@ -2363,7 +2388,7 @@ function renderPostCard(p, isMe) {
                            ${p.media.length === 1 ? '<button type="button" class="ecra-btn" aria-label="Ver em ecrã inteiro" title="Ver em ecrã inteiro"><i class="fas fa-expand"></i></button>' : ''}
                            <button type="button" class="som-btn" aria-label="Ligar o som" title="Ligar o som"><i class="fas fa-volume-xmark"></i></button>
                        </div>`
-                    : `<img src="${FC.u(m.url)}" class="media-item" loading="lazy" onclick="openLightbox(this, ${p.id})">`
+                    : `<img src="${FC.u(_fotosLocais.get(m.url) || m.url)}" data-url="${FC.u(m.url)}" class="media-item" alt="" ${p === posts[0] ? 'fetchpriority="high"' : 'loading="lazy"'} onload="this.classList.add('ok')" onerror="this.classList.add('ok')" onclick="openLightbox(this, ${p.id})">`
                 ).join('')}
             </div>
         </div>` : '';
@@ -2870,7 +2895,7 @@ function abrirVisualizador(postId, url, tipo) {
     document.getElementById('lb-next').style.display = varios ? '' : 'none';
     mostrarItemLb();
 }
-function openLightbox(imgEl, postId) { abrirVisualizador(postId, imgEl.getAttribute('src'), 'image'); }
+function openLightbox(imgEl, postId) { abrirVisualizador(postId, imgEl.dataset.url || imgEl.getAttribute('src'), 'image'); }
 
 function mostrarItemLb() {
     const m = lbImages[lbIndex]; if (!m) return;
@@ -2888,7 +2913,7 @@ function mostrarItemLb() {
         vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
     } else {
         vid.pause(); vid.style.display = 'none';
-        img.style.display = ''; img.src = m.url;
+        img.style.display = ''; img.src = _fotosLocais.get(m.url) || m.url;
     }
     document.getElementById('lb-contador').textContent = lbImages.length > 1 ? (lbIndex + 1) + ' / ' + lbImages.length : '';
     // preço discreto no canto da foto aberta (artigos.js)
