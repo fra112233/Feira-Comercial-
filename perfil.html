@@ -1730,6 +1730,7 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
                 return;
             }
             if (modoVisita) { verificarSeSigo(); verificarSeBloqueei(); }
+            if (!modoVisita && profile && FC.aliviarAvatar) FC.aliviarAvatar(profile).then(u => { if (u) aplicarAvatar(u); });   // foto antiga pesada → versão leve
             if (window.FCX && perfilAtual) FCX.iniciar(perfilAtual);
             if (!modoVisita && window.FCVerificar && perfilAtual) FCVerificar.iniciar(perfilAtual);
             if (modoVisita && profile && profile.type === 'empresa' && FC.registarEvento) FC.registarEvento(alvoId, 'perfil');
@@ -2298,54 +2299,46 @@ try { if (localStorage.getItem('lightMode') === 'true') document.body.classList.
     }
 
     // ==================== IMAGE HANDLING ==================== 
-    function updateImage(input, target) {
-        if (input.files && input.files[0]) {
-            const file = input.files[0];
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                document.getElementById(target).src = e.target.result;
-                if (target === 'profileImg') {
-                    localStorage.setItem('fc_avatar', e.target.result);
-                    definirAvatar(e.target.result);
-                    guardarPerfilLocal();
-                    showToast('Foto de perfil atualizada!');
-                    uploadAvatarSupabase(file, e.target.result);
-                }
-            };
-            reader.readAsDataURL(file);
-        }
+    async function updateImage(input, target) {
+        const escolhida = input.files && input.files[0];
+        if (!escolhida) return;
+        input.value = '';   // permite voltar a escolher a mesma foto
+        let file;
+        try { file = await FC.reduzirAvatar(escolhida); }
+        catch (e) { showToast('Não foi possível abrir esta foto. Escolha uma em JPG ou PNG.'); return; }
+        const img = document.getElementById(target), antes = img.src;
+        const provisoria = URL.createObjectURL(file);
+        img.src = provisoria;
+        if (target !== 'profileImg') return;
+        definirAvatar(provisoria);
+        const guardada = await uploadAvatarSupabase(file);
+        if (!guardada) definirAvatar(antes);
+        showToast(guardada ? 'Foto de perfil atualizada!' : 'Não foi possível guardar a foto. Veja a internet e tente outra vez.');
     }
 
-    // Envia a foto para o Supabase (Storage se possível, senão base64 na tabela perfis)
-    async function uploadAvatarSupabase(file, dataUrl) {
+    // Envia a foto para o Supabase. Só responde true quando a foto ficou mesmo guardada.
+    async function uploadAvatarSupabase(file) {
         try {
             const client = getSB();
-            if (!client) return;
+            if (!client) return false;
             const { data: { session } } = await client.auth.getSession();
-            if (!session) return;
-
-            let publicUrl = dataUrl;
-            if (window.FC && typeof FC.uploadImage === 'function') {
-                try {
-                    publicUrl = await FC.uploadImage('avatars', file, session.user.id + '/avatar-' + Date.now() + '.jpg');
-                } catch (err) {
-                    console.warn('Não foi possível enviar a foto de perfil:', err);
-                    return; // não gravar a imagem em base64 na base de dados (fica pesada e lenta)
-                }
-            }
-
+            if (!session) return false;
+            const publicUrl = await FC.uploadImage('avatars', file, session.user.id + '/avatar-' + Date.now() + '.jpg');
             const { error } = await client.from('perfis')
                 .update({ avatar_url: publicUrl, updated_at: new Date().toISOString() })
                 .eq('id', session.user.id);
             if (error) throw error;
-
-            localStorage.setItem('fc_avatar', publicUrl);
-            definirAvatar(publicUrl);
-            if (perfilAtual) { perfilAtual.avatar_url = publicUrl; guardarPerfilLocal(); }
-            console.log('✅ Avatar sincronizado com o Supabase.');
+            aplicarAvatar(publicUrl);
+            return true;
         } catch (err) {
-            console.warn('Avatar não sincronizado (fica só local):', err);
+            console.warn('Não foi possível guardar a foto de perfil:', err);
+            return false;
         }
+    }
+    function aplicarAvatar(url) {
+        try { localStorage.setItem('fc_avatar', url); } catch (e) {}
+        definirAvatar(url);
+        if (perfilAtual) { perfilAtual.avatar_url = url; guardarPerfilLocal(); }
     }
 
     async function previewMedia(input) {

@@ -701,9 +701,10 @@
             // 2. Upload do avatar (opcional) para o bucket 'avatars'
             let avatarUrl = null;
             if (fotoEl.files[0]) {
-                const file = fotoEl.files[0];
-                const path = `${authData.user.id}/avatar-${Date.now()}.${file.name.split('.').pop()}`;
-                const { error: upErr } = await client.storage.from('avatars').upload(path, file, { upsert: true });
+                // foto leve; se este telemóvel não a conseguir ler, segue a original
+                const file = await FC.reduzirAvatar(fotoEl.files[0]).catch(() => fotoEl.files[0]);
+                const path = `${authData.user.id}/avatar-${Date.now()}.${file.type === 'image/jpeg' ? 'jpg' : file.name.split('.').pop()}`;
+                const { error: upErr } = await client.storage.from('avatars').upload(path, file, { upsert: true, contentType: file.type, cacheControl: '31536000' });
                 if (!upErr) {
                     avatarUrl = client.storage.from('avatars').getPublicUrl(path).data.publicUrl;
                 }
