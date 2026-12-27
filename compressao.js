@@ -180,14 +180,29 @@
   }
 
   /* ---------- fotos ---------- */
+  // abre a foto de duas maneiras (alguns telemóveis só sabem uma); null = este aparelho não a consegue ler
+  async function abrirFoto(file) {
+    try { return await createImageBitmap(file); } catch (e) {}
+    var url = URL.createObjectURL(file);
+    try {
+      return await new Promise(function (ok) {
+        var i = new Image();
+        i.onload = function () { ok(i.naturalWidth ? i : null); };
+        i.onerror = function () { ok(null); };
+        i.src = url;
+      });
+    } finally { URL.revokeObjectURL(url); }
+  }
   async function prepararFoto(file) {
     await validar(file);
     if (file.type === 'image/gif') {
       if (file.size > 10 * MB) throw Erro('GIF demasiado grande', 'Este GIF tem ' + mb(file.size) + '. O máximo para GIF é 10 MB.');
       return file;
     }
+    var bmp = await abrirFoto(file);
+    // sem isto a foto era publicada na mesma e aparecia partida a toda a gente
+    if (!bmp) throw Erro('Foto não reconhecida', 'Não foi possível abrir esta foto. Escolha uma em JPG ou PNG.');
     try {
-      var bmp = await createImageBitmap(file);
       var lado = 1600, k = Math.min(1, lado / Math.max(bmp.width, bmp.height));   // era 1920: ~30% mais leve, igual no ecrã do telemóvel
       var c = document.createElement('canvas');
       c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);

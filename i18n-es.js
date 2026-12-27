@@ -877,6 +877,7 @@
 "Foto de perfil atualizada!": "¡Foto de perfil actualizada!",
 "Foto demasiado grande": "Foto demasiado grande",
 "Foto não guardada:": "Foto no guardada:",
+"Foto não reconhecida": "Foto no reconocida",
 "Foto/Vídeo": "Foto/Vídeo",
 "Fotos": "Fotos",
 "Fotos e vídeos": "Fotos y vídeos",
