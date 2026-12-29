@@ -163,7 +163,7 @@ async function carregarPlanos() {
 }
 
 async function atualizarMe() {
-  const { data } = await supabaseClient.from('perfis').select('assinatura_ate').eq('id', me.id).maybeSingle();
+  const { data } = await supabaseClient.rpc('perfil_completo', { pid: me.id });   // a coluna não se lê diretamente (403)
   if (data) me.assinatura_ate = data.assinatura_ate;
   const { data: c } = await supabaseClient.from('compras_loja').select('loja,produto,expira,estado,renova')
     .eq('empresa_id', me.id).in('estado', ['ativa', 'cancelada']).order('expira', { ascending: false }).limit(1);
