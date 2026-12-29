@@ -92,7 +92,7 @@ if (FC.naApp()) {
   // nenhum link ou botão para páginas de pagamento dentro da app
   const css = document.createElement('style');
   // e no iPhone: imprimir e descarregar ficheiros não funcionam dentro da app (.sem-ios)
-  css.textContent = '.fc-app a[href*="mensalidade.html"],.fc-app a[href*="pagar.html"],.fc-app a[href*="recibo.html"],.fc-app [data-pagar],.fc-app .so-site,.fc-app-ios .sem-ios{display:none!important}';
+  css.textContent = '.fc-app a[href*="mensalidade.html"],.fc-app a[href*="pagar.html"],.fc-app a[href*="recibo.html"],.fc-app [data-pagar],.fc-app .so-site,.fc-app-ios .sem-ios,.fc-app-ios .sem-app-ios,.fc-app-android .sem-app-android{display:none!important}';
   document.head.appendChild(css);
 }
 // iPhone (Safari e app): campos com letra menor que 16 px fazem o ecrã aumentar sozinho ao tocar
@@ -708,7 +708,7 @@ FC.sino = async function () {
       '#fcn .pref-btn{width:36px;height:36px;border-radius:50%;font-size:15px!important;background:var(--fcn-hover)!important;color:inherit!important}#fcn .tx small.todo{white-space:normal}' +
       '#fcn .pref{padding:12px 16px;border-bottom:1px solid var(--fcn-borda);background:rgba(243,198,78,.06)}#fcn .pref>span{font-weight:700;font-size:14px}' +
       '#fcn .pref .ops{display:flex;gap:6px;margin:8px 0 6px;flex-wrap:wrap}#fcn .pref .ops button{flex:1;min-width:0;padding:9px 6px;border-radius:20px;border:1px solid var(--fcn-borda);background:none;color:inherit;font:600 13px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}' +
-      '#fcn .pref .ops button.on{background:#f3c64e;border-color:#f3c64e;color:#111}#fcn .pref small{font-size:12px;opacity:.75}' +
+      '#fcn .pref .ops button.on{background:#f3c64e;border-color:#f3c64e;color:#111}#fcn .pref small{font-size:12px;opacity:.75}#fcn .pref .tel{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:13px;font-weight:600;cursor:pointer}#fcn .pref .tel input{width:20px;height:20px;accent-color:#f3c64e;flex:0 0 auto}' +
       '#fcn .vazio{text-align:center;opacity:.7;padding:50px 24px;font-size:14px;line-height:1.5}#fcn .vazio i{font-size:36px;display:block;margin-bottom:10px;opacity:.6}';
     document.head.appendChild(css);
   }
@@ -752,7 +752,7 @@ FC.sino = async function () {
     '<button type="button" class="fechar" aria-label="Fechar"><i class="fas fa-times"></i></button></div>' +
     '<div class="pref" hidden><span>🛍️ Avisos de lojas</span><div class="ops">' +
     '<button type="button" data-v="todos">Todos</button><button type="button" data-v="ofertas">Só ofertas ⚡</button><button type="button" data-v="nenhum">Nenhum</button>' +
-    '</div><small></small></div><div class="lista"></div>';
+    '</div><small></small><label class="tel"><input type="checkbox" data-ofertas> <span>Receber ofertas como notificação do telemóvel</span></label></div><div class="lista"></div>';
   document.body.appendChild(fundo); document.body.appendChild(painel);
   const fechar = () => { painel.classList.remove('aberto'); fundo.classList.remove('aberto'); document.body.style.overflow = ''; };
   fundo.onclick = fechar; painel.querySelector('.fechar').onclick = fechar;
@@ -775,6 +775,12 @@ FC.sino = async function () {
     let v = FC.me && FC.me.avisos_lojas;
     if (!v) { const { data } = await supabaseClient.from('perfis').select('avisos_lojas').eq('id', uid).maybeSingle(); v = (data && data.avisos_lojas) || 'todos'; }
     marcarPref(v);
+    pref.querySelector('[data-ofertas]').checked = await FC.lerOfertas() === true;
+  };
+  pref.querySelector('[data-ofertas]').onchange = async e => {
+    const c = e.target, ok = await FC.guardarOfertas(c.checked);
+    if (!ok) c.checked = !c.checked;
+    FC.toast(FC.t(ok ? 'Guardado ✓' : 'Não foi possível guardar. Tente outra vez.'));
   };
   pref.addEventListener('click', async e => {
     const b = e.target.closest('[data-v]'); if (!b) return;
@@ -1047,9 +1053,47 @@ FC.convitePush = async function () {
       '<div class="bt"><button class="sim" type="button">Ativar</button><button class="nao" type="button">Agora não</button></div></div>';
     const fechar = () => { el.remove(); try { localStorage.setItem('fc_push_convite', String(Date.now())); } catch (e) {} };
     el.querySelector('.nao').onclick = fechar;
-    el.querySelector('.sim').onclick = async () => { fechar(); const ok = await FC.ativarPush(true); if (ok) FC.toast('🔔 Avisos ligados.'); };
+    el.querySelector('.sim').onclick = async () => { fechar(); const ok = await FC.ativarPush(true); if (ok) { FC.toast('🔔 Avisos ligados.'); FC.perguntarOfertas(1500); } };
     document.body.appendChild(el);
   }, 6000);
+};
+
+// Ofertas no telemóvel só com autorização (App Store 4.5.4): pergunta uma vez a quem já tem os avisos ligados.
+// A resposta fica na conta (perfis.push_ofertas) e muda-se no sino, em "Avisos de lojas".
+FC.guardarOfertas = async function (quer) {
+  const s = await FC.getSession(); if (!s) return false;
+  const { error } = await supabaseClient.from('perfis').update({ push_ofertas: quer }).eq('id', s.user.id);
+  if (!error && FC.me) FC.me.push_ofertas = quer;
+  return !error;
+};
+FC.lerOfertas = async function () {   // true, false, null (não respondeu) ou undefined (não foi possível saber)
+  const s = await FC.getSession(); if (!s) return undefined;
+  const { data, error } = await supabaseClient.rpc('perfil_completo', { pid: s.user.id });
+  return error || !data || !('push_ofertas' in data) ? undefined : data.push_ofertas;
+};
+FC.perguntarOfertas = async function (espera = 9000) {
+  try { if (Date.now() - Number(localStorage.getItem('fc_ofertas_pergunta') || 0) < 30 * 24 * 3600 * 1000) return; } catch (e) { return; }
+  if (await FC.lerOfertas() !== null) return;
+  setTimeout(() => {
+    if (document.getElementById('fc-ofertas') || document.getElementById('fc-push-convite') || document.getElementById('fc-lembrete')) return;
+    const el = document.createElement('div');
+    el.id = 'fc-ofertas'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-labelledby', 'fc-ofertas-t');
+    el.innerHTML =
+      '<style>#fc-ofertas{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5500;max-width:420px;margin:0 auto;background:#16161a;color:#f4f4f5;border:1px solid rgba(243,198,78,.35);border-radius:16px;padding:16px;box-shadow:0 14px 40px rgba(0,0,0,.45);font-family:Inter,"Segoe UI",system-ui,sans-serif}' +
+      '#fc-ofertas b{display:block;font-size:15px;margin-bottom:3px}#fc-ofertas p{margin:0 0 12px;color:#a1a1aa;font-size:13px;line-height:1.45}#fc-ofertas .bt{display:flex;gap:8px}' +
+      '#fc-ofertas button{flex:1;padding:11px;border-radius:10px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;background:#1f1f25;color:#f4f4f5;border:1px solid #2c2c34}#fc-ofertas .sim{background:linear-gradient(135deg,#f3c64e,#d9a52e);color:#000;border:none}</style>' +
+      '<b id="fc-ofertas-t">Quer receber ofertas das lojas no telemóvel?</b><p>Promoções, Lives e o resumo da semana. Pode mudar quando quiser no sino, em "Avisos de lojas". As mensagens e os comentários chegam sempre.</p>' +
+      '<div class="bt"><button class="sim" type="button">Sim, quero</button><button class="nao" type="button">Não, obrigado</button></div>';
+    const responder = async quer => {
+      el.remove();
+      if (await FC.guardarOfertas(quer)) FC.toast(FC.t('Guardado ✓'));
+      else FC.toast(FC.t('Não foi possível guardar. Tente outra vez.'));
+    };
+    el.querySelector('.sim').onclick = () => responder(true);
+    el.querySelector('.nao').onclick = () => responder(false);
+    document.body.appendChild(el);
+    try { localStorage.setItem('fc_ofertas_pergunta', String(Date.now())); } catch (e) {}
+  }, espera);
 };
 
 /* ---------- Selos oficiais (Administrador / Equipa Feira Comercial) ----------
@@ -1433,7 +1477,7 @@ FC.boot = async function (opts = {}) {
     if (aqui && (FCI18N.contaLang ? FCI18N.contaLang(aqui) : aqui) !== me.idioma) FCI18N.guardarNaConta(aqui);
   }
   // avisos push: renova o registo deste aparelho em silêncio, ou convida (uma vez) a ativar
-  FC.estadoPush().then(e => { if (e === 'granted') FC.ativarPush(false); else FC.convitePush(); }).catch(() => {});
+  FC.estadoPush().then(e => { if (e === 'granted') { FC.ativarPush(false); FC.perguntarOfertas(); } else FC.convitePush(); }).catch(() => {});
   if (me && me.type === 'empresa') FC.carregarConfig().then(() => {
     FC._precoPronto = true; document.dispatchEvent(new CustomEvent('fc:preco'));   // só agora se sabe o preço desta empresa
     FC.lembreteMensalidade(me);

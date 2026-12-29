@@ -251,12 +251,12 @@
         <div class="section-title">Contacto e localização</div>
 
         <div class="group so-singular">
-            <label for="genero">Género <span class="req">*</span></label>
+            <label for="genero">Género <span style="font-weight:400;color:var(--secondary)">(opcional)</span></label>
             <select id="genero"></select>
         </div>
 
         <div class="group">
-            <label for="celular" id="label-celular">Celular <span class="req">*</span></label>
+            <label for="celular" id="label-celular">Celular <span style="font-weight:400;color:var(--secondary)">(opcional)</span></label>
             <input type="tel" id="celular" placeholder="+258 8X XXX XXXX" autocomplete="tel">
         </div>
 
@@ -274,7 +274,7 @@
         </div>
 
         <div class="group">
-            <label for="morada" id="label-morada">Morada <span class="req">*</span></label>
+            <label for="morada" id="label-morada">Morada <span style="font-weight:400;color:var(--secondary)">(opcional)</span></label>
             <input type="text" id="morada" placeholder="Av. / Rua, número, bairro">
         </div>
 
@@ -427,8 +427,11 @@
         document.body.classList.toggle('tipo-singular', !empresa);
         document.getElementById('label-nome').innerHTML = (empresa ? 'Nome da empresa' : 'Nome completo') + ' <span class="req">*</span>';
         nomeEl.placeholder = empresa ? 'Ex: Ferragens Machava, Lda' : 'O seu nome';
-        $('label-celular').innerHTML = (empresa ? 'Telefone da empresa' : 'Celular') + ' <span class="req">*</span>';
-        $('label-morada').innerHTML = (empresa ? 'Morada da empresa' : 'Morada') + ' <span class="req">*</span>';
+        // pessoas: celular, morada e género são opcionais (App Store 5.1.1); empresas: os clientes precisam do telefone e da morada
+        const marca = empresa ? ' <span class="req">*</span>' : ' <span style="font-weight:400;color:var(--secondary)">(opcional)</span>';
+        $('label-celular').innerHTML = (empresa ? 'Telefone da empresa' : 'Celular') + marca;
+        $('label-morada').innerHTML = (empresa ? 'Morada da empresa' : 'Morada') + marca;
+        if (!empresa) ['celular', 'morada', 'genero', 'setor'].forEach(id => marcar($(id), false));
         validateAll();
     }
 
@@ -518,11 +521,12 @@
             [emailEl, 'E-mail', EMAIL_REGEX.test(emailEl.value.trim()), emailEl.value.trim() ? 'E-mail inválido.' : 'Escreva o seu e-mail.'],
             [pwEl, 'Palavra-passe', pwEl.value.length >= MIN_PW, pwEl.value ? 'Mínimo ' + MIN_PW + ' caracteres.' : 'Escolha uma palavra-passe.'],
             [pwConf, 'Confirmar palavra-passe', pwConf.value.length > 0 && pwConf.value === pwEl.value, pwConf.value ? 'Não coincide.' : 'Repita a palavra-passe.'],
-            [celEl, empresa ? 'Telefone' : 'Celular', celEl.value.replace(/\D/g, '').length >= 9, 'Escreva o número (pelo menos 9 dígitos).'],
-            [$('morada'), 'Morada', $('morada').value.trim().length >= 3, 'Escreva a morada.'],
-            empresa ? [$('setor'), 'Setor', $('setor').value !== '', 'Escolha o setor.']
-                    : [$('genero'), 'Género', $('genero').value !== '', 'Escolha uma opção.']
+            // pessoas podem deixar o celular vazio; se o escreverem, tem de ser um número completo
+            [celEl, empresa ? 'Telefone' : 'Celular', (!empresa && !celEl.value.trim()) || celEl.value.replace(/\D/g, '').length >= 9, 'Escreva o número (pelo menos 9 dígitos).']
         ];
+        if (empresa) lista.push(
+            [$('morada'), 'Morada', $('morada').value.trim().length >= 3, 'Escreva a morada.'],
+            [$('setor'), 'Setor', $('setor').value !== '', 'Escolha o setor.']);
         return lista;
     }
     // marca (ou desmarca) um campo em falta, com a mensagem por baixo
